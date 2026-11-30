@@ -1,7 +1,437 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-11-30T22:55:16Z",
+ "at": "2026-11-30T23:00:32Z",
  "items": [
+  {
+   "id": "7f3421357e",
+   "t": "Travaux rue Alfred Gérard à Bezannes",
+   "lines": [
+    "U24"
+   ],
+   "p": "A partir du mardi 08 décembre 2026 jusqu'au vendredi 11 décembre 2026",
+   "start": "2026-12-08",
+   "end": "2026-12-11",
+   "b": [
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MARSILLERS",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 8 chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.224304,
+      "lon": 3.983396,
+      "a": "8 chemin d'Ormes",
+      "k": "8 chemin d'Ormes|MARSILLERS"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MARSILLERS",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 8 chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.224304,
+      "lon": 3.983396,
+      "a": "8 chemin d'Ormes",
+      "k": "8 chemin d'Ormes|MARSILLERS"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BEAUREGARD",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 8 chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.224304,
+      "lon": 3.983396,
+      "a": "8 chemin d'Ormes",
+      "k": "8 chemin d'Ormes|BEAUREGARD"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BEAUREGARD",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 8 chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.224304,
+      "lon": 3.983396,
+      "a": "8 chemin d'Ormes",
+      "k": "8 chemin d'Ormes|BEAUREGARD"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MUETTE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt DE GAULLE",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MUETTE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt DE GAULLE",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "OUETTES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt BERGERIE",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "OUETTES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt BERGERIE",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BACONNES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 25 rue Charles de Gaulle",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.221925,
+      "lon": 3.990764,
+      "a": "25 rue Charles de Gaulle",
+      "k": "25 rue Charles de Gaulle|BACONNES"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BACONNES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 25 rue Charles de Gaulle",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.221925,
+      "lon": 3.990764,
+      "a": "25 rue Charles de Gaulle",
+      "k": "25 rue Charles de Gaulle|BACONNES"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BEZANNES MAIRIE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "face au 3 rue Pierre Salmon",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.219122,
+      "lon": 3.989287,
+      "a": "3 rue Pierre Salmon",
+      "k": "3 rue Pierre Salmon|BEZANNES MAIRIE"
+     }
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-12-01",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "MARSILLERS",
+     "Marsillers"
+    ],
+    [
+     "BEAUREGARD",
+     "Beauregard"
+    ],
+    [
+     "MUETTE",
+     "Muette"
+    ],
+    [
+     "arrêt DE GAULLE",
+     "De Gaulle"
+    ],
+    [
+     "OUETTES",
+     "Ouettes"
+    ],
+    [
+     "arrêt BERGERIE",
+     "Bergerie"
+    ],
+    [
+     "BACONNES",
+     "Baconnes"
+    ],
+    [
+     "BEZANNES MAIRIE",
+     "Bezannes Mairie"
+    ]
+   ]
+  },
   {
    "id": "7e44294f3f",
    "t": "Téléthon à Pouillon",
