@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-11-30T17:28:33Z",
+ "at": "2026-11-30T17:45:19Z",
  "items": [
   {
    "id": "7e44294f3f",
@@ -434,46 +434,6 @@
      "Docks Rémois"
     ]
    ]
-  },
-  {
-   "id": "6436beab93",
-   "t": "Intervention pompiers",
-   "lines": [
-    "O1",
-    "O2",
-    "U1",
-    "U8"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Le centre ville n'est pas desservi",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "blocage",
-     "deviation"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": []
   },
   {
    "id": "23a08383c2",
