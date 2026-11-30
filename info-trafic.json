@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-11-30T17:45:19Z",
+ "at": "2026-11-30T18:05:23Z",
  "items": [
   {
    "id": "7e44294f3f",
@@ -449,7 +449,7 @@
     {
      "r": [
       [
-       "Réseau tramways immobilisé",
+       "Réseau tramways immobilisé, merci de priviligier les bus",
        0
       ]
      ]
@@ -631,87 +631,6 @@
     [
      "\"Royale\"",
      "Royale"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Lundi 30 novembre:",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Route de Witry\" : départs de 13h06-14h50-16h45-18h38",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Champfleury\" : départs de 13h59-15h45-17h42",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Route de Witry\"",
-     "Route de Witry"
-    ],
-    [
-     "\"C.C.Champfleury\"",
-     "C.C. Champfleury"
     ]
    ]
   },
