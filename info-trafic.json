@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-11-30T08:45:19Z",
+ "at": "2026-11-30T10:45:22Z",
  "items": [
   {
    "id": "180dd51e4d",
@@ -323,33 +323,6 @@
      "Docks Rémois"
     ]
    ]
-  },
-  {
-   "id": "535d167155",
-   "t": "Retard à prévoir sur la ligne",
-   "lines": [
-    "E4"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "blocage"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": []
   },
   {
    "id": "16eb3530f2",
