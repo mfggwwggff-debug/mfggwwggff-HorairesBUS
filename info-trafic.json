@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-11-30T16:27:03Z",
+ "at": "2026-11-30T17:00:24Z",
  "items": [
   {
    "id": "7e44294f3f",
@@ -436,6 +436,43 @@
    ]
   },
   {
+   "id": "23a08383c2",
+   "t": "Accident de la circulation",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "Réseau tramways immobilisé",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-11-30",
+   "c": {
+    "effets": [
+     "blocage"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": []
+  },
+  {
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
@@ -756,82 +793,6 @@
     [
      "\"C.C.Cormontreuil\"",
      "C.C. Cormontreuil"
-    ]
-   ]
-  },
-  {
-   "id": "e7cfd92c87",
-   "t": "Report de l'arrêt Saint Maurice",
-   "lines": [
-    "C"
-   ],
-   "p": "A partir du lundi 30 novembre 2026 jusqu'au vendredi 11 décembre 2026",
-   "start": "2026-11-30",
-   "end": "2026-12-11",
-   "b": [
-    {
-     "l": "C",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "ST MAURICE",
-       1
-      ],
-      [
-       " dans le sens",
-       0
-      ],
-      [
-       "GARE CENTRE",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "au 126 rue Gambetta",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.245873,
-      "lon": 4.039575,
-      "a": "126 rue Gambetta",
-      "k": "126 rue Gambetta|ST MAURICE"
-     }
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-25",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "ST MAURICE",
-     "St Maurice"
     ]
    ]
   },
@@ -1257,6 +1218,82 @@
     [
      "arrêt ADER",
      "Ader"
+    ]
+   ]
+  },
+  {
+   "id": "e7cfd92c87",
+   "t": "Report de l'arrêt Saint Maurice",
+   "lines": [
+    "C"
+   ],
+   "p": "A partir du lundi 30 novembre 2026 jusqu'au vendredi 11 décembre 2026",
+   "start": "2026-11-30",
+   "end": "2026-12-11",
+   "b": [
+    {
+     "l": "C",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "ST MAURICE",
+       1
+      ],
+      [
+       " dans le sens",
+       0
+      ],
+      [
+       "GARE CENTRE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 126 rue Gambetta",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.245873,
+      "lon": 4.039575,
+      "a": "126 rue Gambetta",
+      "k": "126 rue Gambetta|ST MAURICE"
+     }
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-25",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "ST MAURICE",
+     "St Maurice"
     ]
    ]
   },
