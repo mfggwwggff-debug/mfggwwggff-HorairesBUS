@@ -5482,6 +5482,35 @@
     "sur": true
    },
    "attendu": null
+  },
+  "6436beab93|O1,O2,U1,U8": {
+   "vu": "2026-11-30",
+   "t": "Intervention pompiers",
+   "p": "",
+   "lines": [
+    "O1",
+    "O2",
+    "U1",
+    "U8"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Le centre ville n'est pas desservi",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
