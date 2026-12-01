@@ -226,7 +226,7 @@ function subCutApply(net, plan, cut, day) {
   const st = plan.st.map((s) => ({ ...s, p: net.P.findIndex((x) => x[0] === s.tram) }));
   const rank = new Map(st.map((s, i) => [s.p, i]));
   const sel = st.map((s, i) => i).filter((i) => cutSet.has(st[i].p) || st[i].p === cut.a || st[i].p === cut.b);
-  const subDeps = { N: [], S: [] };
+  const subDeps = { N: new Map(), S: new Map() }; // sens → ligne du tram → passages
   const out = { cutSet, cutQ: [], pats: [], ri: -1, day, a: cut.a, b: cut.b, info: cut.info };
   // 1. tram : parcours raccourcis
   for (const [p, pi] of tramPats) {
@@ -254,7 +254,7 @@ function subCutApply(net, plan, cut, day) {
       out.pats.push(npi);
     }
     // courses de la SUB : une par course du tram, au moment où le tram serait entré dans la portion coupée
-    if (dirSub && i0 >= 0) for (const k of ks) subDeps[dirSub].push(i0 > 0 ? p.A[k * p.nS + i0 - 1] + 1 : p.D[k * p.nS + i0]);
+    if (dirSub && i0 >= 0) { const m = subDeps[dirSub]; if (!m.has(p.r)) m.set(p.r, []); for (const k of ks) m.get(p.r).push(i0 > 0 ? p.A[k * p.nS + i0 - 1] + 1 : p.D[k * p.nS + i0]); }
     // jours sans la coupure : courses d'origine ; ce jour-là : retirées
     for (const k of ks) { const s0 = D.S[p.sv[k]]; p.sv[k] = svIdx(s0.slice(0, day) + "0" + s0.slice(day + 1)); }
   }
@@ -277,7 +277,14 @@ function subCutApply(net, plan, cut, day) {
       const idx = dir === "N" ? sel : [...sel].reverse();
       const stops = idx.map((i) => quai(st[i], st[i][dir])), nS = stops.length;
       const rel = [0]; for (let j = 1; j < nS; j++) rel.push(rel[j - 1] + ((dir === "N" ? st[idx[j - 1]].tN : st[idx[j - 1]].tS) || 2));
-      const deps = [...new Set(subDeps[dir])].sort((x, y) => x - y).filter((t, j, l) => !j || t - l[j - 1] >= 2);
+      // 1er déc. : la SUB passe toutes les 10 min, pas au rythme cumulé de T1 + T2 sur le tronc commun (5 min).
+      // Fréquence donnée par l'info (« toutes les 10 min »), sinon celle du plan (sub-plan.json, 10 min), sinon celle
+      // de la ligne du tram la plus fréquente seule ; de la première à la dernière course du tram.
+      const byLine = [...subDeps[dir].values()].map((l) => [...new Set(l)].sort((x, y) => x - y)).sort((x, y) => y.length - x.length);
+      let deps = byLine[0] || [];
+      const fq = cut.freq || plan.freq;
+      if (fq && deps.length) { const t0 = Math.min(...byLine.flat()), t1 = Math.max(...byLine.flat()); deps = []; for (let t = t0; t <= t1; t += fq) deps.push(t); }
+      deps = deps.filter((t, j, l) => !j || t - l[j - 1] >= 2);
       const nT = deps.length; if (!nT) continue;
       const A = new Int32Array(nT * nS), Dp = new Int32Array(nT * nS), sv = new Int32Array(nT).fill(only);
       deps.forEach((t, k) => { for (let j = 0; j < nS; j++) A[k * nS + j] = Dp[k * nS + j] = t + rel[j]; });

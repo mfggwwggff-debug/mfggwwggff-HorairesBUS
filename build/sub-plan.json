@@ -1,5 +1,6 @@
 {
- "_lisezmoi": "Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76).",
+ "_lisezmoi": "Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76). freq : fréquence habituelle de la SUB en minutes (10, donnée par l'utilisateur le 1er déc. 2026), utilisée si l'info trafic n'en annonce pas.",
+ "freq": 10,
  "st": [
   {
    "n": "Gare Champagne TGV",

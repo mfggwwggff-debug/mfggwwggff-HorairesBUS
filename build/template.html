@@ -2048,7 +2048,9 @@ function cutFind() {
       if (m) ps = [findStopFuzzy(m[1]), findStopFuzzy(m[2])].filter(tramP);
     }
     ps = [...new Set(ps)];
-    if (ps.length >= 2) return { a: ps[0], b: ps[1], info: x.id };
+    // fréquence annoncée : « toutes les 10 min », « toutes les 10 minutes » ; sinon celle d'une ligne du tram
+    const fm = trText(x).match(/toutes les (\d{1,2}) ?min/), freq = fm ? +fm[1] : null;
+    if (ps.length >= 2) return { a: ps[0], b: ps[1], info: x.id, freq: freq >= 3 && freq <= 60 ? freq : null };
   }
   return null;
 }
