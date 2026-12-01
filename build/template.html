@@ -2093,10 +2093,37 @@ function cutBlock(par) {
   for (const q of subHere) for (let j = 0; j < net.qp[q].length; j += 2) {
     const p = net.pats[net.qp[q][j]]; if (!p.sub || net.qp[q][j + 1] === p.nS - 1) continue;
     const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : 0;
-    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt"><span class="chip" style="cursor:default"><span class="main">${freqTxt(cutFreq(p.dir))}</span></span></div></div>`);
+    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt" data-ppg="${cutGid(par)}" data-ppd="${p.dir}">${ppChips(cutGid(par), p.dir)}</div></div>`);
   }
-  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. Pas d'horaires de passage : fréquence similaire au tram, selon les conditions d'exploitation et de circulation.</span></div>` + rows.join("");
+  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. <span data-ppnote>${PP.ok ? "Prochains passages en temps réel du site du réseau." : "Fréquence similaire au tram, selon les conditions d'exploitation et de circulation."}</span></span></div>` + rows.join("");
+  setTimeout(ppLoad, 0);
   return h + `<button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+}
+// Temps réel de la SUB : absent du flux GTFS-RT ouvert, mais affiché par le site du réseau (page « Horaires » de
+// chaque arrêt). Le service d'alertes le relaie (/pp, notifs/worker.js) ; relu toutes les 30 s pendant qu'une carte
+// SUB est à l'écran. Sans réponse : « fréquence similaire au tram ».
+const PP = { at: 0, st: {}, ok: false, busy: false };
+const cutGid = (par) => { const n = net.P[par][0], s = (SUBPLAN && SUBPLAN.st || []).find((x) => x.tram === n); return s && s.gid || ""; };
+function ppChips(gid, dir) {
+  const o = gid && PP.st[gid], rows = o && o.rows ? o.rows.filter((r) => r.l === "SUB" && (dir === 1) === /NEUF/i.test(r.h)) : [];
+  const t = rows.flatMap((r) => r.t).slice(0, 3);
+  if (!t.length) return `<span class="chip" style="cursor:default"><span class="main">${o && o.rows ? "Pas de passage annoncé" : freqTxt()}</span></span>`;
+  return t.map((x, k) => `<span class="chip${k === 0 && x.m != null && x.m <= 15 ? " soon" : ""}" style="cursor:default" title="${x.rt ? "Temps réel du site du réseau" : "Horaire du site du réseau"}"><span class="main">${dot(x.rt)}${x.m === 0 ? "À l'approche" : x.m != null ? x.m + " min" : esc(x.hm || x.txt || "")}</span></span>`).join("");
+}
+async function ppLoad() {
+  const els = [...document.querySelectorAll("[data-ppg]")].filter((e) => e.dataset.ppg); if (!els.length || PP.busy) return;
+  if (Date.now() - PP.at < 25000) { els.forEach((e) => e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd)); return; }
+  PP.busy = true;
+  try {
+    const u = await pushBase(); if (!u) throw new Error("service");
+    const ids = [...new Set(els.map((e) => e.dataset.ppg))].join(",");
+    const r = await fetch(u + "/pp?ids=" + ids, { cache: "no-cache" }); const j = await r.json();
+    if (j && j.st) { Object.assign(PP.st, j.st); PP.at = Date.now(); PP.ok = Object.values(j.st).some((o) => o && o.rows && o.rows.some((x) => x.l === "SUB")); }
+  } catch (e) { PP.at = Date.now(); }
+  PP.busy = false;
+  for (const e of document.querySelectorAll("[data-ppg]")) e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd);
+  for (const e of document.querySelectorAll("[data-ppnote]")) e.textContent = PP.ok ? "Prochains passages en temps réel du site du réseau." : "Fréquence similaire au tram, selon les conditions d'exploitation et de circulation.";
+  clearTimeout(PP.tm); PP.tm = setTimeout(() => { if (document.querySelector("[data-ppg]") && !document.hidden) { PP.at = 0; ppLoad(); } }, 30000);
 }
 // plan officiel de la SUB, dans l'onglet Plans
 async function openSubPlan() {

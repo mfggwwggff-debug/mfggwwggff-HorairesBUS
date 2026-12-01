@@ -491,6 +491,50 @@ async function admin(req, env, b, now) {
   return json({ error: "Opération inconnue." }, 400);
 }
 
+// ---------- #76 : prochains passages du site officiel ----------
+// GET /pp?ids=741,1201 (numéros d'arrêts du site, 12 au plus) → { at, st: { "741": { maj, rows: [{ l, h, t: [{ m, rt }] }] } } }
+// Page « Horaires » du site lue côté serveur (le site ne permet pas d'être lu directement depuis l'appli),
+// mise en cache 30 s par arrêt. m : minutes avant le passage (0 = à l'approche), ou null avec hm « 15:42 ».
+const PP_URL = "https://www.grandreims-mobilites.fr/fr/QZ3-HORAIRES.html?inputStopSearchId=";
+export function ppParse(html) {
+  const unent = (x) => x.replace(/&#0?39;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+  const a = html.indexOf("Prochains passages"); if (a < 0) return null;
+  const end = html.indexOf("Mis à jour le", a), part = html.slice(a, end > 0 ? end + 60 : a + 60000);
+  const maj = (part.match(/Mis à jour le ([\d/]+ à [\d:]+)/) || [])[1] || null;
+  const rows = [];
+  for (const blk of part.split(/(?=<img src="\/photos\/__IndicesLignes\/)/).slice(1)) {
+    const m = blk.match(/alt="([^"]+)"[^>]*>\s*vers\s*<strong>([^<]+)<\/strong>/); if (!m) continue;
+    const t = [];
+    for (const w of blk.split(/<span class="well wellPP/).slice(1)) {
+      const v = unent(((w.match(/<strong[^>]*>([^<]+)<\/strong>/) || [])[1]) || ""); if (!v) continue;
+      const rt = /iconRtInPP/.test(w), mm = v.match(/^(\d+)\s*min/i), hm = v.match(/^(\d{1,2})[:h](\d{2})$/);
+      t.push(mm ? { m: +mm[1], rt } : hm ? { m: null, hm: hm[1].padStart(2, "0") + ":" + hm[2], rt } : /proche|approche|arr[êe]t|imminent/i.test(v) ? { m: 0, rt } : { m: null, txt: v.slice(0, 20), rt });
+    }
+    rows.push({ l: unent(m[1]), h: unent(m[2]), t });
+  }
+  return { maj, rows };
+}
+async function passages(url) {
+  const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map((x) => x.trim()).filter((x) => /^\d{1,5}$/.test(x)))].slice(0, 12);
+  if (!ids.length) return json({ error: "ids" }, 400);
+  const cache = typeof caches !== "undefined" ? caches.default : null, st = {};
+  await Promise.all(ids.map(async (id) => {
+    const key = new Request("https://pp.cache/" + id);
+    let r = cache && await cache.match(key).catch(() => null);
+    if (!r) {
+      try {
+        const f = await fetch(PP_URL + id, { headers: { "User-Agent": "Mozilla/5.0 (appli Horaires Grand Reims)", "Accept-Language": "fr" }, cf: { cacheTtl: 0 } });
+        const o = f.ok ? ppParse(await f.text()) : null;
+        r = new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "Cache-Control": "public, max-age=30" } });
+        if (cache) await cache.put(key, r.clone()).catch(() => {});
+      } catch (e) { r = new Response("null"); }
+    }
+    st[id] = await r.json().catch(() => null);
+  }));
+  const res = json({ ok: true, at: Date.now(), st });
+  const h = new Headers(res.headers); h.set("Cache-Control", "public, max-age=20"); return new Response(res.body, { status: 200, headers: h });
+}
+
 // ---------- adresses ----------
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, "") || "/";
@@ -506,6 +550,8 @@ async function handle(req, env) {
     const r = json({ ok: true, at: now, devs: (dv.results || []).map(devRow).filter((d) => d.st !== "ok"), infos: (inf.results || []).map(infoItem), popups: (pop.results || []).map((x) => ({ id: "p" + x.id + "-" + x.maj, t: x.t, txt: x.txt, btn: x.btn || "", lien: x.lien || "" })) });
     const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=30"); return new Response(r.body, { status: 200, headers: h });
   }
+  // #76 : prochains passages du site du réseau (la SUB y est en temps réel, pas dans le flux GTFS-RT ouvert)
+  if (req.method === "GET" && path === "/pp") return passages(url);
   if (req.method !== "POST") return json({ error: "méthode" }, 405);
   const raw = await req.text(); if (raw.length > 200000) return json({ error: "trop gros" }, 413);
   let b; try { b = JSON.parse(raw); } catch { return json({ error: "json" }, 400); }

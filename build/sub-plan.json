@@ -1,5 +1,5 @@
 {
- "_lisezmoi": "Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76). freq : fréquence habituelle de la SUB en minutes (10, donnée par l'utilisateur le 1er déc. 2026), utilisée si l'info trafic n'en annonce pas.",
+ "_lisezmoi": "Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76). freq : fréquence habituelle de la SUB en minutes (10, donnée par l'utilisateur le 1er déc. 2026), utilisée si l'info trafic n'en annonce pas. gid : numéro de l'arrêt sur le site du réseau (prochains passages en temps réel de la SUB, relayés par le service d'alertes, /pp).",
  "freq": 10,
  "st": [
   {
@@ -13,7 +13,8 @@
     49.214801,
     3.995364
    ],
-   "tN": 3
+   "tN": 3,
+   "gid": 1145
   },
   {
    "n": "Polyclinique",
@@ -27,7 +28,8 @@
     4.000925
    ],
    "tS": 2,
-   "tN": 5
+   "tN": 5,
+   "gid": 19
   },
   {
    "n": "Léon Blum",
@@ -41,7 +43,8 @@
     4.009437
    ],
    "tS": 5,
-   "tN": 2
+   "tN": 2,
+   "gid": 1426
   },
   {
    "n": "Médiathèque",
@@ -55,7 +58,8 @@
     4.012958
    ],
    "tS": 1,
-   "tN": 2
+   "tN": 2,
+   "gid": 21
   },
   {
    "n": "Hôpital Debré",
@@ -69,7 +73,8 @@
     4.017283
    ],
    "tS": 2,
-   "tN": 5
+   "tN": 5,
+   "gid": 3
   },
   {
    "n": "Arago",
@@ -83,7 +88,8 @@
     4.00759
    ],
    "tS": 5,
-   "tN": 3
+   "tN": 3,
+   "gid": 59
   },
   {
    "n": "Kennedy",
@@ -97,7 +103,8 @@
     4.007039
    ],
    "tS": 3,
-   "tN": 2
+   "tN": 2,
+   "gid": 315
   },
   {
    "n": "Campus Croix-Rouge",
@@ -111,7 +118,8 @@
     4.004908
    ],
    "tS": 1,
-   "tN": 2
+   "tN": 2,
+   "gid": 123
   },
   {
    "n": "Saint John Perse",
@@ -125,7 +133,8 @@
     4.009429
    ],
    "tS": 2,
-   "tN": 2
+   "tN": 2,
+   "gid": 845
   },
   {
    "n": "Franchet d'Espèrey",
@@ -139,7 +148,8 @@
     4.014964
    ],
    "tS": 2,
-   "tN": 2
+   "tN": 2,
+   "gid": 1424
   },
   {
    "n": "Courlancy",
@@ -153,7 +163,8 @@
     4.018262
    ],
    "tS": 2,
-   "tN": 3
+   "tN": 3,
+   "gid": 1211
   },
   {
    "n": "Comédie",
@@ -167,7 +178,8 @@
     4.020181
    ],
    "tS": 3,
-   "tN": 2
+   "tN": 2,
+   "gid": 125
   },
   {
    "n": "Vesle",
@@ -181,7 +193,8 @@
     4.02298
    ],
    "tS": 2,
-   "tN": 4
+   "tN": 4,
+   "gid": 895
   },
   {
    "n": "Gare Centre",
@@ -195,7 +208,8 @@
     4.025728
    ],
    "tS": 5,
-   "tN": 3
+   "tN": 3,
+   "gid": 263
   },
   {
    "n": "Schneiter",
@@ -209,7 +223,8 @@
     4.028916
    ],
    "tS": 2,
-   "tN": 2
+   "tN": 2,
+   "gid": 1369
   },
   {
    "n": "Saint-Thomas",
@@ -223,7 +238,8 @@
     4.026661
    ],
    "tS": 3,
-   "tN": 4
+   "tN": 4,
+   "gid": 1425
   },
   {
    "n": "Danton-Rauseo",
@@ -237,7 +253,8 @@
     4.02099
    ],
    "tS": 3,
-   "tN": 1
+   "tN": 1,
+   "gid": 1423
   },
   {
    "n": "Belges",
@@ -251,7 +268,8 @@
     4.01915
    ],
    "tS": 1,
-   "tN": 3
+   "tN": 3,
+   "gid": 93
   },
   {
    "n": "Jean Macé",
@@ -265,7 +283,8 @@
     4.020916
    ],
    "tS": 1,
-   "tN": 1
+   "tN": 1,
+   "gid": 699
   },
   {
    "n": "De Fermat",
@@ -279,7 +298,8 @@
     4.02146
    ],
    "tS": 1,
-   "tN": 1
+   "tN": 1,
+   "gid": 1123
   },
   {
    "n": "Georges Hébert",
@@ -293,7 +313,8 @@
     4.020645
    ],
    "tS": 2,
-   "tN": 2
+   "tN": 2,
+   "gid": 1201
   },
   {
    "n": "Neufchâtel",
@@ -306,7 +327,8 @@
     49.284716,
     4.02751
    ],
-   "tS": 1
+   "tS": 1,
+   "gid": 741
   }
  ]
 }
