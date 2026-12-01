@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-01T05:55:21Z",
+ "at": "2026-12-01T06:33:16Z",
  "items": [
   {
    "id": "7f3421357e",
@@ -793,87 +793,6 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "U2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Route de Witry\" : départs de 7h18",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Champfleury\" : départs de 7h09",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-01",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Route de Witry\"",
-     "Route de Witry"
-    ],
-    [
-     "\"C.C.Champfleury\"",
-     "C.C. Champfleury"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
     "U1"
    ],
    "p": "",
@@ -891,7 +810,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Cernay\" : départs de 06h55-7h25",
+       "A l'arrêt \"C.C.Cernay\" : départs de 06h55-7h25-8h45-9h17-10h36-11h-12h26-12h44-14h13-14h36-15h58-16h22-17h52-18h12-19h40-20h",
        0
       ]
      ]
@@ -899,7 +818,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"P+R Thillois\" : départs de 7h49",
+       "A l'arrêt \"P+R Thillois\" : départs de 7h49-8h19-9h41-10h05-11h29-11h50-13h18-13h36-15h04-15h29-16h57-17h17-18h46-19h08-20h23",
        0
       ]
      ]
@@ -952,6 +871,87 @@
    ]
   },
   {
+   "id": "16eb3530f2",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "lines": [
+    "U2"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Route de Witry\" : départs de 7h18-8h07-9h12-9h57-10h57-11h44-12h42-13h30-14h26-15h14-16h19-17h02-18h12-18h59",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"C.C.Champfleury\" : départs de 7h09-8h17-9h04-10h03-10h51-11h50-12h39-13h35-14h21-15h21-16h06-17h16-17h59",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-12-01",
+   "c": {
+    "effets": [
+     "non_assure"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "\"Route de Witry\"",
+     "Route de Witry"
+    ],
+    [
+     "\"C.C.Champfleury\"",
+     "C.C. Champfleury"
+    ]
+   ]
+  },
+  {
    "id": "23a08383c2",
    "t": "Accident de la circulation",
    "lines": [
@@ -976,17 +976,27 @@
    "since": "2026-11-30",
    "c": {
     "effets": [
-     "blocage"
+     "blocage",
+     "interruption"
     ],
-    "grav": "genant",
-    "niv": 2,
+    "grav": "bloquant",
+    "niv": 3,
     "pastille": true,
     "nat": "perturbation",
     "cond": false,
     "portee": "lignes",
     "sur": true
    },
-   "st": []
+   "st": [
+    [
+     "Gare centre",
+     "Gare de Reims - Centre"
+    ],
+    [
+     "Neufchâtel",
+     "Neufchâtel"
+    ]
+   ]
   },
   {
    "id": "16eb3530f2",
