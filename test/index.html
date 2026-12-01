@@ -2474,7 +2474,7 @@ function endedLines(stop, act, day, t, horizon) {
 const endRowHtml = (G) => `<div class="endrow">${badge(G.r)}<span class="dir">${esc(G.h)}</span><span class="endt"><b>${G.end}</b><small>${G.sub}</small></span></div>`;
 // #30 : sous une carte d'arrêt du tram, où prendre la SUB
 function subCardLine(i) {
-  if (net.subCut) { if (!cutAt(i)) return ""; return `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram interrompu · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`; }
+  if (net.subCut) { if (!cutAt(i)) return ""; return `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram interrompu · remplacé par la SUB</span>${chevR}</button>`; }
   if (SUBR < 0 || !subOn(todayIdx()) || !net.pRoutes[i].some(isTramR)) return "";
   const nb = subNear(i); if (!nb || nb.d > 700) return `<div class="subline">${badge(SUBR, "sm", true)}<span>Tram remplacé par des bus · pas de SUB à cet arrêt</span></div>`;
   return `<button type="button" class="subline" data-openstop="${nb.i}" style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram remplacé : SUB ${nb.i === i ? "à cet arrêt" : "à " + esc(pName(nb.i)) + " · " + walkTxt(nb.d)}</span>${chevR}</button>`;
@@ -2824,7 +2824,8 @@ const cutFreq = (dir) => { // fréquence attendue de la SUB maintenant (min), da
   for (const pi of net.subCut.pats) { const p = net.pats[pi]; if (!p.sub || (dir != null && p.dir !== dir)) continue; const f = p.freq(t) || p.freq(t + 60); if (f && (!best || f < best)) best = f; }
   return best;
 };
-const freqTxt = (f) => f ? `toutes les ${f} min environ` : "fréquence non communiquée";
+// 1er déc. : pas de fréquence chiffrée affichée (on ne peut pas s'en porter garant) ; les itinéraires comptent 10 min en interne
+const freqTxt = () => "fréquence similaire au tram";
 const cutName = (i) => pName(i).replace(/^Gare de Reims - Centre$/, "Gare Centre");
 const cutTitle = () => `Tram interrompu entre ${cutName(net.subCut.a)} et ${cutName(net.subCut.b)}`;
 // carte « Tram interrompu » d'un arrêt : où prendre la SUB, dans chaque sens, et sa fréquence (jamais d'heure)
@@ -2841,8 +2842,15 @@ function cutBlock(par) {
     const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : 0;
     rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt"><span class="chip" style="cursor:default"><span class="main">${freqTxt(cutFreq(p.dir))}</span></span></div></div>`);
   }
-  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. Pas d'horaires : elle passe à peu près aussi souvent que le tram.</span></div>` + rows.join("");
+  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. Pas d'horaires de passage : fréquence similaire au tram, selon les conditions d'exploitation et de circulation.</span></div>` + rows.join("");
   return h + `<button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+}
+// plan officiel de la SUB, dans l'onglet Plans
+async function openSubPlan() {
+  go("plans");
+  if (!PL.list) await loadPlans();
+  const P = (PL.list || []).find((x) => x.line === "SUB" || x.id === "ligne-sub");
+  if (P) openPlan(P.id, 0);
 }
 // pop-up « Tram interrompu » : une fois par jour
 function cutPop() {
@@ -2856,7 +2864,7 @@ function cutPop() {
   el.innerHTML = `<div class="np-in" role="alertdialog" aria-modal="true" aria-labelledby="np-t" aria-describedby="np-d">
     <span class="np-ico net">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:40px;height:40px"')}</span>
     <h2 id="np-t">${esc(cutTitle())}</h2>
-    <p id="np-d">Des bus de substitution (SUB) remplacent le tram sur cette portion, ${freqTxt(f)}. Les itinéraires de l'appli en tiennent compte.</p>
+    <p id="np-d">Des bus de substitution (SUB) remplacent le tram sur cette portion, avec une fréquence similaire au tram selon les conditions d'exploitation et de circulation. Les itinéraires de l'appli en tiennent compte.</p>
     <p class="np-s">grandreims-mobilites.fr</p>
     <button type="button" class="np-ok">Voir l'info trafic</button>
     <button type="button" class="np-alt">Fermer</button>
@@ -2873,7 +2881,7 @@ function subBarCheck() {
   const bar = $("#subbar"); if (!bar) return;
   if (cutToday() && net.subCut.ri >= 0) {
     bar.hidden = false;
-    bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}`;
+    bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>${esc(cutTitle())} · remplacé par la SUB</span>${chevR}`;
     bar.onclick = () => openLine(SUBR);
     setTimeout(cutPop, 1500);
     return;
@@ -2936,11 +2944,12 @@ function runLi() {
   if (r.cut) {
     const p = ps[0] && ps[0][0];
     res.innerHTML = !p || day !== net.subCut.day ? `<div class="empty">La SUB ne circule que le jour de l'interruption du tram.</div>`
-      : `<div class="subcard"><div class="subh">${badge(S.line, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>SUB ${freqTxt(cutFreq(p.dir))} · pas d'horaires de passage</small></div></div><div class="subw">${pinSvg}<span>Les bus de substitution passent à peu près aussi souvent que le tram, aux heures du tram. Arrêts d'après le plan de la SUB du réseau.</span></div></div>`
+      : `<div class="subcard"><div class="subh">${badge(S.line, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>Remplacé par la SUB · pas d'horaires de passage</small></div></div><div class="subw">${pinSvg}<span>Les bus de substitution ont une fréquence similaire au tram, selon les conditions d'exploitation et de circulation.</span></div><button type="button" class="linkbtn" data-subplan>Plan de la SUB (onglet Plans) ${chevR}</button></div>`
         + `<ol class="substops" style="margin:12px 0 0;padding-left:22px;line-height:1.9">${p.stops.map((q) => `<li><button type="button" class="linkbtn" data-openstop="${net.Q[q][0]}" style="padding:0;min-height:0">${esc(pName(net.Q[q][0]))}</button></li>`).join("")}</ol>`;
+    const sp = res.querySelector("[data-subplan]"); if (sp) sp.onclick = openSubPlan;
     drawMap(); return;
   }
-  if (r.m === 1 && net.subCut && day === net.subCut.day) $("#li-msg").innerHTML += `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left;margin-bottom:8px">${badge(SUBR, "sm", true)}<span style="flex:1">${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`;
+  if (r.m === 1 && net.subCut && day === net.subCut.day) $("#li-msg").innerHTML += `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left;margin-bottom:8px">${badge(SUBR, "sm", true)}<span style="flex:1">${esc(cutTitle())} · remplacé par la SUB</span>${chevR}</button>`;
   const order = [];
   for (const [p] of ps) { let last = -1; p.stops.forEach((q) => { const par = net.Q[q][0]; const at = order.indexOf(par); if (at >= 0) { last = at; return; } order.splice(last + 1, 0, par); last = last + 1; }); }
   const cols = [];
