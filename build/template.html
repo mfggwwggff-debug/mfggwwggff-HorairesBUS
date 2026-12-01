@@ -2055,6 +2055,9 @@ function cutFind() {
   return null;
 }
 function cutLoad() {
+  // appli restée ouverte d'un jour à l'autre (iPhone) : la coupure est appliquée pour un seul jour ; si elle dure,
+  // on recharge pour l'appliquer au nouveau jour (et montrer le pop-up du matin)
+  if (net.subCut && net.subCut.day !== todayIdx() && !SIMU && !document.hidden && cutFind()) { location.reload(); return; }
   if (net.subCut || !SUBPLAN) return;
   try {
     const c = cutFind(); if (!c) return;
@@ -2102,10 +2105,12 @@ async function openSubPlan() {
   const P = (PL.list || []).find((x) => x.line === "SUB" || x.id === "ligne-sub");
   if (P) openPlan(P.id, 0);
 }
-// pop-up « Tram interrompu » : une fois par jour
+// pop-up « Tram interrompu » : tous les matins tant que la coupure dure (première ouverture après 5 h ; avant 5 h,
+// c'est encore la journée de la veille)
 function cutPop() {
   if (!cutToday() || !feat("perturbe") || (SIMU && !/[?&]pop=1/.test(location.search))) return;
-  const key = parisNow().iso + "|" + net.subCut.info; if (store.get("cutPopSeen") === key) return;
+  const n = parisNow(), morning = n.min < 300 ? new Date(Date.parse(n.iso + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : n.iso;
+  const key = morning + "|" + net.subCut.a + "-" + net.subCut.b; if (store.get("cutPopSeen") === key) return;
   if (($("#updpop") && $("#updpop").classList.contains("on")) || document.querySelector("#nightpop.on")) return;
   store.set("cutPopSeen", key);
   let el = $("#nightpop");
