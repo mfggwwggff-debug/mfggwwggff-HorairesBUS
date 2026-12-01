@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-01T05:10:24Z",
+ "at": "2026-12-01T05:15:19Z",
  "items": [
   {
    "id": "7f3421357e",
@@ -790,6 +790,124 @@
    ]
   },
   {
+   "id": "23a08383c2",
+   "t": "Accident de la circulation",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-11-30",
+   "c": {
+    "effets": [
+     "blocage"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": []
+  },
+  {
+   "id": "16eb3530f2",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "lines": [
+    "U20"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "mardi 1er décembre:",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Gare Clairmarais\" : départs de 7h19-8h31-9h43-10h55-12h07-13h19-14h31-15h43-16h55-18h07-19h22",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Fac des Sciences\" : départs de 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h33-18h47-20h",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-11-30",
+   "c": {
+    "effets": [
+     "non_assure"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "\"Gare Clairmarais\"",
+     "Gare Clairmarais"
+    ],
+    [
+     "\"Fac des Sciences\"",
+     "Fac des Sciences"
+    ]
+   ]
+  },
+  {
    "id": "dbf52b8f2f",
    "t": "Report de l'arrêt Docks Rémois vers Champéa",
    "lines": [
@@ -862,205 +980,6 @@
     [
      "DOCKS REMOIS",
      "Docks Rémois"
-    ]
-   ]
-  },
-  {
-   "id": "23a08383c2",
-   "t": "Accident de la circulation",
-   "lines": [
-    "T1",
-    "T2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "blocage"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": []
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U20"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Lundi 30 novembre et mardi 1er décembre:",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Gare Clairmarais\" : départs de 7h19-8h31-9h43-10h55-12h07-13h19-14h31-15h43-16h55-18h07-19h22",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Fac des Sciences\" : départs de 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h33-18h47-20h",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Gare Clairmarais\"",
-     "Gare Clairmarais"
-    ],
-    [
-     "\"Fac des Sciences\"",
-     "Fac des Sciences"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U22"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Lundi 30 novembre:",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Neuvillette Mairie\" : départs de 7h17-8h58-10h45-12h43-14h23-15h58-17h36-19h24",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Royale\" : départs de 6h22-8h07-9h45-11h31-13h31-15h09-16h47-18h25-20h08",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Neuvillette Mairie\"",
-     "Neuvil. Mairie"
-    ],
-    [
-     "\"Royale\"",
-     "Royale"
     ]
    ]
   },
