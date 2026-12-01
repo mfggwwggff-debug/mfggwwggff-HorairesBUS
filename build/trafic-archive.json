@@ -5981,6 +5981,60 @@
      "Neufchâtel": "Neufchâtel"
     }
    }
+  },
+  "16eb3530f2|U6": {
+   "vu": "2026-12-01",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "p": "",
+   "lines": [
+    "U6"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Mardi 1er décembre:",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Départs de Gare centre non assurés: 16h37-17h55-19h16",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Départs de Croix Blandin non assurés: 15h57-17h14-18h34",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
