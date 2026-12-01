@@ -1307,10 +1307,10 @@ net.hidden = new Set();
 if (net.hidden.size) net.pRoutes = net.pRoutes.map((l) => l.filter((r) => !net.hidden.has(r)));
 const shownR = (i) => !net.hidden.has(i);
 // #30 : jour « mode SUB » = la SUB (bus de substitution du tram) circule ce jour-là
-const SUBR = net.R.findIndex((r) => r.s === "SUB");
+let SUBR = net.R.findIndex((r) => r.s === "SUB");
 const isTramR = (r) => net.R[r].m === 1;
 const subOn = (day) => SUBR >= 0 && net.pats.some((p) => p.r === SUBR && p.sv.some((sv) => net.svcOn(sv, day)));
-const SUBP = SUBR < 0 ? [] : [...new Set(net.pats.filter((p) => p.r === SUBR).flatMap((p) => p.stops.map((q) => net.Q[q][0])))];
+let SUBP = SUBR < 0 ? [] : [...new Set(net.pats.filter((p) => p.r === SUBR).flatMap((p) => p.stops.map((q) => net.Q[q][0])))];
 // arrêt de la SUB le plus proche d'un arrêt du tram (même arrêt, ou à pied)
 function subNear(par) {
   const P0 = net.P[par]; let best = null;
@@ -1709,6 +1709,9 @@ function endedLines(stop, act, day, t, horizon) {
   const out = [];
   for (const [key, L] of stopLineDirs(net, stop)) {
     if (busy.has(key) || net.hidden.has(L.r)) continue; // ligne masquée (SUB, navette de Noël) : rien à l'arrêt
+    // #76 : tram coupé à cet arrêt, et SUB sans horaires (seulement sa fréquence)
+    if (cutToday() && isTramR(L.r) && (net.subCut.cutSet.has(stop) || L.items.some(([pi, i]) => { const p = net.pats[pi]; for (let j = i + 1; j < p.nS; j++) if (net.subCut.cutSet.has(net.Q[p.stops[j]][0])) return true; return false; }))) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Interrompu", sub: "remplacé par la SUB", next: null }); continue; }
+    if (cutToday() && L.r === net.subCut.ri) { if (L.items.some(([pi, i]) => i < net.pats[pi].nS - 1)) out.push({ r: L.r, h: L.h, dir: L.dir, end: "Sans horaires", sub: freqTxt(cutFreq(L.dir)), next: null }); continue; }
     // #74 : arrêt non desservi à cause d'une déviation : la reprise vient de l'info trafic
     const dv = devSkipAt(stop, day).find((r) => r.ri === L.r && r.dir === L.dir);
     if (dv) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Arrêt non desservi (déviation)", sub: devReprise(dv, day, t), next: null }); continue; }
@@ -1721,6 +1724,7 @@ function endedLines(stop, act, day, t, horizon) {
 const endRowHtml = (G) => `<div class="endrow">${badge(G.r)}<span class="dir">${esc(G.h)}</span><span class="endt"><b>${G.end}</b><small>${G.sub}</small></span></div>`;
 // #30 : sous une carte d'arrêt du tram, où prendre la SUB
 function subCardLine(i) {
+  if (net.subCut) { if (!cutAt(i)) return ""; return `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram interrompu · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`; }
   if (SUBR < 0 || !subOn(todayIdx()) || !net.pRoutes[i].some(isTramR)) return "";
   const nb = subNear(i); if (!nb || nb.d > 700) return `<div class="subline">${badge(SUBR, "sm", true)}<span>Tram remplacé par des bus · pas de SUB à cet arrêt</span></div>`;
   return `<button type="button" class="subline" data-openstop="${nb.i}" style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram remplacé : SUB ${nb.i === i ? "à cet arrêt" : "à " + esc(pName(nb.i)) + " · " + walkTxt(nb.d)}</span>${chevR}</button>`;
@@ -1743,8 +1747,9 @@ function tripCardHtml(a, b, k) {
     const js = planDepart(net, a, b, net.dayIndex(iso), Math.floor(nowMinF()), 1);
     const j = js.find((x) => x.legs.find((g) => g.type === "ride")?.dep >= nowMinF() - 0.5) || js[0];
     if (j) {
-      const fr = j.legs.find((g) => g.type === "ride");
-      next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée ${hm(j.arr)}</span><span class="big"><span style="display:inline-flex;gap:6px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "départ du bus"}</small></span>`;
+      const fr = j.legs.find((g) => g.type === "ride"), est = j.legs.some((g) => g.type === "ride" && net.pats[g.pat].freq);
+      if (net.pats[fr.pat].freq) next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée vers ${hm(j.arr)}</span><span class="big" style="font-size:15px">${freqTxt(net.pats[fr.pat].freq(fr.dep))}</span>`; else
+      next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée ${est ? "vers " : ""}${hm(j.arr)}</span><span class="big"><span style="display:inline-flex;gap:6px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "départ du bus"}</small></span>`;
     } else next = `<span class="sub">Pas de trajet dans les prochaines heures</span>`;
   }
   return `<button type="button" class="tripcard" data-trip="${k}"><span class="od">${MY.names[tripKey(pName(a), pName(b))] ? esc(MY.names[tripKey(pName(a), pName(b))]) : `${esc(uName(a))}<span>→</span>${esc(uName(b))}`}</span>${next}</button>`;
@@ -1858,11 +1863,11 @@ function renderIt(noFit) {
     if (j.rides === fewest && js.some((x) => x.rides > fewest)) tags.push(`<span class="tag">Moins de correspondances</span>`);
     const chain = j.legs.map((g) => g.type === "ride" ? badge(net.pats[g.pat].r) : `<span class="walkico" title="Marche">${walkSvg}${g.dur}′</span>`).join(`<span class="sep"></span>`);
     const nCh = j.rides - 1;
-    const fr = j.legs.find((x) => x.type === "ride");
-    const next = fr ? `<div class="next">${dot(fr.live)}<span>${esc(net.R[net.pats[fr.pat].r].s)} ${isToday && fr.dep - nowMinF() > -0.5 && fr.dep - nowMinF() < 59.5 ? (fr.dep - nowMinF() < 0.5 ? "<b>à l'arrêt</b>" : `dans <b>${Math.round(fr.dep - nowMinF())} min</b>`) : `à <b>${hm(fr.dep)}</b>`}</span><span style="color:var(--muted);font-size:12.5px">${fr.live ? delayTxt(fr.dep, fr.sdep) : "horaire théorique"}</span></div>` : "";
+    const fr = j.legs.find((x) => x.type === "ride"), est = j.legs.some((x) => x.type === "ride" && net.pats[x.pat].freq);
+    const next = fr && net.pats[fr.pat].freq ? `<div class="next"><span>${esc(net.R[net.pats[fr.pat].r].s)} <b>${freqTxt(net.pats[fr.pat].freq(fr.dep))}</b></span><span style="color:var(--muted);font-size:12.5px">pas d'horaires</span></div>` : fr ? `<div class="next">${dot(fr.live)}<span>${esc(net.R[net.pats[fr.pat].r].s)} ${isToday && fr.dep - nowMinF() > -0.5 && fr.dep - nowMinF() < 59.5 ? (fr.dep - nowMinF() < 0.5 ? "<b>à l'arrêt</b>" : `dans <b>${Math.round(fr.dep - nowMinF())} min</b>`) : `à <b>${hm(fr.dep)}</b>`}</span><span style="color:var(--muted);font-size:12.5px">${fr.live ? delayTxt(fr.dep, fr.sdep) : "horaire théorique"}</span></div>` : "";
     return `<article class="jc${k === S.selJ ? " sel" : ""}" data-k="${k}">
       <button type="button" class="head" aria-expanded="${k === S.selJ}">
-        <div class="times">${hm(j.dep)}<span class="arrow">→</span>${hm(j.arr)}</div>
+        <div class="times">${est ? "≈ " : ""}${hm(j.dep)}<span class="arrow">→</span>${est ? "≈ " : ""}${hm(j.arr)}</div>
         <div class="dur">${dur(j.arr - j.dep)}</div>
         <div class="chain">${chain}</div>
         <div class="meta">${nCh === 0 ? "Direct" : nCh + " correspondance" + (nCh > 1 ? "s" : "")}</div>
@@ -1917,9 +1922,20 @@ function timeline(j, jk) {
     const c = `--c:${r.c}`;
     const [LA] = arr(net, p, g.svcDay);
     const inter = [];
-    for (let s = g.bi + 1; s < g.ai; s++) inter.push(`<li><span>${hm(LA[g.trip * p.nS + s] + g.off)}</span><span>${esc(qName(p.stops[s]))}</span></li>`);
+    for (let s = g.bi + 1; s < g.ai; s++) inter.push(`<li><span>${p.freq ? "" : hm(LA[g.trip * p.nS + s] + g.off)}</span><span>${esc(qName(p.stops[s]))}</span></li>`);
     const nS = g.ai - g.bi;
-    const canFollow = g.svcDay === todayIdx() || g.svcDay === todayIdx() - 1;
+    const canFollow = !p.freq && (g.svcDay === todayIdx() || g.svcDay === todayIdx() - 1);
+    if (p.freq) { // #76 : SUB non planifiée : fréquence et durée estimée, pas d'heure
+      h += `<div class="st" style="${c}"><div class="t">≈ ${hm(g.dep)}</div><div class="rail"><span class="node"></span></div><div class="body">
+      <div class="name">${esc(qName(p.stops[g.bi]))}</div>
+      <div class="sub" style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">${badge(p.r)} <span>direction <b>${esc(p.h)}</b></span><span class="wait"><small>${freqTxt(p.freq(g.dep))} · pas d'horaires</small></span></div>
+      ${inter.length ? `<details class="inter"><summary>${nS} arrêts · environ ${dur(g.arr - g.dep)}</summary><ol>${inter.join("")}</ol></details>` : `<div class="sub">${nS} arrêt · environ ${dur(g.arr - g.dep)}</div>`}
+      <div class="sub">Bus de substitution du tram : heures estimées</div>
+    </div></div>`;
+      const next = L[i + 1], isEnd = !next;
+      h += `<div class="st ${isEnd ? "end" : ""}" style="${c}"><div class="t">≈ ${hm(g.arr)}</div><div class="rail"><span class="node"${isEnd ? ' style="border-radius:3px;background:var(--c)"' : ""}></span></div><div class="body"><div class="name">${esc(qName(p.stops[g.ai]))}</div>${isEnd ? `<div class="sub">Arrivée</div>` : ""}</div></div>`;
+      return;
+    }
     h += `<div class="st" style="${c}"><div class="t">${hm(g.dep)}</div><div class="rail"><span class="node"></span></div><div class="body">
       <div class="name">${esc(qName(p.stops[g.bi]))}</div>
       <div class="sub" style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">${badge(p.r)} <span>direction <b>${esc(p.h)}</b></span><span class="wait">${dot(g.live)}<small>${g.live ? "temps réel · " + delayTxt(g.dep, g.sdep) : "horaire théorique"}</small></span></div>
@@ -1991,6 +2007,7 @@ function runPa() {
 const pinSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>`;
 const walkTxt = (d) => `${Math.round(d / 10) * 10} m · ${Math.max(1, Math.round(d * 1.25 / 75))} min à pied`;
 function subBlock(par, day, t0, isToday) {
+  if (net.subCut) return isToday ? cutBlock(par) : "";
   if (SUBR < 0 || !subOn(day) || !net.pRoutes[par].some(isTramR) && !SUBP.includes(par)) return "";
   const nb = subNear(par); if (!nb) return "";
   const when = isToday ? "Aujourd'hui, toute la journée" : fmtDateLong(net.isoOf(day)).replace(/^./, (c) => c.toUpperCase());
@@ -2014,8 +2031,101 @@ document.addEventListener("click", (e) => {
   if (f) { e.stopPropagation(); const [pi, k, off, par] = f.dataset.subfollow.split(":").map(Number); const iso = S.view === "passages" ? $("#pa-date").value : parisNow().iso; startFollow(pi, k, net.dayIndex(iso) + (off ? -1 : 0), par); return; }
   if (e.target.closest("[data-subline]")) openLine(SUBR);
 }, true);
+// ---------- #76 : SUB non planifiée (tram coupé sur une portion, SUB absente du GTFS) ----------
+// Déclenchée par une info du temps réel sur le tram, classée interruption, qui cite deux stations (« Bus de
+// substitution entre Gare centre et Neufchâtel ») ; une info ajoutée dans admin/ marche aussi. Appliquée une fois
+// par ouverture de l'appli (subCutApply, engine.js) ; quand l'info disparaît, tout redevient normal à l'ouverture suivante.
+const CUT_RE = /substitution|remplacee?s? par (des |un )?(bus|navette)|bus de remplacement|interrompu|interruption|ne circulen?t? (pas|plus)/;
+function cutFind() {
+  for (const x of TR.items || []) {
+    if (!trRT(x) || trStatus(x) !== "now" || !trRoutes(x).some(isTramR)) continue;
+    if (x.c ? !(x.c.effets || []).includes("interruption") : !CUT_RE.test(trText(x))) continue;
+    const tramP = (i) => i >= 0 && net.pRoutes[i].some(isTramR);
+    let ps = (x.st || []).map(([n, g]) => g ? net.P.findIndex((p) => p[0] === g) : findStopFuzzy(n)).filter(tramP);
+    if (ps.length < 2) { // info sans arrêts reconnus (ajoutée dans admin/) : « entre X et Y »
+      const raw = [x.t, ...(x.b || []).map((b) => (b.r || []).map((r) => r[0]).join(""))].join(". ");
+      const m = raw.match(/\bentre (?:l(?:es|')\s?arr[êe]ts?\s|la station\s|les stations\s)?(.+?) et (.+?)(?=\s+(?:dans|en|pour|à partir|jusqu|depuis|suite|du|des|le|la|les)\b|\s*[.,;:()!]|\s*$)/i);
+      if (m) ps = [findStopFuzzy(m[1]), findStopFuzzy(m[2])].filter(tramP);
+    }
+    ps = [...new Set(ps)];
+    if (ps.length >= 2) return { a: ps[0], b: ps[1], info: x.id };
+  }
+  return null;
+}
+function cutLoad() {
+  if (net.subCut || !SUBPLAN) return;
+  try {
+    const c = cutFind(); if (!c) return;
+    const day = todayIdx(); if (day < 0 || day >= net.nd) return;
+    const n0 = net.P.length, r = subCutApply(net, SUBPLAN, c, day); if (!r) return;
+    for (let i = n0; i < net.P.length; i++) stopIdx.push({ i, n: norm(net.P[i][0]) });
+    if (r.ri >= 0) { SUBR = r.ri; SUBP = [...new Set(r.pats.filter((pi) => net.pats[pi].sub).flatMap((pi) => net.pats[pi].stops.map((q) => net.Q[q][0])))]; }
+    _stopKeys = null; TRIPID = null;
+    if (typeof devMapSync === "function") devMapSync();
+    if (typeof rtReapply === "function") rtReapply();
+  } catch (e) { errReport(e, "subcut"); }
+}
+const cutToday = () => !!(net.subCut && net.subCut.day === todayIdx());
+const cutAt = (par) => cutToday() && net.subCut.cutSet.has(par);
+const cutFreq = (dir) => { // fréquence attendue de la SUB maintenant (min), dans un sens (1 vers Neufchâtel) ou le plus fréquent
+  if (!cutToday()) return null; const t = nowMinF(); let best = null;
+  for (const pi of net.subCut.pats) { const p = net.pats[pi]; if (!p.sub || (dir != null && p.dir !== dir)) continue; const f = p.freq(t) || p.freq(t + 60); if (f && (!best || f < best)) best = f; }
+  return best;
+};
+const freqTxt = (f) => f ? `toutes les ${f} min environ` : "fréquence non communiquée";
+const cutName = (i) => pName(i).replace(/^Gare de Reims - Centre$/, "Gare Centre");
+const cutTitle = () => `Tram interrompu entre ${cutName(net.subCut.a)} et ${cutName(net.subCut.b)}`;
+// carte « Tram interrompu » d'un arrêt : où prendre la SUB, dans chaque sens, et sa fréquence (jamais d'heure)
+function cutBlock(par) {
+  const C = net.subCut; if (!cutToday() || C.ri < 0) return "";
+  const subHere = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && net.pats[v].sub));
+  if (!cutAt(par) && !subHere.length) return "";
+  let h = `<div class="subcard"><div class="subh">${badge(C.ri, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>Remplacé par des bus (SUB) aujourd'hui</small></div></div>`;
+  if (!subHere.length) return h + `<div class="subw">${pinSvg}<span>Pas de bus de remplacement à cet arrêt.</span></div><button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+  const tq = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && isTramR(net.pats[v].r)));
+  const rows = [];
+  for (const q of subHere) for (let j = 0; j < net.qp[q].length; j += 2) {
+    const p = net.pats[net.qp[q][j]]; if (!p.sub || net.qp[q][j + 1] === p.nS - 1) continue;
+    const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : 0;
+    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt"><span class="chip" style="cursor:default"><span class="main">${freqTxt(cutFreq(p.dir))}</span></span></div></div>`);
+  }
+  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. Pas d'horaires : elle passe à peu près aussi souvent que le tram.</span></div>` + rows.join("");
+  return h + `<button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+}
+// pop-up « Tram interrompu » : une fois par jour
+function cutPop() {
+  if (!cutToday() || !feat("perturbe") || (SIMU && !/[?&]pop=1/.test(location.search))) return;
+  const key = parisNow().iso + "|" + net.subCut.info; if (store.get("cutPopSeen") === key) return;
+  if (($("#updpop") && $("#updpop").classList.contains("on")) || document.querySelector("#nightpop.on")) return;
+  store.set("cutPopSeen", key);
+  let el = $("#nightpop");
+  if (!el) { el = document.createElement("div"); el.id = "nightpop"; document.body.appendChild(el); }
+  const f = cutFreq();
+  el.innerHTML = `<div class="np-in" role="alertdialog" aria-modal="true" aria-labelledby="np-t" aria-describedby="np-d">
+    <span class="np-ico net">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:40px;height:40px"')}</span>
+    <h2 id="np-t">${esc(cutTitle())}</h2>
+    <p id="np-d">Des bus de substitution (SUB) remplacent le tram sur cette portion, ${freqTxt(f)}. Les itinéraires de l'appli en tiennent compte.</p>
+    <p class="np-s">grandreims-mobilites.fr</p>
+    <button type="button" class="np-ok">Voir l'info trafic</button>
+    <button type="button" class="np-alt">Fermer</button>
+  </div>`;
+  const close = () => { el.classList.remove("on"); document.removeEventListener("keydown", k); };
+  const k = (e) => { if (e.key === "Escape") close(); };
+  $(".np-ok", el).onclick = () => { close(); openTrafic({ open: net.subCut.info }); };
+  $(".np-alt", el).onclick = close;
+  el.onclick = (e) => { if (e.target === el) close(); };
+  document.addEventListener("keydown", k);
+  el.classList.add("on");
+}
 function subBarCheck() {
   const bar = $("#subbar"); if (!bar) return;
+  if (cutToday() && net.subCut.ri >= 0) {
+    bar.hidden = false;
+    bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}`;
+    bar.onclick = () => openLine(SUBR);
+    setTimeout(cutPop, 1500);
+    return;
+  }
   const on = subOn(todayIdx());
   bar.hidden = !on; if (!on) return;
   bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>Tram remplacé par des bus aujourd'hui · où prendre la SUB</span>${chevR}`;
@@ -2070,6 +2180,15 @@ function runLi() {
   const day = net.dayIndex(iso);
   const ps = linePats(S.line, S.dir);
   ps.sort((a, b) => b[0].nT - a[0].nT || b[0].nS - a[0].nS);
+  // #76 : SUB non planifiée : arrêts et fréquence, pas d'horaires
+  if (r.cut) {
+    const p = ps[0] && ps[0][0];
+    res.innerHTML = !p || day !== net.subCut.day ? `<div class="empty">La SUB ne circule que le jour de l'interruption du tram.</div>`
+      : `<div class="subcard"><div class="subh">${badge(S.line, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>SUB ${freqTxt(cutFreq(p.dir))} · pas d'horaires de passage</small></div></div><div class="subw">${pinSvg}<span>Les bus de substitution passent à peu près aussi souvent que le tram, aux heures du tram. Arrêts d'après le plan de la SUB du réseau.</span></div></div>`
+        + `<ol class="substops" style="margin:12px 0 0;padding-left:22px;line-height:1.9">${p.stops.map((q) => `<li><button type="button" class="linkbtn" data-openstop="${net.Q[q][0]}" style="padding:0;min-height:0">${esc(pName(net.Q[q][0]))}</button></li>`).join("")}</ol>`;
+    drawMap(); return;
+  }
+  if (r.m === 1 && net.subCut && day === net.subCut.day) $("#li-msg").innerHTML += `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left;margin-bottom:8px">${badge(SUBR, "sm", true)}<span style="flex:1">${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`;
   const order = [];
   for (const [p] of ps) { let last = -1; p.stops.forEach((q) => { const par = net.Q[q][0]; const at = order.indexOf(par); if (at >= 0) { last = at; return; } order.splice(last + 1, 0, par); last = last + 1; }); }
   const cols = [];
@@ -2347,6 +2466,8 @@ const busPicto = (c, ri) => ri != null && net.R[ri] ? (() => { const k = modeOf(
 // (arrière, milieu, avant), distance à pied, quai. Plein écran animé à l'arrêt de descente, petit bandeau aux autres arrêts.
 // « Votre bus » (en orange) : seulement la ligne suivante de l'itinéraire suivi (Me guider).
 const CORRES = /*__CORRES__*/null;
+// #76 : plan de la SUB (build/sub-plan.json), pour la SUB non planifiée
+const SUBPLAN = /*__SUBPLAN__*/null;
 const CO_POS = { ar: 1, mi: 2, av: 3 }, CO_NAME = { 1: "arrière", 2: "milieu", 3: "avant" };
 const coLine = (r) => { const s = net.R[r].s; return /^T\d/.test(s) ? "T" : /^O\d/.test(s) ? s : null; };
 function coAt(pi, i) {
@@ -3499,7 +3620,7 @@ async function loadTrafic() {
   await loadExtra();
   await loadDevs();
   TR.items = [...(TR.base || []), ...(TR.extra || [])];
-  trStMap(); trCancel(); trIndex(); buildGrid();
+  trStMap(); cutLoad(); trCancel(); trIndex(); buildGrid();
   if (S.view === "trafic") renderTrafic(); else rerender();
 }
 function trNoteFor(routes, small) {
@@ -3943,7 +4064,7 @@ function renderTrafic() {
     const live = list.filter((x) => trRT(x) && trStatus(x) === "now"), infos = list.filter((x) => !live.includes(x) && isInfo(x)), byLine = list.filter((x) => !live.includes(x) && !isInfo(x));
     // cartes ajoutées par l'appli : #50 tram remplacé par la SUB, #49 retards repérés sur le temps réel
     const extra = [];
-    if (subToday && inF(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0))) extra.push(`<details class="tritem trlive" data-x="sub"><summary><span class="tt2">Tram interrompu : bus de substitution (SUB)</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${net.R.map((r, i) => r.m === 1 ? badge(i, "sm", true) : "").join("")}</span></summary><div class="body"><p>Aujourd'hui, le tram ne circule pas : il est remplacé par des bus (ligne SUB), qui ne s'arrêtent pas à toutes les stations.</p><button type="button" class="linkbtn" data-subline>Où prendre la SUB ${chevR}</button></div></details>`);
+    if (subToday && !net.subCut && inF(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0))) extra.push(`<details class="tritem trlive" data-x="sub"><summary><span class="tt2">Tram interrompu : bus de substitution (SUB)</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${net.R.map((r, i) => r.m === 1 ? badge(i, "sm", true) : "").join("")}</span></summary><div class="body"><p>Aujourd'hui, le tram ne circule pas : il est remplacé par des bus (ligne SUB), qui ne s'arrêtent pas à toutes les stations.</p><button type="button" class="linkbtn" data-subline>Où prendre la SUB ${chevR}</button></div></details>`);
     for (const [ri, a] of TR.auto) if (inF([ri])) extra.push(`<details class="tritem trlive" data-x="auto${ri}"><summary><span class="tt2">${esc(net.R[ri].s)} : retards importants</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${badge(ri, "sm", true)}</span></summary><div class="body"><p>${a.n} ${modeOf(ri) === "tram" ? "trams" : "bus"} sur ${a.tot} en route ont ${AUTO_RET} min de retard ou plus (jusqu'à ${Math.round(a.max)} min).</p><p class="trsmall">Repéré par l'appli à partir du temps réel, ce n'est pas une info du réseau.</p></div></details>`);
     const nLive = live.length + extra.length;
     res.innerHTML = `<div class="trsec"><span class="live" aria-hidden="true"></span><h3>Temps réel</h3><small>${nLive ? nLive + " en cours" : "rien à signaler"}</small></div>`

@@ -1420,6 +1420,106 @@ function devArrows(path, other, step = 110, side = 30) {
   return out;
 }
 
+// ---------- #76 : SUB non planifiée ----------
+// Le tram est coupé entre deux stations (info trafic du temps réel : « bus de substitution entre X et Y ») sans que
+// la SUB soit dans le GTFS. Pour le jour de service `day` :
+//  - les courses du tram perdent les stations coupées (parcours raccourcis, comme les déviations de #74 : calendrier
+//    coupé en deux, temps réel reporté par net.devMap) ;
+//  - une ligne SUB est ajoutée d'après son plan (build/sub-plan.json), sur la portion coupée seulement, avec une
+//    course à chaque passage prévu du tram (mêmes heures de service, même fréquence). Ses heures ne sont que des
+//    estimations : l'appli n'affiche que la fréquence (p.freq), jamais d'heure de passage.
+// cut = { a, b } : arrêts (indices de net.P) cités par l'info. Une station de bout de ligne citée est coupée ;
+// une station du milieu reste desservie par le tram (il y fait terminus).
+function subCutApply(net, plan, cut, day) {
+  if (!plan || !plan.st || net.subCut) return net.subCut || null;
+  const D = net.D, tramR = new Set(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0));
+  const n0 = net.pats.length, pOf = (q) => net.Q[q][0];
+  const tramPats = net.pats.map((p, pi) => [p, pi]).filter(([p]) => tramR.has(p.r));
+  const ends = new Set(); tramPats.forEach(([p]) => { ends.add(pOf(p.stops[0])); ends.add(pOf(p.stops[p.nS - 1])); });
+  const cutSet = new Set();
+  for (const [p] of tramPats) {
+    const ps = p.stops.map(pOf), ia = ps.indexOf(cut.a), ib = ps.indexOf(cut.b); if (ia < 0 || ib < 0) continue;
+    const lo = Math.min(ia, ib), hi = Math.max(ia, ib);
+    for (let i = lo; i <= hi; i++) if ((i !== lo && i !== hi) || ends.has(ps[i])) cutSet.add(ps[i]);
+  }
+  if (!cutSet.size) return null;
+  const sMemo = new Map(D.S.map((x, i) => [x, i]));
+  const svIdx = (x) => { let i = sMemo.get(x); if (i == null) { i = D.S.length; D.S.push(x); sMemo.set(x, i); } return i; };
+  const only = svIdx([...Array(net.nd)].map((_, k) => k === day ? "1" : "0").join(""));
+  const dM = (la1, lo1, la2, lo2) => { const r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2; return 2 * 6371000 * Math.asin(Math.sqrt(a)); };
+  if (!net.devMap) net.devMap = new Map();
+  // plan de la SUB : station → arrêt du tram
+  const st = plan.st.map((s) => ({ ...s, p: net.P.findIndex((x) => x[0] === s.tram) }));
+  const rank = new Map(st.map((s, i) => [s.p, i]));
+  const sel = st.map((s, i) => i).filter((i) => cutSet.has(st[i].p) || st[i].p === cut.a || st[i].p === cut.b);
+  const subDeps = { N: [], S: [] };
+  const out = { cutSet, cutQ: [], pats: [], ri: -1, day, a: cut.a, b: cut.b, info: cut.info };
+  // 1. tram : parcours raccourcis
+  for (const [p, pi] of tramPats) {
+    const ps = p.stops.map(pOf); if (!ps.some((x) => cutSet.has(x))) continue;
+    p.stops.forEach((q, i) => { if (cutSet.has(ps[i]) && !out.cutQ.includes(q)) out.cutQ.push(q); });
+    const segs = []; let i = 0;
+    while (i < p.nS) { if (cutSet.has(ps[i])) { i++; continue; } let j = i; while (j + 1 < p.nS && !cutSet.has(ps[j + 1])) j++; if (j > i) segs.push([i, j]); i = j + 1; }
+    // sens de la SUB qui remplace ce parcours : celui où les stations coupées se suivent dans l'ordre du plan
+    const cr = ps.map((x, i) => [rank.get(x), i]).filter(([r, i]) => r != null && cutSet.has(ps[i]));
+    const dirSub = cr.length > 1 ? (cr[cr.length - 1][0] > cr[0][0] ? "N" : "S") : null;
+    const i0 = ps.findIndex((x) => cutSet.has(x));
+    const ks = []; for (let k = 0; k < p.nT; k++) if (net.svcOn(p.sv[k], day)) ks.push(k);
+    if (!ks.length) continue;
+    const sh0 = p.sh >= 0 ? net.shapes[p.sh] : p.stops.map((q) => [net.Q[q][2], net.Q[q][1]]);
+    const near = (q, from) => { let b = from, bd = Infinity; for (let j = from; j < sh0.length; j++) { const d = (sh0[j][0] - net.Q[q][2]) ** 2 + (sh0[j][1] - net.Q[q][1]) ** 2; if (d < bd) { bd = d; b = j; } } return b; };
+    for (const [a, b] of segs) {
+      const nS = b - a + 1, nT = ks.length, A = new Int32Array(nT * nS), Dp = new Int32Array(nT * nS), sv = new Int32Array(nT).fill(only), npi = net.pats.length;
+      ks.forEach((k, kk) => { for (let j = 0; j < nS; j++) { A[kk * nS + j] = p.A[k * p.nS + a + j]; Dp[kk * nS + j] = p.D[k * p.nS + a + j]; } const dk = pi + ":" + k; if (!net.devMap.has(dk)) net.devMap.set(dk, []); net.devMap.get(dk).push([npi, kk]); });
+      const ja = near(p.stops[a], 0), jb = near(p.stops[b], ja);
+      net.shapes.push(sh0.slice(ja, jb + 1));
+      const stops = p.stops.slice(a, b + 1);
+      const h = b < p.nS - 1 ? net.P[ps[b]][0] : p.h; // terminus provisoire
+      net.pats.push({ r: p.r, dir: p.dir, h, sh: net.shapes.length - 1, stops, nS, nT, A, D: Dp, sv, LA: null, LD: null, live: null, cutFrom: pi });
+      stops.forEach((q, j) => net.qp[q].push(npi, j));
+      out.pats.push(npi);
+    }
+    // courses de la SUB : une par course du tram, au moment où le tram serait entré dans la portion coupée
+    if (dirSub && i0 >= 0) for (const k of ks) subDeps[dirSub].push(i0 > 0 ? p.A[k * p.nS + i0 - 1] + 1 : p.D[k * p.nS + i0]);
+    // jours sans la coupure : courses d'origine ; ce jour-là : retirées
+    for (const k of ks) { const s0 = D.S[p.sv[k]]; p.sv[k] = svIdx(s0.slice(0, day) + "0" + s0.slice(day + 1)); }
+  }
+  // 2. la SUB : nouvelle ligne, deux sens, arrêts de la portion coupée
+  if (sel.length >= 2) {
+    const ri = net.R.length;
+    net.R.push({ s: "SUB", id: "SUB-76", l: "Bus de substitution du tram", c: "#01A5C8", t: "#FEED01", m: 3, cut: true });
+    out.ri = ri;
+    const quai = (s, pos) => {
+      const pIdx = s.p >= 0 ? s.p : (() => { net.P.push([s.n, pos[0], pos[1], []]); net.pRoutes.push([]); return net.P.length - 1; })();
+      const q = net.Q.length; net.P[pIdx][3].push(q); if (!net.pRoutes[pIdx].includes(ri)) net.pRoutes[pIdx] = [...net.pRoutes[pIdx], ri];
+      net.Q.push([pIdx, pos[0], pos[1]]); net.qp.push([]);
+      const fp = [];
+      for (let q2 = 0; q2 < q; q2++) { const d = dM(pos[0], pos[1], net.Q[q2][1], net.Q[q2][2]); if (d > 450) continue; const w = Math.max(1, Math.round(d * 1.25 / 75)); fp.push(q2, w); net.fp[q2].push(q, w); }
+      net.fp.push(fp); net.nQ = net.Q.length;
+      const qp = new Int32Array(net.nQ); qp.set(net.qPole); qp[q] = pIdx; net.qPole = qp;
+      return q;
+    };
+    for (const dir of ["N", "S"]) {
+      const idx = dir === "N" ? sel : [...sel].reverse();
+      const stops = idx.map((i) => quai(st[i], st[i][dir])), nS = stops.length;
+      const rel = [0]; for (let j = 1; j < nS; j++) rel.push(rel[j - 1] + ((dir === "N" ? st[idx[j - 1]].tN : st[idx[j - 1]].tS) || 2));
+      const deps = [...new Set(subDeps[dir])].sort((x, y) => x - y).filter((t, j, l) => !j || t - l[j - 1] >= 2);
+      const nT = deps.length; if (!nT) continue;
+      const A = new Int32Array(nT * nS), Dp = new Int32Array(nT * nS), sv = new Int32Array(nT).fill(only);
+      deps.forEach((t, k) => { for (let j = 0; j < nS; j++) A[k * nS + j] = Dp[k * nS + j] = t + rel[j]; });
+      const path = stops.map((q) => [net.Q[q][2], net.Q[q][1]]);
+      net.shapes.push(path);
+      const npi = net.pats.length, freq = (t) => { const w = deps.filter((x) => x >= t - 30 && x < t + 30).length; return w ? Math.max(3, Math.round(60 / w)) : null; };
+      net.pats.push({ r: ri, dir: dir === "N" ? 1 : 0, h: st[idx[nS - 1]].tram, sh: net.shapes.length - 1, stops, nS, nT, A, D: Dp, sv, LA: null, LD: null, live: null, freq, sub: true });
+      stops.forEach((q, j) => net.qp[q].push(npi, j));
+      out.pats.push(npi);
+      (out.paths ||= []).push(path);
+    }
+  }
+  net.subCut = out;
+  return out;
+}
+
 // Horaires à utiliser pour un jour de service donné (temps réel si disponible)
 function arr(net, p, svcDay) { return svcDay === net.liveDay && p.LA ? [p.LA, p.LD] : [p.A, p.D]; }
 function isLive(net, p, k, svcDay) { return svcDay === net.liveDay && p.live && p.live[k] === 1; }
@@ -1700,7 +1800,7 @@ function departures(net, pStop, day, t0, horizon = 120) {
     const lst = net.qp[q];
     for (let x = 0; x < lst.length; x += 2) {
       const p = net.pats[lst[x]], i = lst[x + 1];
-      if (i === p.nS - 1) continue;
+      if (i === p.nS - 1 || p.freq) continue; // #76 : SUB non planifiée, sans horaires de passage
       for (const off of [0, -1440]) {
         const dk = off === 0 ? day : day - 1;
         const [, DD] = arr(net, p, dk);
@@ -1950,10 +2050,10 @@ net.hidden = new Set();
 if (net.hidden.size) net.pRoutes = net.pRoutes.map((l) => l.filter((r) => !net.hidden.has(r)));
 const shownR = (i) => !net.hidden.has(i);
 // #30 : jour « mode SUB » = la SUB (bus de substitution du tram) circule ce jour-là
-const SUBR = net.R.findIndex((r) => r.s === "SUB");
+let SUBR = net.R.findIndex((r) => r.s === "SUB");
 const isTramR = (r) => net.R[r].m === 1;
 const subOn = (day) => SUBR >= 0 && net.pats.some((p) => p.r === SUBR && p.sv.some((sv) => net.svcOn(sv, day)));
-const SUBP = SUBR < 0 ? [] : [...new Set(net.pats.filter((p) => p.r === SUBR).flatMap((p) => p.stops.map((q) => net.Q[q][0])))];
+let SUBP = SUBR < 0 ? [] : [...new Set(net.pats.filter((p) => p.r === SUBR).flatMap((p) => p.stops.map((q) => net.Q[q][0])))];
 // arrêt de la SUB le plus proche d'un arrêt du tram (même arrêt, ou à pied)
 function subNear(par) {
   const P0 = net.P[par]; let best = null;
@@ -2352,6 +2452,9 @@ function endedLines(stop, act, day, t, horizon) {
   const out = [];
   for (const [key, L] of stopLineDirs(net, stop)) {
     if (busy.has(key) || net.hidden.has(L.r)) continue; // ligne masquée (SUB, navette de Noël) : rien à l'arrêt
+    // #76 : tram coupé à cet arrêt, et SUB sans horaires (seulement sa fréquence)
+    if (cutToday() && isTramR(L.r) && (net.subCut.cutSet.has(stop) || L.items.some(([pi, i]) => { const p = net.pats[pi]; for (let j = i + 1; j < p.nS; j++) if (net.subCut.cutSet.has(net.Q[p.stops[j]][0])) return true; return false; }))) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Interrompu", sub: "remplacé par la SUB", next: null }); continue; }
+    if (cutToday() && L.r === net.subCut.ri) { if (L.items.some(([pi, i]) => i < net.pats[pi].nS - 1)) out.push({ r: L.r, h: L.h, dir: L.dir, end: "Sans horaires", sub: freqTxt(cutFreq(L.dir)), next: null }); continue; }
     // #74 : arrêt non desservi à cause d'une déviation : la reprise vient de l'info trafic
     const dv = devSkipAt(stop, day).find((r) => r.ri === L.r && r.dir === L.dir);
     if (dv) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Arrêt non desservi (déviation)", sub: devReprise(dv, day, t), next: null }); continue; }
@@ -2364,6 +2467,7 @@ function endedLines(stop, act, day, t, horizon) {
 const endRowHtml = (G) => `<div class="endrow">${badge(G.r)}<span class="dir">${esc(G.h)}</span><span class="endt"><b>${G.end}</b><small>${G.sub}</small></span></div>`;
 // #30 : sous une carte d'arrêt du tram, où prendre la SUB
 function subCardLine(i) {
+  if (net.subCut) { if (!cutAt(i)) return ""; return `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram interrompu · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`; }
   if (SUBR < 0 || !subOn(todayIdx()) || !net.pRoutes[i].some(isTramR)) return "";
   const nb = subNear(i); if (!nb || nb.d > 700) return `<div class="subline">${badge(SUBR, "sm", true)}<span>Tram remplacé par des bus · pas de SUB à cet arrêt</span></div>`;
   return `<button type="button" class="subline" data-openstop="${nb.i}" style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram remplacé : SUB ${nb.i === i ? "à cet arrêt" : "à " + esc(pName(nb.i)) + " · " + walkTxt(nb.d)}</span>${chevR}</button>`;
@@ -2386,8 +2490,9 @@ function tripCardHtml(a, b, k) {
     const js = planDepart(net, a, b, net.dayIndex(iso), Math.floor(nowMinF()), 1);
     const j = js.find((x) => x.legs.find((g) => g.type === "ride")?.dep >= nowMinF() - 0.5) || js[0];
     if (j) {
-      const fr = j.legs.find((g) => g.type === "ride");
-      next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée ${hm(j.arr)}</span><span class="big"><span style="display:inline-flex;gap:6px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "départ du bus"}</small></span>`;
+      const fr = j.legs.find((g) => g.type === "ride"), est = j.legs.some((g) => g.type === "ride" && net.pats[g.pat].freq);
+      if (net.pats[fr.pat].freq) next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée vers ${hm(j.arr)}</span><span class="big" style="font-size:15px">${freqTxt(net.pats[fr.pat].freq(fr.dep))}</span>`; else
+      next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée ${est ? "vers " : ""}${hm(j.arr)}</span><span class="big"><span style="display:inline-flex;gap:6px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "départ du bus"}</small></span>`;
     } else next = `<span class="sub">Pas de trajet dans les prochaines heures</span>`;
   }
   return `<button type="button" class="tripcard" data-trip="${k}"><span class="od">${MY.names[tripKey(pName(a), pName(b))] ? esc(MY.names[tripKey(pName(a), pName(b))]) : `${esc(uName(a))}<span>→</span>${esc(uName(b))}`}</span>${next}</button>`;
@@ -2501,11 +2606,11 @@ function renderIt(noFit) {
     if (j.rides === fewest && js.some((x) => x.rides > fewest)) tags.push(`<span class="tag">Moins de correspondances</span>`);
     const chain = j.legs.map((g) => g.type === "ride" ? badge(net.pats[g.pat].r) : `<span class="walkico" title="Marche">${walkSvg}${g.dur}′</span>`).join(`<span class="sep"></span>`);
     const nCh = j.rides - 1;
-    const fr = j.legs.find((x) => x.type === "ride");
-    const next = fr ? `<div class="next">${dot(fr.live)}<span>${esc(net.R[net.pats[fr.pat].r].s)} ${isToday && fr.dep - nowMinF() > -0.5 && fr.dep - nowMinF() < 59.5 ? (fr.dep - nowMinF() < 0.5 ? "<b>à l'arrêt</b>" : `dans <b>${Math.round(fr.dep - nowMinF())} min</b>`) : `à <b>${hm(fr.dep)}</b>`}</span><span style="color:var(--muted);font-size:12.5px">${fr.live ? delayTxt(fr.dep, fr.sdep) : "horaire théorique"}</span></div>` : "";
+    const fr = j.legs.find((x) => x.type === "ride"), est = j.legs.some((x) => x.type === "ride" && net.pats[x.pat].freq);
+    const next = fr && net.pats[fr.pat].freq ? `<div class="next"><span>${esc(net.R[net.pats[fr.pat].r].s)} <b>${freqTxt(net.pats[fr.pat].freq(fr.dep))}</b></span><span style="color:var(--muted);font-size:12.5px">pas d'horaires</span></div>` : fr ? `<div class="next">${dot(fr.live)}<span>${esc(net.R[net.pats[fr.pat].r].s)} ${isToday && fr.dep - nowMinF() > -0.5 && fr.dep - nowMinF() < 59.5 ? (fr.dep - nowMinF() < 0.5 ? "<b>à l'arrêt</b>" : `dans <b>${Math.round(fr.dep - nowMinF())} min</b>`) : `à <b>${hm(fr.dep)}</b>`}</span><span style="color:var(--muted);font-size:12.5px">${fr.live ? delayTxt(fr.dep, fr.sdep) : "horaire théorique"}</span></div>` : "";
     return `<article class="jc${k === S.selJ ? " sel" : ""}" data-k="${k}">
       <button type="button" class="head" aria-expanded="${k === S.selJ}">
-        <div class="times">${hm(j.dep)}<span class="arrow">→</span>${hm(j.arr)}</div>
+        <div class="times">${est ? "≈ " : ""}${hm(j.dep)}<span class="arrow">→</span>${est ? "≈ " : ""}${hm(j.arr)}</div>
         <div class="dur">${dur(j.arr - j.dep)}</div>
         <div class="chain">${chain}</div>
         <div class="meta">${nCh === 0 ? "Direct" : nCh + " correspondance" + (nCh > 1 ? "s" : "")}</div>
@@ -2560,9 +2665,20 @@ function timeline(j, jk) {
     const c = `--c:${r.c}`;
     const [LA] = arr(net, p, g.svcDay);
     const inter = [];
-    for (let s = g.bi + 1; s < g.ai; s++) inter.push(`<li><span>${hm(LA[g.trip * p.nS + s] + g.off)}</span><span>${esc(qName(p.stops[s]))}</span></li>`);
+    for (let s = g.bi + 1; s < g.ai; s++) inter.push(`<li><span>${p.freq ? "" : hm(LA[g.trip * p.nS + s] + g.off)}</span><span>${esc(qName(p.stops[s]))}</span></li>`);
     const nS = g.ai - g.bi;
-    const canFollow = g.svcDay === todayIdx() || g.svcDay === todayIdx() - 1;
+    const canFollow = !p.freq && (g.svcDay === todayIdx() || g.svcDay === todayIdx() - 1);
+    if (p.freq) { // #76 : SUB non planifiée : fréquence et durée estimée, pas d'heure
+      h += `<div class="st" style="${c}"><div class="t">≈ ${hm(g.dep)}</div><div class="rail"><span class="node"></span></div><div class="body">
+      <div class="name">${esc(qName(p.stops[g.bi]))}</div>
+      <div class="sub" style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">${badge(p.r)} <span>direction <b>${esc(p.h)}</b></span><span class="wait"><small>${freqTxt(p.freq(g.dep))} · pas d'horaires</small></span></div>
+      ${inter.length ? `<details class="inter"><summary>${nS} arrêts · environ ${dur(g.arr - g.dep)}</summary><ol>${inter.join("")}</ol></details>` : `<div class="sub">${nS} arrêt · environ ${dur(g.arr - g.dep)}</div>`}
+      <div class="sub">Bus de substitution du tram : heures estimées</div>
+    </div></div>`;
+      const next = L[i + 1], isEnd = !next;
+      h += `<div class="st ${isEnd ? "end" : ""}" style="${c}"><div class="t">≈ ${hm(g.arr)}</div><div class="rail"><span class="node"${isEnd ? ' style="border-radius:3px;background:var(--c)"' : ""}></span></div><div class="body"><div class="name">${esc(qName(p.stops[g.ai]))}</div>${isEnd ? `<div class="sub">Arrivée</div>` : ""}</div></div>`;
+      return;
+    }
     h += `<div class="st" style="${c}"><div class="t">${hm(g.dep)}</div><div class="rail"><span class="node"></span></div><div class="body">
       <div class="name">${esc(qName(p.stops[g.bi]))}</div>
       <div class="sub" style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap">${badge(p.r)} <span>direction <b>${esc(p.h)}</b></span><span class="wait">${dot(g.live)}<small>${g.live ? "temps réel · " + delayTxt(g.dep, g.sdep) : "horaire théorique"}</small></span></div>
@@ -2634,6 +2750,7 @@ function runPa() {
 const pinSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>`;
 const walkTxt = (d) => `${Math.round(d / 10) * 10} m · ${Math.max(1, Math.round(d * 1.25 / 75))} min à pied`;
 function subBlock(par, day, t0, isToday) {
+  if (net.subCut) return isToday ? cutBlock(par) : "";
   if (SUBR < 0 || !subOn(day) || !net.pRoutes[par].some(isTramR) && !SUBP.includes(par)) return "";
   const nb = subNear(par); if (!nb) return "";
   const when = isToday ? "Aujourd'hui, toute la journée" : fmtDateLong(net.isoOf(day)).replace(/^./, (c) => c.toUpperCase());
@@ -2657,8 +2774,101 @@ document.addEventListener("click", (e) => {
   if (f) { e.stopPropagation(); const [pi, k, off, par] = f.dataset.subfollow.split(":").map(Number); const iso = S.view === "passages" ? $("#pa-date").value : parisNow().iso; startFollow(pi, k, net.dayIndex(iso) + (off ? -1 : 0), par); return; }
   if (e.target.closest("[data-subline]")) openLine(SUBR);
 }, true);
+// ---------- #76 : SUB non planifiée (tram coupé sur une portion, SUB absente du GTFS) ----------
+// Déclenchée par une info du temps réel sur le tram, classée interruption, qui cite deux stations (« Bus de
+// substitution entre Gare centre et Neufchâtel ») ; une info ajoutée dans admin/ marche aussi. Appliquée une fois
+// par ouverture de l'appli (subCutApply, engine.js) ; quand l'info disparaît, tout redevient normal à l'ouverture suivante.
+const CUT_RE = /substitution|remplacee?s? par (des |un )?(bus|navette)|bus de remplacement|interrompu|interruption|ne circulen?t? (pas|plus)/;
+function cutFind() {
+  for (const x of TR.items || []) {
+    if (!trRT(x) || trStatus(x) !== "now" || !trRoutes(x).some(isTramR)) continue;
+    if (x.c ? !(x.c.effets || []).includes("interruption") : !CUT_RE.test(trText(x))) continue;
+    const tramP = (i) => i >= 0 && net.pRoutes[i].some(isTramR);
+    let ps = (x.st || []).map(([n, g]) => g ? net.P.findIndex((p) => p[0] === g) : findStopFuzzy(n)).filter(tramP);
+    if (ps.length < 2) { // info sans arrêts reconnus (ajoutée dans admin/) : « entre X et Y »
+      const raw = [x.t, ...(x.b || []).map((b) => (b.r || []).map((r) => r[0]).join(""))].join(". ");
+      const m = raw.match(/\bentre (?:l(?:es|')\s?arr[êe]ts?\s|la station\s|les stations\s)?(.+?) et (.+?)(?=\s+(?:dans|en|pour|à partir|jusqu|depuis|suite|du|des|le|la|les)\b|\s*[.,;:()!]|\s*$)/i);
+      if (m) ps = [findStopFuzzy(m[1]), findStopFuzzy(m[2])].filter(tramP);
+    }
+    ps = [...new Set(ps)];
+    if (ps.length >= 2) return { a: ps[0], b: ps[1], info: x.id };
+  }
+  return null;
+}
+function cutLoad() {
+  if (net.subCut || !SUBPLAN) return;
+  try {
+    const c = cutFind(); if (!c) return;
+    const day = todayIdx(); if (day < 0 || day >= net.nd) return;
+    const n0 = net.P.length, r = subCutApply(net, SUBPLAN, c, day); if (!r) return;
+    for (let i = n0; i < net.P.length; i++) stopIdx.push({ i, n: norm(net.P[i][0]) });
+    if (r.ri >= 0) { SUBR = r.ri; SUBP = [...new Set(r.pats.filter((pi) => net.pats[pi].sub).flatMap((pi) => net.pats[pi].stops.map((q) => net.Q[q][0])))]; }
+    _stopKeys = null; TRIPID = null;
+    if (typeof devMapSync === "function") devMapSync();
+    if (typeof rtReapply === "function") rtReapply();
+  } catch (e) { errReport(e, "subcut"); }
+}
+const cutToday = () => !!(net.subCut && net.subCut.day === todayIdx());
+const cutAt = (par) => cutToday() && net.subCut.cutSet.has(par);
+const cutFreq = (dir) => { // fréquence attendue de la SUB maintenant (min), dans un sens (1 vers Neufchâtel) ou le plus fréquent
+  if (!cutToday()) return null; const t = nowMinF(); let best = null;
+  for (const pi of net.subCut.pats) { const p = net.pats[pi]; if (!p.sub || (dir != null && p.dir !== dir)) continue; const f = p.freq(t) || p.freq(t + 60); if (f && (!best || f < best)) best = f; }
+  return best;
+};
+const freqTxt = (f) => f ? `toutes les ${f} min environ` : "fréquence non communiquée";
+const cutName = (i) => pName(i).replace(/^Gare de Reims - Centre$/, "Gare Centre");
+const cutTitle = () => `Tram interrompu entre ${cutName(net.subCut.a)} et ${cutName(net.subCut.b)}`;
+// carte « Tram interrompu » d'un arrêt : où prendre la SUB, dans chaque sens, et sa fréquence (jamais d'heure)
+function cutBlock(par) {
+  const C = net.subCut; if (!cutToday() || C.ri < 0) return "";
+  const subHere = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && net.pats[v].sub));
+  if (!cutAt(par) && !subHere.length) return "";
+  let h = `<div class="subcard"><div class="subh">${badge(C.ri, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>Remplacé par des bus (SUB) aujourd'hui</small></div></div>`;
+  if (!subHere.length) return h + `<div class="subw">${pinSvg}<span>Pas de bus de remplacement à cet arrêt.</span></div><button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+  const tq = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && isTramR(net.pats[v].r)));
+  const rows = [];
+  for (const q of subHere) for (let j = 0; j < net.qp[q].length; j += 2) {
+    const p = net.pats[net.qp[q][j]]; if (!p.sub || net.qp[q][j + 1] === p.nS - 1) continue;
+    const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : 0;
+    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt"><span class="chip" style="cursor:default"><span class="main">${freqTxt(cutFreq(p.dir))}</span></span></div></div>`);
+  }
+  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. Pas d'horaires : elle passe à peu près aussi souvent que le tram.</span></div>` + rows.join("");
+  return h + `<button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+}
+// pop-up « Tram interrompu » : une fois par jour
+function cutPop() {
+  if (!cutToday() || !feat("perturbe") || (SIMU && !/[?&]pop=1/.test(location.search))) return;
+  const key = parisNow().iso + "|" + net.subCut.info; if (store.get("cutPopSeen") === key) return;
+  if (($("#updpop") && $("#updpop").classList.contains("on")) || document.querySelector("#nightpop.on")) return;
+  store.set("cutPopSeen", key);
+  let el = $("#nightpop");
+  if (!el) { el = document.createElement("div"); el.id = "nightpop"; document.body.appendChild(el); }
+  const f = cutFreq();
+  el.innerHTML = `<div class="np-in" role="alertdialog" aria-modal="true" aria-labelledby="np-t" aria-describedby="np-d">
+    <span class="np-ico net">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:40px;height:40px"')}</span>
+    <h2 id="np-t">${esc(cutTitle())}</h2>
+    <p id="np-d">Des bus de substitution (SUB) remplacent le tram sur cette portion, ${freqTxt(f)}. Les itinéraires de l'appli en tiennent compte.</p>
+    <p class="np-s">grandreims-mobilites.fr</p>
+    <button type="button" class="np-ok">Voir l'info trafic</button>
+    <button type="button" class="np-alt">Fermer</button>
+  </div>`;
+  const close = () => { el.classList.remove("on"); document.removeEventListener("keydown", k); };
+  const k = (e) => { if (e.key === "Escape") close(); };
+  $(".np-ok", el).onclick = () => { close(); openTrafic({ open: net.subCut.info }); };
+  $(".np-alt", el).onclick = close;
+  el.onclick = (e) => { if (e.target === el) close(); };
+  document.addEventListener("keydown", k);
+  el.classList.add("on");
+}
 function subBarCheck() {
   const bar = $("#subbar"); if (!bar) return;
+  if (cutToday() && net.subCut.ri >= 0) {
+    bar.hidden = false;
+    bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}`;
+    bar.onclick = () => openLine(SUBR);
+    setTimeout(cutPop, 1500);
+    return;
+  }
   const on = subOn(todayIdx());
   bar.hidden = !on; if (!on) return;
   bar.innerHTML = `<span class="sbg">${modeIcon(1).replace('class="mode"', 'class="mode" style="width:20px;height:20px"')}</span><span>Tram remplacé par des bus aujourd'hui · où prendre la SUB</span>${chevR}`;
@@ -2713,6 +2923,15 @@ function runLi() {
   const day = net.dayIndex(iso);
   const ps = linePats(S.line, S.dir);
   ps.sort((a, b) => b[0].nT - a[0].nT || b[0].nS - a[0].nS);
+  // #76 : SUB non planifiée : arrêts et fréquence, pas d'horaires
+  if (r.cut) {
+    const p = ps[0] && ps[0][0];
+    res.innerHTML = !p || day !== net.subCut.day ? `<div class="empty">La SUB ne circule que le jour de l'interruption du tram.</div>`
+      : `<div class="subcard"><div class="subh">${badge(S.line, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>SUB ${freqTxt(cutFreq(p.dir))} · pas d'horaires de passage</small></div></div><div class="subw">${pinSvg}<span>Les bus de substitution passent à peu près aussi souvent que le tram, aux heures du tram. Arrêts d'après le plan de la SUB du réseau.</span></div></div>`
+        + `<ol class="substops" style="margin:12px 0 0;padding-left:22px;line-height:1.9">${p.stops.map((q) => `<li><button type="button" class="linkbtn" data-openstop="${net.Q[q][0]}" style="padding:0;min-height:0">${esc(pName(net.Q[q][0]))}</button></li>`).join("")}</ol>`;
+    drawMap(); return;
+  }
+  if (r.m === 1 && net.subCut && day === net.subCut.day) $("#li-msg").innerHTML += `<button type="button" class="subline" data-subline style="width:100%;border:0;text-align:left;margin-bottom:8px">${badge(SUBR, "sm", true)}<span style="flex:1">${esc(cutTitle())} · SUB ${freqTxt(cutFreq())}</span>${chevR}</button>`;
   const order = [];
   for (const [p] of ps) { let last = -1; p.stops.forEach((q) => { const par = net.Q[q][0]; const at = order.indexOf(par); if (at >= 0) { last = at; return; } order.splice(last + 1, 0, par); last = last + 1; }); }
   const cols = [];
@@ -2990,6 +3209,8 @@ const busPicto = (c, ri) => ri != null && net.R[ri] ? (() => { const k = modeOf(
 // (arrière, milieu, avant), distance à pied, quai. Plein écran animé à l'arrêt de descente, petit bandeau aux autres arrêts.
 // « Votre bus » (en orange) : seulement la ligne suivante de l'itinéraire suivi (Me guider).
 const CORRES = {"v":2,"lignes":{"T":{"Neufchâtel":{"quai":"cen","dirs":{"T":{"portes":"g","pos":[{"p":"av","m":60,"l":"U4","h":"Blancs Monts"},{"p":"av","m":60,"l":"U4","h":"Orgeval"},{"p":"av","m":150,"l":"U22","h":"Royale"},{"p":"av","m":150,"l":"U22","h":"Neuvil. Mairie"},{"p":"av","m":70,"s":"pr","n":"Parking Relais"},{"p":"mi","m":50,"s":"velo","n":"Parking vélos"}]}}},"Georges Hebert":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"ar","m":80,"n":"Stade Georges Hébert"}]},"S":{"portes":"d","pos":[{"p":"av","m":80,"n":"Stade Georges Hébert"}]}}},"De Fermat":{"quai":"cen","dirs":{"N":{"portes":"g","pos":[]},"S":{"portes":"g","pos":[]}}},"Jean Mace":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":50,"n":"Groupe scolaire Jean Macé"},{"p":"ar","m":20,"l":"U22","h":"Neuvil. Mairie"},{"p":"ar","m":50,"l":"U22","h":"Royale"}]},"S":{"portes":"d","pos":[{"p":"ar","m":50,"n":"Groupe scolaire Jean Macé"},{"p":"av","m":20,"l":"U22","h":"Neuvil. Mairie"},{"p":"av","m":50,"l":"U22","h":"Royale"}]}}},"Belges":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":170,"l":"U3","h":"Maurencienne"},{"p":"av","m":150,"l":"U3","h":"C.C. Cernay"},{"p":"av","m":150,"l":"E1","h":"Gare Clairmarais"},{"p":"av","m":170,"l":"E1","h":"Cormicy"},{"p":"av","m":150,"l":"U22","h":"Neuvil. Mairie"},{"p":"av","m":100,"l":"U22","h":"Royale"},{"p":"av","m":200,"s":"pr","n":"Parking Relais"},{"p":"av","m":100,"s":"velo","n":"Parking vélos"}]},"S":{"portes":"d","pos":[{"p":"ar","m":170,"l":"U3","h":"Maurencienne"},{"p":"ar","m":150,"l":"U3","h":"C.C. Cernay"},{"p":"ar","m":150,"l":"E1","h":"Gare Clairmarais"},{"p":"ar","m":170,"l":"E1","h":"Cormicy"},{"p":"ar","m":150,"l":"U22","h":"Neuvil. Mairie"},{"p":"ar","m":100,"l":"U22","h":"Royale"},{"p":"ar","m":200,"s":"pr","n":"Parking Relais"},{"p":"ar","m":100,"s":"velo","n":"Parking vélos"}]}}},"Danton-Rauseo":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[]},"S":{"portes":"d","pos":[]}}},"St Thomas":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[]},"S":{"portes":"d","pos":[]}}},"Schneiter":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":50,"l":"C","h":"Gare Centre"}]},"S":{"portes":"d","pos":[{"p":"ar","m":50,"l":"C","h":"Gare Centre"}]}}},"Gare de Reims - Centre":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":80,"l":"U3","h":"Maurencienne"},{"p":"av","m":80,"l":"U4","h":"Blancs Monts"},{"p":"av","m":80,"l":"U20","h":"Gare Clairmarais"},{"p":"av","m":100,"l":"C","h":"Gare Centre"},{"p":"av","m":100,"l":"U6","h":"Croix Blandin"},{"p":"av","m":150,"s":"train","n":"Gare TGV et TER"},{"p":"mi","m":180,"l":"U7","h":"Boutreaux"},{"p":"mi","m":180,"l":"O1","h":"Danemark"},{"p":"mi","m":180,"l":"O1","h":"Moulin Housse"},{"p":"mi","m":180,"l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":180,"l":"U1","h":"C.C. Cernay"},{"p":"mi","m":180,"l":"U3","h":"C.C. Cernay"},{"p":"mi","m":180,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":180,"l":"U8","h":"La Couturelle"},{"p":"mi","m":180,"l":"U20","h":"Fac des Sciences"},{"p":"ar","m":70,"l":"U4","h":"Orgeval"},{"p":"ar","m":80,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":80,"l":"U8","h":"Champea"}]},"S":{"portes":"d","pos":[{"p":"ar","m":80,"l":"U3","h":"Maurencienne"},{"p":"ar","m":80,"l":"U4","h":"Blancs Monts"},{"p":"ar","m":80,"l":"U20","h":"Gare Clairmarais"},{"p":"ar","m":100,"l":"C","h":"Gare Centre"},{"p":"ar","m":100,"l":"U6","h":"Croix Blandin"},{"p":"ar","m":150,"s":"train","n":"Gare TGV et TER"},{"p":"mi","m":180,"l":"U7","h":"Boutreaux"},{"p":"mi","m":180,"l":"O1","h":"Danemark"},{"p":"mi","m":180,"l":"O1","h":"Moulin Housse"},{"p":"mi","m":180,"l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":180,"l":"U1","h":"C.C. Cernay"},{"p":"mi","m":180,"l":"U3","h":"C.C. Cernay"},{"p":"mi","m":180,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":180,"l":"U8","h":"La Couturelle"},{"p":"mi","m":180,"l":"U20","h":"Fac des Sciences"},{"p":"av","m":70,"l":"U4","h":"Orgeval"},{"p":"av","m":80,"l":"U1","h":"P+R Thillois"},{"p":"av","m":80,"l":"U8","h":"Champea"}]}}},"Langlet":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":150,"n":"Hotel de Ville"}]},"S":{"portes":"d","pos":[{"p":"ar","m":150,"n":"Hotel de Ville"}]}}},"Opéra-Cathédrale":{"quai":"dec","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":70,"l":"U1","h":"C.C. Cernay"},{"p":"av","m":70,"l":"U1","h":"P+R Thillois"},{"p":"av","m":70,"l":"U2","h":"Route de Witry"},{"p":"av","m":70,"l":"U2","h":"C.C. Champfleury"},{"p":"av","m":70,"l":"U8","h":"La Couturelle"},{"p":"av","m":70,"l":"U8","h":"Champea"},{"p":"ar","m":90,"l":"O1","h":"Moulin Housse"},{"p":"ar","m":90,"l":"O1","h":"Danemark"},{"p":"ar","m":90,"l":"O2","h":"C.C. Cormontreuil"},{"p":"ar","m":90,"l":"O2","h":"Gare Centre"}]},"S":{"portes":"d","pos":[{"p":"ar","m":120,"l":"U1","h":"C.C. Cernay"},{"p":"ar","m":120,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":120,"l":"U2","h":"Route de Witry"},{"p":"ar","m":120,"l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":120,"l":"U8","h":"La Couturelle"},{"p":"ar","m":120,"l":"U8","h":"Champea"},{"p":"av","m":50,"l":"O1","h":"Moulin Housse"},{"p":"av","m":50,"l":"O1","h":"Danemark"},{"p":"av","m":50,"l":"O2","h":"C.C. Cormontreuil"},{"p":"av","m":50,"l":"O2","h":"Gare Centre"}]}}},"Vesle":{"quai":"dec","dirs":{"N":{"portes":"d","pos":[{"p":"ar","m":280,"l":"U1","h":"C.C. Cernay"},{"p":"ar","m":280,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":280,"l":"U7","h":"Hôpital Debré"},{"p":"ar","m":280,"l":"U7","h":"Boutreaux"},{"p":"ar","m":280,"l":"U8","h":"Champea"},{"p":"ar","m":280,"l":"U8","h":"La Couturelle"}]},"S":{"portes":"d","pos":[{"p":"av","m":200,"l":"U1","h":"C.C. Cernay"},{"p":"av","m":200,"l":"U1","h":"P+R Thillois"},{"p":"av","m":200,"l":"U7","h":"Hôpital Debré"},{"p":"av","m":200,"l":"U7","h":"Boutreaux"},{"p":"av","m":200,"l":"U8","h":"Champea"},{"p":"av","m":200,"l":"U8","h":"La Couturelle"}]}}},"Comédie":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"mi","m":20,"l":"U1","h":"C.C. Cernay"},{"p":"mi","m":30,"l":"U1","h":"P+R Thillois"},{"p":"mi","m":30,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":20,"l":"U7","h":"Boutreaux"},{"p":"mi","m":30,"l":"U8","h":"Champea"},{"p":"ar","m":20,"l":"U8","h":"La Couturelle"},{"p":"ar","m":500,"n":"Stade Auguste Delaune"}]},"S":{"portes":"d","pos":[{"p":"mi","m":30,"l":"U1","h":"C.C. Cernay"},{"p":"mi","m":20,"l":"U1","h":"P+R Thillois"},{"p":"mi","m":20,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":30,"l":"U7","h":"Boutreaux"},{"p":"mi","m":20,"l":"U8","h":"Champea"},{"p":"mi","m":30,"l":"U8","h":"La Couturelle"},{"p":"av","m":500,"n":"Stade Auguste Delaune"}]}}},"Courlancy":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":100,"n":"Parc Léo Lagrange"},{"p":"av","m":150,"n":"Polyclinique Courlancy"}]},"S":{"portes":"d","pos":[{"p":"ar","m":100,"n":"Parc Léo Lagrange"},{"p":"ar","m":150,"n":"Polyclinique Courlancy"}]}}},"Franchet d'Espèrey":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"ar","m":50,"s":"train","n":"Gare TER"},{"p":"ar","m":150,"l":"U5","h":"Croix du Sud"},{"p":"ar","m":200,"l":"U5","h":"Parc Expositions"},{"p":"ar","m":100,"l":"U7","h":"Boutreaux"},{"p":"ar","m":150,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":10,"s":"velo","n":"Parking vélos"}]},"S":{"portes":"d","pos":[{"p":"av","m":50,"s":"train","n":"Gare TER"},{"p":"av","m":150,"l":"U5","h":"Croix du Sud"},{"p":"av","m":200,"l":"U5","h":"Parc Expositions"},{"p":"av","m":100,"l":"U7","h":"Boutreaux"},{"p":"av","m":150,"l":"U7","h":"Hôpital Debré"},{"p":"mi","m":10,"s":"velo","n":"Parking vélos"}]}}},"Saint John Perse":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":80,"l":"U5","h":"Croix du Sud"},{"p":"av","m":80,"l":"U5","h":"Parc Expositions"}]},"S":{"portes":"d","pos":[{"p":"ar","m":80,"l":"U5","h":"Croix du Sud"},{"p":"ar","m":80,"l":"U5","h":"Parc Expositions"}]}}},"Campus Crx Rouge":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":100,"n":"Université - Campus Croix Rouge"},{"p":"av","m":50,"l":"U5","h":"Parc Expositions"},{"p":"mi","m":0,"nt":"Même quai, côté route","l":"U5","h":"Croix du Sud"}]},"S":{"portes":"d","pos":[{"p":"ar","m":100,"n":"Université - Campus Croix Rouge"},{"p":"ar","m":50,"l":"U5","h":"Parc Expositions"},{"p":"mi","m":0,"nt":"Quai d'en face, côté route","l":"U5","h":"Croix du Sud"}]}}},"Kennedy":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"av","m":50,"l":"U5","h":"Croix du Sud"},{"p":"av","m":50,"l":"U5","h":"Parc Expositions"},{"p":"ar","m":100,"l":"U24","h":"Renault"},{"p":"ar","m":100,"l":"U24","h":"St Brice Mairie"}]},"S":{"portes":"d","pos":[{"p":"ar","m":50,"l":"U5","h":"Croix du Sud"},{"p":"ar","m":50,"l":"U5","h":"Parc Expositions"},{"p":"av","m":100,"l":"U24","h":"Renault"},{"p":"av","m":100,"l":"U24","h":"St Brice Mairie"}]}}},"Arago":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[]},"S":{"portes":"d","pos":[]}}},"Médiathèque":{"quai":"lat","dirs":{"N":{"portes":"d","pos":[{"p":"ar","m":100,"l":"U7","h":"Boutreaux"},{"p":"ar","m":100,"l":"U7","h":"Hôpital Debré"}]},"S":{"portes":"d","pos":[{"p":"av","m":100,"l":"U7","h":"Boutreaux"},{"p":"av","m":100,"l":"U7","h":"Hôpital Debré"}]}}},"Hôpital Debré":{"quai":"cen","dirs":{"T":{"portes":"g","pos":[{"p":"av","m":10,"l":"U7","h":"Boutreaux"},{"p":"av","m":250,"l":"U21","h":"C.C. Cormontreuil"},{"p":"av","m":130,"l":"U21","h":"Gare Champ. TGV"},{"p":"av","m":130,"l":"U4","h":"Blancs Monts"},{"p":"av","m":130,"l":"U4","h":"Orgeval"},{"p":"mi","m":50,"s":"pr","n":"Parking Relais"},{"p":"av","m":50,"s":"velo","n":"Parking vélos"}]}}},"Léon Blum":{"quai":"cen","dirs":{"N":{"portes":"g","pos":[]},"S":{"portes":"g","pos":[]}}},"Polyclinique":{"quai":"uni","dirs":{"N":{"portes":"g","pos":[{"p":"ar","m":300,"l":"U21","h":"Gare Champ. TGV"},{"p":"ar","m":300,"l":"U21","h":"C.C. Cormontreuil"},{"p":"ar","m":300,"l":"U24","h":"Renault"},{"p":"ar","m":300,"l":"U24","h":"St Brice Mairie"}]},"S":{"portes":"d","pos":[{"p":"av","m":300,"l":"U21","h":"Gare Champ. TGV"},{"p":"av","m":300,"l":"U21","h":"C.C. Cormontreuil"},{"p":"av","m":300,"l":"U24","h":"Renault"},{"p":"av","m":300,"l":"U24","h":"St Brice Mairie"}]}}},"Gare de Champagne-Ardenne TGV":{"quai":"cen","dirs":{"T":{"portes":"g","pos":[{"p":"av","m":180,"s":"tgv","n":"Gare Champagne-Ardenne TGV"},{"p":"av","m":180,"s":"velo","n":"Parking vélos"},{"p":"av","m":180,"s":"car","n":"Gare routière"},{"p":"av","m":180,"l":"U21","h":"C.C. Cormontreuil"}]}}}},"O1":{"Danemark":{"quai":"lat","dirs":{"T":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U7","h":"Boutreaux","p":"mi"},{"p":"av","m":5,"ou":"face","l":"U7","h":"Hôpital Debré"}]}}},"Baussonnet":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U7","h":"Hôpital Debré","p":"mi"},{"p":"av","m":5,"ou":"face","l":"U7","h":"Boutreaux"}]},"Danemark":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U7","h":"Boutreaux","p":"mi"},{"p":"ar","m":5,"ou":"face","l":"U7","h":"Hôpital Debré"}]}}},"Romains":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"ar","m":100,"l":"U3","h":"Maurencienne"},{"p":"ar","m":100,"l":"U7","h":"Boutreaux"},{"p":"ar","m":200,"l":"U3","h":"C.C. Cernay"},{"p":"ar","m":200,"l":"U7","h":"Hôpital Debré"}]},"Danemark":{"portes":"d","pos":[{"p":"av","m":100,"l":"U3","h":"Maurencienne"},{"p":"av","m":100,"l":"U7","h":"Boutreaux"},{"p":"av","m":200,"l":"U3","h":"C.C. Cernay"},{"p":"av","m":200,"l":"U7","h":"Hôpital Debré"}]}}},"Gare Clairmarais":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"av","m":80,"l":"E1","h":"Cormicy"},{"p":"av","m":80,"l":"E6","h":"Ville-Tardenois"},{"p":"av","m":80,"l":"E7","h":"Fismes Gare"},{"p":"av","m":80,"l":"U20","h":"Fac des Sciences"},{"p":"mi","m":50,"s":"train","n":"Gare SNCF"}]},"Danemark":{"portes":"d","pos":[{"p":"ar","m":80,"l":"E1","h":"Cormicy"},{"p":"ar","m":80,"l":"E6","h":"Ville-Tardenois"},{"p":"ar","m":80,"l":"E7","h":"Fismes Gare"},{"p":"ar","m":80,"l":"U20","h":"Fac des Sciences"},{"p":"mi","m":50,"s":"train","n":"Gare SNCF"}]}}},"Gare de Reims - Centre":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U3","h":"C.C. Cernay"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":0,"ou":"ici","l":"U1","h":"C.C. Cernay"},{"p":"mi","m":0,"ou":"ici","l":"U7","h":"Hôpital Debré"},{"p":"mi","m":0,"ou":"ici","l":"U8","h":"La Couturelle"},{"p":"mi","m":0,"ou":"ici","l":"U20","h":"Fac des Sciences"},{"p":"ar","m":80,"l":"U7","h":"Boutreaux"},{"p":"ar","m":120,"l":"C","h":"Gare Centre"},{"p":"ar","m":120,"l":"U6","h":"Croix Blandin"},{"p":"ar","m":150,"s":"train","n":"Gare SNCF"},{"p":"mi","m":180,"l":"T1"},{"p":"mi","m":180,"l":"T2"},{"p":"ar","m":220,"l":"U3","h":"Maurencienne"},{"p":"ar","m":220,"l":"U4","h":"Blancs Monts"},{"p":"ar","m":220,"l":"U20","h":"Gare Clairmarais"},{"p":"av","m":110,"l":"U1","h":"P+R Thillois"},{"p":"av","m":110,"l":"U8","h":"Champea"},{"p":"av","m":140,"l":"U4","h":"Orgeval"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":10,"ou":"face","l":"U3","h":"C.C. Cernay"},{"p":"mi","m":10,"ou":"face","l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":10,"ou":"face","l":"U1","h":"C.C. Cernay"},{"p":"mi","m":10,"ou":"face","l":"U7","h":"Hôpital Debré"},{"p":"mi","m":10,"ou":"face","l":"U8","h":"La Couturelle"},{"p":"mi","m":10,"ou":"face","l":"U20","h":"Fac des Sciences"},{"p":"av","m":40,"l":"U7","h":"Boutreaux"},{"p":"av","m":120,"l":"C","h":"Gare Centre"},{"p":"av","m":120,"l":"U6","h":"Croix Blandin"},{"p":"av","m":150,"s":"train","n":"Gare SNCF"},{"p":"mi","m":170,"l":"T1"},{"p":"mi","m":170,"l":"T2"},{"p":"av","m":220,"l":"U3","h":"Maurencienne"},{"p":"av","m":220,"l":"U4","h":"Blancs Monts"},{"p":"av","m":220,"l":"U20","h":"Gare Clairmarais"},{"p":"ar","m":110,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":110,"l":"U8","h":"Champea"},{"p":"ar","m":140,"l":"U4","h":"Orgeval"}]}}},"Étape":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"},{"p":"mi","m":0,"ou":"ici","l":"U1","h":"C.C. Cernay"},{"p":"mi","m":0,"ou":"ici","l":"U8","h":"La Couturelle"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"C.C. Cormontreuil"},{"p":"av","m":5,"ou":"face","l":"C","h":"Gare Centre"},{"p":"av","m":5,"ou":"face","l":"U1","h":"P+R Thillois"},{"p":"av","m":5,"ou":"face","l":"U8","h":"Champea"},{"p":"av","m":5,"ou":"face","l":"O2","h":"Gare Centre"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"},{"p":"mi","m":0,"ou":"ici","l":"U1","h":"P+R Thillois"},{"p":"mi","m":0,"ou":"ici","l":"U8","h":"Champea"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"Gare Centre"},{"p":"av","m":5,"ou":"face","l":"C","h":"Gare Centre"},{"p":"av","m":5,"ou":"face","l":"U1","h":"C.C. Cernay"},{"p":"av","m":5,"ou":"face","l":"U8","h":"La Couturelle"},{"p":"av","m":5,"ou":"face","l":"O2","h":"C.C. Cormontreuil"}]}}},"Opéra-Cathédrale":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":5,"ou":"face","l":"O2","h":"Gare Centre"},{"p":"ar","m":200,"l":"U1","h":"C.C. Cernay"},{"p":"ar","m":200,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":200,"l":"U2","h":"Route de Witry"},{"p":"ar","m":200,"l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":100,"l":"T1","h":"Neufchâtel"},{"p":"ar","m":100,"l":"T2","h":"Neufchâtel"},{"p":"ar","m":50,"l":"T1","h":"Hôpital Debré"},{"p":"ar","m":50,"l":"T2","h":"Gare Champ. TGV"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":5,"ou":"face","l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"Gare Centre"},{"p":"av","m":200,"l":"U1","h":"C.C. Cernay"},{"p":"av","m":200,"l":"U1","h":"P+R Thillois"},{"p":"av","m":200,"l":"U2","h":"Route de Witry"},{"p":"av","m":200,"l":"U2","h":"C.C. Champfleury"},{"p":"av","m":100,"l":"T1","h":"Neufchâtel"},{"p":"av","m":100,"l":"T2","h":"Neufchâtel"},{"p":"av","m":50,"l":"T1","h":"Hôpital Debré"},{"p":"av","m":50,"l":"T2","h":"Gare Champ. TGV"}]}}},"Chanzy":{"quai":"uni","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"C.C. Cormontreuil"}]}}},"Loges Coquault":{"quai":"uni","dirs":{"Danemark":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"Route de Witry"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"Gare Centre"}]}}},"Conservatoire":{"quai":"uni","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"mi","m":0,"ou":"ici","l":"O2","h":"C.C. Cormontreuil"},{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"}]}}},"Venise":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":100,"ou":"face","l":"U2","h":"Route de Witry"},{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"}]},"Danemark":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U2","h":"Route de Witry","p":"mi"},{"p":"ar","m":100,"ou":"face","l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":100,"ou":"face","l":"C","h":"Gare Centre"}]}}},"St Maurice":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury","p":"mi"},{"p":"ar","m":5,"ou":"face","l":"U2","h":"Route de Witry"}]},"Danemark":{"portes":"d","pos":[{"m":0,"ou":"ici","l":"U2","h":"Route de Witry","p":"mi"},{"p":"ar","m":5,"ou":"face","l":"U2","h":"C.C. Champfleury"}]}}},"St Timothee":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Croix du Sud"},{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":100,"l":"U25","h":"ZI Pompelle","nt":"Arrêt Clovis"},{"p":"ar","m":100,"l":"C","h":"Gare Centre"},{"p":"ar","m":5,"ou":"face","l":"U2","h":"Route de Witry"},{"p":"ar","m":5,"ou":"face","l":"U5","h":"Parc Expositions"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"Route de Witry"},{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Parc Expositions"},{"p":"av","m":5,"ou":"face","l":"U2","h":"C.C. Champfleury"},{"p":"av","m":5,"ou":"face","l":"U5","h":"Croix du Sud"},{"p":"av","m":100,"l":"U25","h":"ZI Pompelle","nt":"Arrêt Clovis"},{"p":"av","m":100,"l":"C","h":"Gare Centre"}]}}},"Gouraud":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"ar","m":50,"n":"Parc de la butte Saint Nicaise"},{"p":"ar","m":200,"l":"U5","h":"Croix du Sud"},{"p":"ar","m":200,"l":"U5","h":"Parc Expositions"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":10,"n":"Parc de la butte Saint Nicaise"},{"p":"av","m":200,"l":"U5","h":"Croix du Sud"},{"p":"av","m":200,"l":"U5","h":"Parc Expositions"}]}}},"Crayeres":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Parc Expositions"},{"p":"ar","m":50,"ou":"face","l":"U5","h":"Croix du Sud"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Croix du Sud"},{"p":"ar","m":50,"ou":"face","l":"U5","h":"Parc Expositions"}]}}},"I.U.T.":{"quai":"lat","dirs":{"Moulin Housse":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Parc Expositions"},{"p":"av","m":5,"ou":"face","l":"U5","h":"Croix du Sud"}]},"Danemark":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Croix du Sud"},{"p":"ar","m":5,"ou":"face","l":"U5","h":"Parc Expositions"}]}}},"Moulin Housse":{"quai":"lat","dirs":{"T":{"portes":"d","pos":[{"p":"av","m":100,"n":"IUT"},{"p":"av","m":50,"n":"Campus Moulin de la Housse - Fac des Sciences"},{"p":"av","m":30,"n":"Resto U - Moulin de la Housse"}]}}}},"O2":{"Gare de Reims - Centre":{"quai":"lat","dirs":{"T":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Danemark"},{"p":"mi","m":10,"ou":"face","l":"U3","h":"C.C. Cernay"},{"p":"mi","m":10,"ou":"face","l":"O1","h":"Moulin Housse"},{"p":"mi","m":10,"ou":"face","l":"U1","h":"C.C. Cernay"},{"p":"mi","m":10,"ou":"face","l":"U7","h":"Hôpital Debré"},{"p":"mi","m":10,"ou":"face","l":"U8","h":"La Couturelle"},{"p":"mi","m":10,"ou":"face","l":"U20","h":"Fac des Sciences"},{"p":"av","m":40,"l":"U7","h":"Boutreaux"},{"p":"av","m":120,"l":"C","h":"Gare Centre"},{"p":"av","m":120,"l":"U6","h":"Croix Blandin"},{"p":"av","m":150,"s":"train","n":"Gare SNCF"},{"p":"mi","m":170,"l":"T1"},{"p":"mi","m":170,"l":"T2"},{"p":"av","m":220,"l":"U3","h":"Maurencienne"},{"p":"av","m":220,"l":"U4","h":"Blancs Monts"},{"p":"av","m":220,"l":"U20","h":"Gare Clairmarais"},{"p":"ar","m":110,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":110,"l":"U8","h":"Champea"},{"p":"ar","m":140,"l":"U4","h":"Orgeval"}]}}},"Étape":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"},{"p":"mi","m":0,"ou":"ici","l":"U1","h":"C.C. Cernay"},{"p":"mi","m":0,"ou":"ici","l":"U8","h":"La Couturelle"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Moulin Housse"},{"p":"av","m":5,"ou":"face","l":"C","h":"Gare Centre"},{"p":"av","m":5,"ou":"face","l":"U1","h":"P+R Thillois"},{"p":"av","m":5,"ou":"face","l":"U8","h":"Champea"},{"p":"av","m":5,"ou":"face","l":"O1","h":"Danemark"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"},{"p":"mi","m":0,"ou":"ici","l":"U1","h":"P+R Thillois"},{"p":"mi","m":0,"ou":"ici","l":"U8","h":"Champea"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Danemark"},{"p":"av","m":5,"ou":"face","l":"C","h":"Gare Centre"},{"p":"av","m":5,"ou":"face","l":"U1","h":"C.C. Cernay"},{"p":"av","m":5,"ou":"face","l":"U8","h":"La Couturelle"},{"p":"av","m":5,"ou":"face","l":"O1","h":"Moulin Housse"}]}}},"Opéra-Cathédrale":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Moulin Housse"},{"p":"mi","m":5,"ou":"face","l":"O1","h":"Danemark"},{"p":"ar","m":200,"l":"U1","h":"C.C. Cernay"},{"p":"ar","m":200,"l":"U1","h":"P+R Thillois"},{"p":"ar","m":200,"l":"U2","h":"Route de Witry"},{"p":"ar","m":200,"l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":100,"l":"T1","h":"Neufchâtel"},{"p":"ar","m":100,"l":"T2","h":"Neufchâtel"},{"p":"ar","m":50,"l":"T1","h":"Hôpital Debré"},{"p":"ar","m":50,"l":"T2","h":"Gare Champ. TGV"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":5,"ou":"face","l":"O1","h":"Moulin Housse"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Danemark"},{"p":"av","m":200,"l":"U1","h":"C.C. Cernay"},{"p":"av","m":200,"l":"U1","h":"P+R Thillois"},{"p":"av","m":200,"l":"U2","h":"Route de Witry"},{"p":"av","m":200,"l":"U2","h":"C.C. Champfleury"},{"p":"av","m":100,"l":"T1","h":"Neufchâtel"},{"p":"av","m":100,"l":"T2","h":"Neufchâtel"},{"p":"av","m":50,"l":"T1","h":"Hôpital Debré"},{"p":"av","m":50,"l":"T2","h":"Gare Champ. TGV"}]}}},"Chanzy":{"quai":"uni","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Moulin Housse"}]}}},"Loges Coquault":{"quai":"uni","dirs":{"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"Route de Witry"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Danemark"}]}}},"Conservatoire":{"quai":"uni","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U2","h":"C.C. Champfleury"},{"p":"mi","m":0,"ou":"ici","l":"O1","h":"Moulin Housse"},{"p":"mi","m":0,"ou":"ici","l":"C","h":"Gare Centre"}]}}},"Venise":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Val-de-Vesle"},{"p":"av","m":5,"ou":"face","l":"E5","h":"Saint-Symphorien"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Saint-Symphorien"},{"p":"ar","m":5,"ou":"face","l":"E5","h":"Val-de-Vesle"}]}}},"Folle Peine":{"quai":"uni","dirs":{"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Saint-Symphorien"}]}}},"Stade Delaune":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"ar","m":300,"n":"Stade Auguste Delaune"},{"p":"ar","m":200,"n":"Parc Léo Lagrange"},{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Val-de-Vesle"},{"p":"ar","m":5,"ou":"face","l":"E5","h":"Saint-Symphorien"}]},"Gare Centre":{"portes":"d","pos":[{"p":"av","m":300,"n":"Stade Auguste Delaune"},{"p":"av","m":200,"n":"Parc Léo Lagrange"},{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Saint-Symphorien"},{"p":"av","m":5,"ou":"face","l":"E5","h":"Val-de-Vesle"}]}}},"Lycée Chagall":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Val-de-Vesle"},{"p":"av","m":50,"ou":"face","l":"E5","h":"Saint-Symphorien"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"E5","h":"Saint-Symphorien"},{"p":"ar","m":30,"ou":"face","l":"E5","h":"Val-de-Vesle"}]}}},"Marchandeau":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"av","m":80,"l":"U5","h":"Parc Expositions"},{"p":"av","m":80,"l":"U5","h":"Croix du Sud"}]},"Gare Centre":{"portes":"d","pos":[{"p":"av","m":110,"l":"U5","h":"Croix du Sud"},{"p":"av","m":110,"l":"U5","h":"Parc Expositions"}]}}},"Wilson":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Parc Expositions"},{"p":"ar","m":20,"ou":"face","l":"U5","h":"Croix du Sud"},{"p":"av","m":380,"l":"U4","h":"Blancs Monts"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Croix du Sud"},{"p":"ar","m":20,"ou":"face","l":"U5","h":"Parc Expositions"},{"p":"ar","m":360,"l":"U4","h":"Blancs Monts"}]}}},"D'Orves":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Parc Expositions"},{"p":"ar","m":5,"ou":"face","l":"U5","h":"Croix du Sud"},{"p":"ar","m":60,"l":"U4","h":"Orgeval"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U5","h":"Croix du Sud"},{"p":"av","m":5,"ou":"face","l":"U5","h":"Parc Expositions"},{"p":"av","m":60,"l":"U4","h":"Orgeval"}]}}},"Alexandre 1er":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"av","m":80,"l":"U5","h":"Parc Expositions"},{"p":"av","m":40,"l":"U5","h":"Croix du Sud"}]},"Gare Centre":{"portes":"d","pos":[{"p":"ar","m":40,"l":"U5","h":"Croix du Sud"},{"p":"ar","m":80,"l":"U5","h":"Parc Expositions"}]}}},"Colomb":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"ar","m":80,"l":"U2","h":"Route de Witry"},{"p":"ar","m":120,"l":"U2","h":"C.C. Champfleury"},{"p":"ar","m":80,"l":"U4","h":"Blancs Monts"},{"p":"ar","m":120,"l":"U4","h":"Orgeval"}]},"Gare Centre":{"portes":"d","pos":[{"p":"av","m":50,"l":"U2","h":"Route de Witry"},{"p":"av","m":80,"l":"U2","h":"C.C. Champfleury"},{"p":"av","m":50,"l":"U4","h":"Blancs Monts"},{"p":"av","m":80,"l":"U4","h":"Orgeval"}]}}},"Pheniciens":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U4","h":"Blancs Monts"},{"p":"ar","m":100,"ou":"face","l":"U4","h":"Orgeval"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U4","h":"Orgeval"},{"p":"ar","m":100,"ou":"face","l":"U4","h":"Blancs Monts"}]}}},"Picardie":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[]},"Gare Centre":{"portes":"d","pos":[]}}},"Alsace Lorraine":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"ar","m":20,"l":"U21","h":"Gare Champ. TGV"},{"p":"ar","m":180,"l":"U21","h":"C.C. Cormontreuil"}]},"Gare Centre":{"portes":"d","pos":[{"p":"av","m":40,"l":"U21","h":"Gare Champ. TGV"},{"p":"av","m":200,"l":"U21","h":"C.C. Cormontreuil"}]}}},"Les Laps":{"quai":"lat","dirs":{"C.C. Cormontreuil":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U21","h":"C.C. Cormontreuil"},{"p":"ar","m":5,"ou":"face","l":"U21","h":"Gare Champ. TGV"}]},"Gare Centre":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U21","h":"Gare Champ. TGV"},{"p":"ar","m":5,"ou":"face","l":"U21","h":"C.C. Cormontreuil"}]}}},"C.C. Cormontreuil":{"quai":"uni","dirs":{"T":{"portes":"d","pos":[{"p":"mi","m":0,"ou":"ici","l":"U21","h":"Gare Champ. TGV"},{"p":"ar","m":100,"n":"Centre Commercial Cormontreuil"}]}}}}}};
+// #76 : plan de la SUB (build/sub-plan.json), pour la SUB non planifiée
+const SUBPLAN = {"_lisezmoi":"Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76).","st":[{"n":"Gare Champagne TGV","tram":"Gare de Champagne-Ardenne TGV","N":[49.214801,3.995364],"S":[49.214801,3.995364],"tN":3},{"n":"Polyclinique","tram":"Polyclinique","N":[49.216923,4.000495],"S":[49.216656,4.000925],"tS":2,"tN":5},{"n":"Léon Blum","tram":"Léon Blum","N":[49.224971,4.008493],"S":[49.225254,4.009437],"tS":5,"tN":2},{"n":"Médiathèque","tram":"Médiathèque","N":[49.22706,4.012958],"S":[49.22706,4.012958],"tS":1,"tN":2},{"n":"Hôpital Debré","tram":"Hôpital Debré","N":[49.225657,4.017283],"S":[49.225657,4.017283],"tS":2,"tN":5},{"n":"Arago","tram":"Arago","N":[49.229855,4.007686],"S":[49.229739,4.00759],"tS":5,"tN":3},{"n":"Kennedy","tram":"Kennedy","N":[49.234434,4.007209],"S":[49.234284,4.007039],"tS":3,"tN":2},{"n":"Campus Croix-Rouge","tram":"Campus Crx Rouge","N":[49.237195,4.004485],"S":[49.236704,4.004908],"tS":1,"tN":2},{"n":"Saint John Perse","tram":"Saint John Perse","N":[49.240329,4.010474],"S":[49.240253,4.009429],"tS":2,"tN":2},{"n":"Franchet d'Espèrey","tram":"Franchet d'Espèrey","N":[49.24311,4.015435],"S":[49.242865,4.014964],"tS":2,"tN":2},{"n":"Courlancy","tram":"Courlancy","N":[49.246107,4.018356],"S":[49.246421,4.018262],"tS":2,"tN":3},{"n":"Comédie","tram":"Comédie","N":[49.250449,4.020633],"S":[49.2505,4.020181],"tS":3,"tN":2},{"n":"Vesle","tram":"Vesle","N":[49.252087,4.022992],"S":[49.251969,4.02298],"tS":2,"tN":4},{"n":"Gare Centre","tram":"Gare de Reims - Centre","N":[49.258073,4.026799],"S":[49.25919,4.025728],"tS":5,"tN":3},{"n":"Schneiter","tram":"Schneiter","N":[49.261515,4.028916],"S":[49.261515,4.028916],"tS":2,"tN":2},{"n":"Saint-Thomas","tram":"St Thomas","N":[49.264208,4.027361],"S":[49.264838,4.026661],"tS":3,"tN":4},{"n":"Danton-Rauseo","tram":"Danton-Rauseo","N":[49.271558,4.021089],"S":[49.271438,4.02099],"tS":3,"tN":1},{"n":"Belges","tram":"Belges","N":[49.273148,4.01966],"S":[49.273578,4.01915],"tS":1,"tN":3},{"n":"Jean Macé","tram":"Jean Mace","N":[49.276157,4.022051],"S":[49.275876,4.020916],"tS":1,"tN":1},{"n":"De Fermat","tram":"De Fermat","N":[49.279668,4.021549],"S":[49.279678,4.02146],"tS":1,"tN":1},{"n":"Georges Hébert","tram":"Georges Hebert","N":[49.281895,4.020867],"S":[49.28245,4.020645],"tS":2,"tN":2},{"n":"Neufchâtel","tram":"Neufchâtel","N":[49.284984,4.027656],"S":[49.284716,4.02751],"tS":1}]};
 const CO_POS = { ar: 1, mi: 2, av: 3 }, CO_NAME = { 1: "arrière", 2: "milieu", 3: "avant" };
 const coLine = (r) => { const s = net.R[r].s; return /^T\d/.test(s) ? "T" : /^O\d/.test(s) ? s : null; };
 function coAt(pi, i) {
@@ -4142,7 +4363,7 @@ async function loadTrafic() {
   await loadExtra();
   await loadDevs();
   TR.items = [...(TR.base || []), ...(TR.extra || [])];
-  trStMap(); trCancel(); trIndex(); buildGrid();
+  trStMap(); cutLoad(); trCancel(); trIndex(); buildGrid();
   if (S.view === "trafic") renderTrafic(); else rerender();
 }
 function trNoteFor(routes, small) {
@@ -4586,7 +4807,7 @@ function renderTrafic() {
     const live = list.filter((x) => trRT(x) && trStatus(x) === "now"), infos = list.filter((x) => !live.includes(x) && isInfo(x)), byLine = list.filter((x) => !live.includes(x) && !isInfo(x));
     // cartes ajoutées par l'appli : #50 tram remplacé par la SUB, #49 retards repérés sur le temps réel
     const extra = [];
-    if (subToday && inF(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0))) extra.push(`<details class="tritem trlive" data-x="sub"><summary><span class="tt2">Tram interrompu : bus de substitution (SUB)</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${net.R.map((r, i) => r.m === 1 ? badge(i, "sm", true) : "").join("")}</span></summary><div class="body"><p>Aujourd'hui, le tram ne circule pas : il est remplacé par des bus (ligne SUB), qui ne s'arrêtent pas à toutes les stations.</p><button type="button" class="linkbtn" data-subline>Où prendre la SUB ${chevR}</button></div></details>`);
+    if (subToday && !net.subCut && inF(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0))) extra.push(`<details class="tritem trlive" data-x="sub"><summary><span class="tt2">Tram interrompu : bus de substitution (SUB)</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${net.R.map((r, i) => r.m === 1 ? badge(i, "sm", true) : "").join("")}</span></summary><div class="body"><p>Aujourd'hui, le tram ne circule pas : il est remplacé par des bus (ligne SUB), qui ne s'arrêtent pas à toutes les stations.</p><button type="button" class="linkbtn" data-subline>Où prendre la SUB ${chevR}</button></div></details>`);
     for (const [ri, a] of TR.auto) if (inF([ri])) extra.push(`<details class="tritem trlive" data-x="auto${ri}"><summary><span class="tt2">${esc(net.R[ri].s)} : retards importants</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg><span class="bs"><span class="tag live">En direct</span>${badge(ri, "sm", true)}</span></summary><div class="body"><p>${a.n} ${modeOf(ri) === "tram" ? "trams" : "bus"} sur ${a.tot} en route ont ${AUTO_RET} min de retard ou plus (jusqu'à ${Math.round(a.max)} min).</p><p class="trsmall">Repéré par l'appli à partir du temps réel, ce n'est pas une info du réseau.</p></div></details>`);
     const nLive = live.length + extra.length;
     res.innerHTML = `<div class="trsec"><span class="live" aria-hidden="true"></span><h3>Temps réel</h3><small>${nLive ? nLive + " en cours" : "rien à signaler"}</small></div>`
@@ -5049,6 +5270,7 @@ function vehicles() {
   if (today < 0 || today > net.nd) return [];
   const out = [];
   net.pats.forEach((p, pi) => {
+    if (p.freq) return; // #76 : SUB non planifiée, pas de position estimée
     for (const dk of [today, today - 1]) {
       if (dk < 0 || dk >= net.nd) continue;
       for (let k = 0; k < p.nT; k++) {
@@ -5293,7 +5515,7 @@ function paint() {
       ctx.globalAlpha = !focus ? 1 : journey ? 0.16 : on ? 1 : 0.14;
       if (pass === 0 && ctx.globalAlpha < 0.5) continue;
       if (LN.length) {
-        for (const f of lnByRoute[ri]) {
+        for (const f of lnByRoute[ri] || []) {
           if (!visible(f.box)) continue;
           const fw = f.one ? Math.max(1.6, w * 0.6) : w;
           offsetPath(f, sp);
@@ -5306,7 +5528,7 @@ function paint() {
         }
       } else {
         if (pass === 0) { ctx.strokeStyle = caseC; ctx.lineWidth = w + 3.5; } else { ctx.strokeStyle = net.R[ri].c; ctx.lineWidth = w; }
-        for (const k of routeShapes[ri]) { path(keyToPts.get(k)); ctx.stroke(); }
+        for (const k of routeShapes[ri] || []) { path(keyToPts.get(k)); ctx.stroke(); }
       }
     }
   }
@@ -5651,7 +5873,7 @@ function drawPin([x, y], kind, txt) {
   if (txt) { ctx.font = `700 13px ${C.font}`; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.strokeText(txt, x + 14, y - 21); ctx.fillStyle = C.ink; ctx.fillText(txt, x + 14, y - 21); }
   ctx.restore();
 }
-function fitLine(ri) { const pts = []; routeShapes[ri].forEach((k) => keyToPts.get(k).forEach((p) => pts.push(p))); fitBox(pts, 30); }
+function fitLine(ri) { const pts = []; if (!routeShapes[ri]) { (net.subCut && net.subCut.ri === ri ? net.subCut.paths || [] : []).forEach((pa) => pa.forEach(([lo, la]) => pts.push([lo, la]))); if (pts.length) fitBox(pts, 30); return; } routeShapes[ri].forEach((k) => keyToPts.get(k).forEach((p) => pts.push(p))); fitBox(pts, 30); }
 function fitStop(i) { const p = net.P[i]; centerOn(PX(p[2]), PY(p[1]), Math.max(view.s, 26000), true); }
 function fitHome() { const pts = net.pats.filter((p) => !/^E/.test(net.R[p.r].s)).flatMap((p) => p.stops.map((q) => [net.Q[q][2], net.Q[q][1]])); fitBox(pts, 16); }
 function fitMe() { if (!ME.pos) return; centerOn(PX(ME.pos[1]), PY(ME.pos[0]), Math.max(view.s, 30000), true); }
@@ -5846,8 +6068,14 @@ function devMapSync() {
   quayInfo = null; RTC.clear();
   drawMap();
 }
+// #76 : SUB non planifiée : son tracé (pointillés, couleur de la SUB) et les stations du tram coupées (barrées)
+function subPaintRecs() {
+  const C = net.subCut; if (!C || C.day !== todayIdx() || C.ri < 0) return [];
+  if (!C.rec) C.rec = (C.paths || []).map((path, i) => ({ ri: C.ri, info: C.info, path, arrows: devArrows(path, C.paths[1 - i] || []), skipQ: i ? [] : C.cutQ, provQ: [] }));
+  return C.rec;
+}
 function devPaint(hl, C, lw, z) {
-  const recs = devToday(); if (!recs.length) return;
+  const recs = [...devToday(), ...subPaintRecs()]; if (!recs.length) return;
   const al = css("--alert");
   for (const rec of recs) {
     const mine = hl.routes && hl.routes.has(rec.ri), tz = S.view === "trafic" && TR.zoom && TR.zoom.id === rec.info;

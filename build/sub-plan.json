@@ -1,0 +1,311 @@
+{
+ "_lisezmoi": "Ligne SUB (bus de substitution du tram) d'après son plan (valable dès le 31 août 2026), ordre sud → nord. N / S : position de l'arrêt vers Neufchâtel / vers Gare Champagne TGV (bouts : SUB du GTFS du 6 nov. 2026 ; Comédie, Vesle, Gare Centre, Schneiter : quais des bus du GTFS). tN : minutes jusqu'à l'arrêt suivant vers Neufchâtel ; tS : vers Gare TGV. Sert au mode SUB non planifiée (#76).",
+ "st": [
+  {
+   "n": "Gare Champagne TGV",
+   "tram": "Gare de Champagne-Ardenne TGV",
+   "N": [
+    49.214801,
+    3.995364
+   ],
+   "S": [
+    49.214801,
+    3.995364
+   ],
+   "tN": 3
+  },
+  {
+   "n": "Polyclinique",
+   "tram": "Polyclinique",
+   "N": [
+    49.216923,
+    4.000495
+   ],
+   "S": [
+    49.216656,
+    4.000925
+   ],
+   "tS": 2,
+   "tN": 5
+  },
+  {
+   "n": "Léon Blum",
+   "tram": "Léon Blum",
+   "N": [
+    49.224971,
+    4.008493
+   ],
+   "S": [
+    49.225254,
+    4.009437
+   ],
+   "tS": 5,
+   "tN": 2
+  },
+  {
+   "n": "Médiathèque",
+   "tram": "Médiathèque",
+   "N": [
+    49.22706,
+    4.012958
+   ],
+   "S": [
+    49.22706,
+    4.012958
+   ],
+   "tS": 1,
+   "tN": 2
+  },
+  {
+   "n": "Hôpital Debré",
+   "tram": "Hôpital Debré",
+   "N": [
+    49.225657,
+    4.017283
+   ],
+   "S": [
+    49.225657,
+    4.017283
+   ],
+   "tS": 2,
+   "tN": 5
+  },
+  {
+   "n": "Arago",
+   "tram": "Arago",
+   "N": [
+    49.229855,
+    4.007686
+   ],
+   "S": [
+    49.229739,
+    4.00759
+   ],
+   "tS": 5,
+   "tN": 3
+  },
+  {
+   "n": "Kennedy",
+   "tram": "Kennedy",
+   "N": [
+    49.234434,
+    4.007209
+   ],
+   "S": [
+    49.234284,
+    4.007039
+   ],
+   "tS": 3,
+   "tN": 2
+  },
+  {
+   "n": "Campus Croix-Rouge",
+   "tram": "Campus Crx Rouge",
+   "N": [
+    49.237195,
+    4.004485
+   ],
+   "S": [
+    49.236704,
+    4.004908
+   ],
+   "tS": 1,
+   "tN": 2
+  },
+  {
+   "n": "Saint John Perse",
+   "tram": "Saint John Perse",
+   "N": [
+    49.240329,
+    4.010474
+   ],
+   "S": [
+    49.240253,
+    4.009429
+   ],
+   "tS": 2,
+   "tN": 2
+  },
+  {
+   "n": "Franchet d'Espèrey",
+   "tram": "Franchet d'Espèrey",
+   "N": [
+    49.24311,
+    4.015435
+   ],
+   "S": [
+    49.242865,
+    4.014964
+   ],
+   "tS": 2,
+   "tN": 2
+  },
+  {
+   "n": "Courlancy",
+   "tram": "Courlancy",
+   "N": [
+    49.246107,
+    4.018356
+   ],
+   "S": [
+    49.246421,
+    4.018262
+   ],
+   "tS": 2,
+   "tN": 3
+  },
+  {
+   "n": "Comédie",
+   "tram": "Comédie",
+   "N": [
+    49.250449,
+    4.020633
+   ],
+   "S": [
+    49.2505,
+    4.020181
+   ],
+   "tS": 3,
+   "tN": 2
+  },
+  {
+   "n": "Vesle",
+   "tram": "Vesle",
+   "N": [
+    49.252087,
+    4.022992
+   ],
+   "S": [
+    49.251969,
+    4.02298
+   ],
+   "tS": 2,
+   "tN": 4
+  },
+  {
+   "n": "Gare Centre",
+   "tram": "Gare de Reims - Centre",
+   "N": [
+    49.258073,
+    4.026799
+   ],
+   "S": [
+    49.25919,
+    4.025728
+   ],
+   "tS": 5,
+   "tN": 3
+  },
+  {
+   "n": "Schneiter",
+   "tram": "Schneiter",
+   "N": [
+    49.261515,
+    4.028916
+   ],
+   "S": [
+    49.261515,
+    4.028916
+   ],
+   "tS": 2,
+   "tN": 2
+  },
+  {
+   "n": "Saint-Thomas",
+   "tram": "St Thomas",
+   "N": [
+    49.264208,
+    4.027361
+   ],
+   "S": [
+    49.264838,
+    4.026661
+   ],
+   "tS": 3,
+   "tN": 4
+  },
+  {
+   "n": "Danton-Rauseo",
+   "tram": "Danton-Rauseo",
+   "N": [
+    49.271558,
+    4.021089
+   ],
+   "S": [
+    49.271438,
+    4.02099
+   ],
+   "tS": 3,
+   "tN": 1
+  },
+  {
+   "n": "Belges",
+   "tram": "Belges",
+   "N": [
+    49.273148,
+    4.01966
+   ],
+   "S": [
+    49.273578,
+    4.01915
+   ],
+   "tS": 1,
+   "tN": 3
+  },
+  {
+   "n": "Jean Macé",
+   "tram": "Jean Mace",
+   "N": [
+    49.276157,
+    4.022051
+   ],
+   "S": [
+    49.275876,
+    4.020916
+   ],
+   "tS": 1,
+   "tN": 1
+  },
+  {
+   "n": "De Fermat",
+   "tram": "De Fermat",
+   "N": [
+    49.279668,
+    4.021549
+   ],
+   "S": [
+    49.279678,
+    4.02146
+   ],
+   "tS": 1,
+   "tN": 1
+  },
+  {
+   "n": "Georges Hébert",
+   "tram": "Georges Hebert",
+   "N": [
+    49.281895,
+    4.020867
+   ],
+   "S": [
+    49.28245,
+    4.020645
+   ],
+   "tS": 2,
+   "tN": 2
+  },
+  {
+   "n": "Neufchâtel",
+   "tram": "Neufchâtel",
+   "N": [
+    49.284984,
+    4.027656
+   ],
+   "S": [
+    49.284716,
+    4.02751
+   ],
+   "tS": 1
+  }
+ ]
+}

@@ -315,6 +315,7 @@ function vehicles() {
   if (today < 0 || today > net.nd) return [];
   const out = [];
   net.pats.forEach((p, pi) => {
+    if (p.freq) return; // #76 : SUB non planifiée, pas de position estimée
     for (const dk of [today, today - 1]) {
       if (dk < 0 || dk >= net.nd) continue;
       for (let k = 0; k < p.nT; k++) {
@@ -559,7 +560,7 @@ function paint() {
       ctx.globalAlpha = !focus ? 1 : journey ? 0.16 : on ? 1 : 0.14;
       if (pass === 0 && ctx.globalAlpha < 0.5) continue;
       if (LN.length) {
-        for (const f of lnByRoute[ri]) {
+        for (const f of lnByRoute[ri] || []) {
           if (!visible(f.box)) continue;
           const fw = f.one ? Math.max(1.6, w * 0.6) : w;
           offsetPath(f, sp);
@@ -572,7 +573,7 @@ function paint() {
         }
       } else {
         if (pass === 0) { ctx.strokeStyle = caseC; ctx.lineWidth = w + 3.5; } else { ctx.strokeStyle = net.R[ri].c; ctx.lineWidth = w; }
-        for (const k of routeShapes[ri]) { path(keyToPts.get(k)); ctx.stroke(); }
+        for (const k of routeShapes[ri] || []) { path(keyToPts.get(k)); ctx.stroke(); }
       }
     }
   }
@@ -917,7 +918,7 @@ function drawPin([x, y], kind, txt) {
   if (txt) { ctx.font = `700 13px ${C.font}`; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.strokeText(txt, x + 14, y - 21); ctx.fillStyle = C.ink; ctx.fillText(txt, x + 14, y - 21); }
   ctx.restore();
 }
-function fitLine(ri) { const pts = []; routeShapes[ri].forEach((k) => keyToPts.get(k).forEach((p) => pts.push(p))); fitBox(pts, 30); }
+function fitLine(ri) { const pts = []; if (!routeShapes[ri]) { (net.subCut && net.subCut.ri === ri ? net.subCut.paths || [] : []).forEach((pa) => pa.forEach(([lo, la]) => pts.push([lo, la]))); if (pts.length) fitBox(pts, 30); return; } routeShapes[ri].forEach((k) => keyToPts.get(k).forEach((p) => pts.push(p))); fitBox(pts, 30); }
 function fitStop(i) { const p = net.P[i]; centerOn(PX(p[2]), PY(p[1]), Math.max(view.s, 26000), true); }
 function fitHome() { const pts = net.pats.filter((p) => !/^E/.test(net.R[p.r].s)).flatMap((p) => p.stops.map((q) => [net.Q[q][2], net.Q[q][1]])); fitBox(pts, 16); }
 function fitMe() { if (!ME.pos) return; centerOn(PX(ME.pos[1]), PY(ME.pos[0]), Math.max(view.s, 30000), true); }
@@ -1112,8 +1113,14 @@ function devMapSync() {
   quayInfo = null; RTC.clear();
   drawMap();
 }
+// #76 : SUB non planifiée : son tracé (pointillés, couleur de la SUB) et les stations du tram coupées (barrées)
+function subPaintRecs() {
+  const C = net.subCut; if (!C || C.day !== todayIdx() || C.ri < 0) return [];
+  if (!C.rec) C.rec = (C.paths || []).map((path, i) => ({ ri: C.ri, info: C.info, path, arrows: devArrows(path, C.paths[1 - i] || []), skipQ: i ? [] : C.cutQ, provQ: [] }));
+  return C.rec;
+}
 function devPaint(hl, C, lw, z) {
-  const recs = devToday(); if (!recs.length) return;
+  const recs = [...devToday(), ...subPaintRecs()]; if (!recs.length) return;
   const al = css("--alert");
   for (const rec of recs) {
     const mine = hl.routes && hl.routes.has(rec.ri), tz = S.view === "trafic" && TR.zoom && TR.zoom.id === rec.info;

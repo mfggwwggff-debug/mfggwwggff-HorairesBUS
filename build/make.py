@@ -34,6 +34,9 @@ e = "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("en
 cf = os.path.join(here, "corres.json")
 co = json.dumps(json.load(open(cf, encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if os.path.exists(cf) else "null"
 t = t.replace("/*__CORRES__*/null", co, 1)
+# #76 : plan de la SUB (build/sub-plan.json) pour la SUB non planifiée
+sf = os.path.join(here, "sub-plan.json")
+t = t.replace("/*__SUBPLAN__*/null", json.dumps(json.load(open(sf, encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if os.path.exists(sf) else "null", 1)
 t = t.replace("/*__MAP__*/", open(os.path.join(here, "map.js"), encoding="utf-8").read(), 1).replace("<!--__HEAD__-->", HEAD, 1).replace("__DATA__", d, 1).replace("/*__ENGINE__*/", e, 1)
 # #39 : feux tricolores (build/feux.json, relevés dans OpenStreetMap par build/feux.py)
 ff = os.path.join(here, "feux.json")

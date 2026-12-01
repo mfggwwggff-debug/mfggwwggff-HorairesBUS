@@ -194,6 +194,106 @@ function devArrows(path, other, step = 110, side = 30) {
   return out;
 }
 
+// ---------- #76 : SUB non planifiée ----------
+// Le tram est coupé entre deux stations (info trafic du temps réel : « bus de substitution entre X et Y ») sans que
+// la SUB soit dans le GTFS. Pour le jour de service `day` :
+//  - les courses du tram perdent les stations coupées (parcours raccourcis, comme les déviations de #74 : calendrier
+//    coupé en deux, temps réel reporté par net.devMap) ;
+//  - une ligne SUB est ajoutée d'après son plan (build/sub-plan.json), sur la portion coupée seulement, avec une
+//    course à chaque passage prévu du tram (mêmes heures de service, même fréquence). Ses heures ne sont que des
+//    estimations : l'appli n'affiche que la fréquence (p.freq), jamais d'heure de passage.
+// cut = { a, b } : arrêts (indices de net.P) cités par l'info. Une station de bout de ligne citée est coupée ;
+// une station du milieu reste desservie par le tram (il y fait terminus).
+function subCutApply(net, plan, cut, day) {
+  if (!plan || !plan.st || net.subCut) return net.subCut || null;
+  const D = net.D, tramR = new Set(net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0));
+  const n0 = net.pats.length, pOf = (q) => net.Q[q][0];
+  const tramPats = net.pats.map((p, pi) => [p, pi]).filter(([p]) => tramR.has(p.r));
+  const ends = new Set(); tramPats.forEach(([p]) => { ends.add(pOf(p.stops[0])); ends.add(pOf(p.stops[p.nS - 1])); });
+  const cutSet = new Set();
+  for (const [p] of tramPats) {
+    const ps = p.stops.map(pOf), ia = ps.indexOf(cut.a), ib = ps.indexOf(cut.b); if (ia < 0 || ib < 0) continue;
+    const lo = Math.min(ia, ib), hi = Math.max(ia, ib);
+    for (let i = lo; i <= hi; i++) if ((i !== lo && i !== hi) || ends.has(ps[i])) cutSet.add(ps[i]);
+  }
+  if (!cutSet.size) return null;
+  const sMemo = new Map(D.S.map((x, i) => [x, i]));
+  const svIdx = (x) => { let i = sMemo.get(x); if (i == null) { i = D.S.length; D.S.push(x); sMemo.set(x, i); } return i; };
+  const only = svIdx([...Array(net.nd)].map((_, k) => k === day ? "1" : "0").join(""));
+  const dM = (la1, lo1, la2, lo2) => { const r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2; return 2 * 6371000 * Math.asin(Math.sqrt(a)); };
+  if (!net.devMap) net.devMap = new Map();
+  // plan de la SUB : station → arrêt du tram
+  const st = plan.st.map((s) => ({ ...s, p: net.P.findIndex((x) => x[0] === s.tram) }));
+  const rank = new Map(st.map((s, i) => [s.p, i]));
+  const sel = st.map((s, i) => i).filter((i) => cutSet.has(st[i].p) || st[i].p === cut.a || st[i].p === cut.b);
+  const subDeps = { N: [], S: [] };
+  const out = { cutSet, cutQ: [], pats: [], ri: -1, day, a: cut.a, b: cut.b, info: cut.info };
+  // 1. tram : parcours raccourcis
+  for (const [p, pi] of tramPats) {
+    const ps = p.stops.map(pOf); if (!ps.some((x) => cutSet.has(x))) continue;
+    p.stops.forEach((q, i) => { if (cutSet.has(ps[i]) && !out.cutQ.includes(q)) out.cutQ.push(q); });
+    const segs = []; let i = 0;
+    while (i < p.nS) { if (cutSet.has(ps[i])) { i++; continue; } let j = i; while (j + 1 < p.nS && !cutSet.has(ps[j + 1])) j++; if (j > i) segs.push([i, j]); i = j + 1; }
+    // sens de la SUB qui remplace ce parcours : celui où les stations coupées se suivent dans l'ordre du plan
+    const cr = ps.map((x, i) => [rank.get(x), i]).filter(([r, i]) => r != null && cutSet.has(ps[i]));
+    const dirSub = cr.length > 1 ? (cr[cr.length - 1][0] > cr[0][0] ? "N" : "S") : null;
+    const i0 = ps.findIndex((x) => cutSet.has(x));
+    const ks = []; for (let k = 0; k < p.nT; k++) if (net.svcOn(p.sv[k], day)) ks.push(k);
+    if (!ks.length) continue;
+    const sh0 = p.sh >= 0 ? net.shapes[p.sh] : p.stops.map((q) => [net.Q[q][2], net.Q[q][1]]);
+    const near = (q, from) => { let b = from, bd = Infinity; for (let j = from; j < sh0.length; j++) { const d = (sh0[j][0] - net.Q[q][2]) ** 2 + (sh0[j][1] - net.Q[q][1]) ** 2; if (d < bd) { bd = d; b = j; } } return b; };
+    for (const [a, b] of segs) {
+      const nS = b - a + 1, nT = ks.length, A = new Int32Array(nT * nS), Dp = new Int32Array(nT * nS), sv = new Int32Array(nT).fill(only), npi = net.pats.length;
+      ks.forEach((k, kk) => { for (let j = 0; j < nS; j++) { A[kk * nS + j] = p.A[k * p.nS + a + j]; Dp[kk * nS + j] = p.D[k * p.nS + a + j]; } const dk = pi + ":" + k; if (!net.devMap.has(dk)) net.devMap.set(dk, []); net.devMap.get(dk).push([npi, kk]); });
+      const ja = near(p.stops[a], 0), jb = near(p.stops[b], ja);
+      net.shapes.push(sh0.slice(ja, jb + 1));
+      const stops = p.stops.slice(a, b + 1);
+      const h = b < p.nS - 1 ? net.P[ps[b]][0] : p.h; // terminus provisoire
+      net.pats.push({ r: p.r, dir: p.dir, h, sh: net.shapes.length - 1, stops, nS, nT, A, D: Dp, sv, LA: null, LD: null, live: null, cutFrom: pi });
+      stops.forEach((q, j) => net.qp[q].push(npi, j));
+      out.pats.push(npi);
+    }
+    // courses de la SUB : une par course du tram, au moment où le tram serait entré dans la portion coupée
+    if (dirSub && i0 >= 0) for (const k of ks) subDeps[dirSub].push(i0 > 0 ? p.A[k * p.nS + i0 - 1] + 1 : p.D[k * p.nS + i0]);
+    // jours sans la coupure : courses d'origine ; ce jour-là : retirées
+    for (const k of ks) { const s0 = D.S[p.sv[k]]; p.sv[k] = svIdx(s0.slice(0, day) + "0" + s0.slice(day + 1)); }
+  }
+  // 2. la SUB : nouvelle ligne, deux sens, arrêts de la portion coupée
+  if (sel.length >= 2) {
+    const ri = net.R.length;
+    net.R.push({ s: "SUB", id: "SUB-76", l: "Bus de substitution du tram", c: "#01A5C8", t: "#FEED01", m: 3, cut: true });
+    out.ri = ri;
+    const quai = (s, pos) => {
+      const pIdx = s.p >= 0 ? s.p : (() => { net.P.push([s.n, pos[0], pos[1], []]); net.pRoutes.push([]); return net.P.length - 1; })();
+      const q = net.Q.length; net.P[pIdx][3].push(q); if (!net.pRoutes[pIdx].includes(ri)) net.pRoutes[pIdx] = [...net.pRoutes[pIdx], ri];
+      net.Q.push([pIdx, pos[0], pos[1]]); net.qp.push([]);
+      const fp = [];
+      for (let q2 = 0; q2 < q; q2++) { const d = dM(pos[0], pos[1], net.Q[q2][1], net.Q[q2][2]); if (d > 450) continue; const w = Math.max(1, Math.round(d * 1.25 / 75)); fp.push(q2, w); net.fp[q2].push(q, w); }
+      net.fp.push(fp); net.nQ = net.Q.length;
+      const qp = new Int32Array(net.nQ); qp.set(net.qPole); qp[q] = pIdx; net.qPole = qp;
+      return q;
+    };
+    for (const dir of ["N", "S"]) {
+      const idx = dir === "N" ? sel : [...sel].reverse();
+      const stops = idx.map((i) => quai(st[i], st[i][dir])), nS = stops.length;
+      const rel = [0]; for (let j = 1; j < nS; j++) rel.push(rel[j - 1] + ((dir === "N" ? st[idx[j - 1]].tN : st[idx[j - 1]].tS) || 2));
+      const deps = [...new Set(subDeps[dir])].sort((x, y) => x - y).filter((t, j, l) => !j || t - l[j - 1] >= 2);
+      const nT = deps.length; if (!nT) continue;
+      const A = new Int32Array(nT * nS), Dp = new Int32Array(nT * nS), sv = new Int32Array(nT).fill(only);
+      deps.forEach((t, k) => { for (let j = 0; j < nS; j++) A[k * nS + j] = Dp[k * nS + j] = t + rel[j]; });
+      const path = stops.map((q) => [net.Q[q][2], net.Q[q][1]]);
+      net.shapes.push(path);
+      const npi = net.pats.length, freq = (t) => { const w = deps.filter((x) => x >= t - 30 && x < t + 30).length; return w ? Math.max(3, Math.round(60 / w)) : null; };
+      net.pats.push({ r: ri, dir: dir === "N" ? 1 : 0, h: st[idx[nS - 1]].tram, sh: net.shapes.length - 1, stops, nS, nT, A, D: Dp, sv, LA: null, LD: null, live: null, freq, sub: true });
+      stops.forEach((q, j) => net.qp[q].push(npi, j));
+      out.pats.push(npi);
+      (out.paths ||= []).push(path);
+    }
+  }
+  net.subCut = out;
+  return out;
+}
+
 // Horaires à utiliser pour un jour de service donné (temps réel si disponible)
 function arr(net, p, svcDay) { return svcDay === net.liveDay && p.LA ? [p.LA, p.LD] : [p.A, p.D]; }
 function isLive(net, p, k, svcDay) { return svcDay === net.liveDay && p.live && p.live[k] === 1; }
@@ -474,7 +574,7 @@ function departures(net, pStop, day, t0, horizon = 120) {
     const lst = net.qp[q];
     for (let x = 0; x < lst.length; x += 2) {
       const p = net.pats[lst[x]], i = lst[x + 1];
-      if (i === p.nS - 1) continue;
+      if (i === p.nS - 1 || p.freq) continue; // #76 : SUB non planifiée, sans horaires de passage
       for (const off of [0, -1440]) {
         const dk = off === 0 ? day : day - 1;
         const [, DD] = arr(net, p, dk);
