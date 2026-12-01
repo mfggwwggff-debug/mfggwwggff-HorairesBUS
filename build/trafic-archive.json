@@ -3883,7 +3883,15 @@
     "portee": "lignes",
     "sur": true
    },
-   "attendu": null
+   "attendu": {
+    "grav": "bloquant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "arrets": {
+     "Polyclinique": "Polyclinique",
+     "Bezannes tgv": "Gare de Champagne-Ardenne TGV"
+    }
+   }
   },
   "23a08383c2|T1,T2,U21": {
    "vu": "2026-11-17",
@@ -5943,6 +5951,36 @@
     "sur": true
    },
    "attendu": null
+  },
+  "exemple-20": {
+   "t": "Accident de la circulation",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "p": "",
+   "b": [
+    {
+     "r": [
+      [
+       "Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "exemple": true,
+   "attendu": {
+    "grav": "bloquant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "arrets": {
+     "Gare centre": "Gare de Reims - Centre",
+     "Neufchâtel": "Neufchâtel"
+    }
+   }
   }
  }
 }

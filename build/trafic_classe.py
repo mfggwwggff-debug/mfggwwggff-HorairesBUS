@@ -37,7 +37,9 @@ EFFETS = [
         r"|ne (circule|circulent|roule|roulent|passe|passent) (plus|pas)|n'(circule|circulent|est plus assure)"
         r"|aucun (bus|tram|vehicule|service|depart)|plus aucun|trafic (arrete|stoppe|coupe|nul)|arret (total|complet) du trafic"
         r"|ligne (fermee|coupee)|service (arrete|annule|suspendu)|reseau (paralyse|bloque|a l'arret|arrete|interrompu|suspendu)"
-        r"|(bus|tram|vehicules?) (sont |est )?(a l'arret|immobilises?)"),
+        r"|(bus|tram|vehicules?) (sont |est )?(a l'arret|immobilises?)"
+        # 1er déc. 2026 : « bus de substitution entre Gare centre et Neufchâtel » = le tram ne circule pas sur la portion
+        r"|substitution|bus de remplacement|navettes? de remplacement|remplacee?s? par (des |un |une )?(bus|navettes?|cars?)"),
     ("non_assure", "genant", r"non assure|pas assure|ne (sera|seront|sont|est) pas assure|supprime|annule"),
     ("blocage", "genant", r"bloque|blocage|barrage|manifestation|manif\b|rassemblement|cortege|defile\b|greve|mouvement social"
         r"|accident|incident|collision|(vehicule|bus|tram|camion) en panne|panne (d'un|du|de) (vehicule|bus|tram)|colis suspect|alerte"
@@ -68,6 +70,7 @@ APAISE = {"fin", "nouveaute"}
 CONDITION = re.compile(r"seulement en cas|uniquement en cas|en cas de (congestion|besoin|forte|neige|verglas|manifestation)|si (necessaire|besoin)|eventuellement|selon (les conditions|la circulation|l'affluence)")
 RESEAU = re.compile(r"ensemble du reseau|tout le reseau|toutes (les|nos) lignes|l'ensemble des lignes|totalite du reseau|reseau (est |sera )?(interrompu|suspendu|bloque|arrete|paralyse|perturbe)"
                     r"|neige|verglas|intemperie|tempete|greve|mouvement social")
+SUBST = re.compile(r"substitution|remplacement|remplacee?s? par")
 # phrases de politesse : ne disent rien
 VIDE = re.compile(r"^(merci (de|pour) votre (comprehension|patience)|nous vous prions de nous excuser.*|conseil deplacement.*|nous vous invitons.*)$")
 
@@ -92,6 +95,8 @@ def classe(item, nb_lignes_reseau=29):
             # annonce clairement une gêne en plus (« nouvelle déviation »)
             garde = [n for n in trouve if n in APAISE]
             if re.search(r"nouvel(le)? deviation|nouvelle interruption", s): garde += ["deviation"]
+            # « Les arrêts X et Y sont desservis par un bus de substitution » : ce n'est pas une nouveauté
+            if "interruption" in trouve and SUBST.search(s): garde = [n for n in trouve if n != "nouveaute"]
             trouve = garde
         for n in trouve:
             if n not in effets: effets.append(n)
@@ -251,6 +256,16 @@ def arrets_cites(item):
         # 23 nov. 2026 : « A l'arrêt Fac des Sciences : 7h57, 9h09… » (sans gras) sous une info « non assurés »
         m = re.match(r"(?i)\s*(?:à|a|depuis|au départ de|au depart de) l['’]?arr[êe]ts? (?:de |du |d')?([^:]+?)\s*:\s*.*\d{1,2}\s?h", txt)
         if m: out.append(m.group(1))
+        # 1er déc. 2026 : tram remplacé ou interrompu sur une portion, arrêts sans gras :
+        # « Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens »,
+        # « Les arrêts Polyclinique et Bezannes TGV sont desservis par un bus de substitution »
+        for ph in re.split(r"(?<=[.!?])\s+", txt) + ([item.get("t") or ""] if b is (item.get("b") or [None])[0] else []):
+            if not re.search(r"(?i)substitution|remplac|interrompu|interruption|ne circulen?t? (pas|plus)", plain(ph)): continue
+            m = re.search(r"(?i)\bentre (?:l(?:es|')\s?arr[êe]ts?\s|la station\s|les stations\s)?(.+?) et (?:l'arr[êe]t\s|la station\s)?(.+?)(?=\s+(?:dans|en|pour|à partir|a partir|jusqu|depuis|suite|du|des|le|la|les)\b|\s*[.,;:()!]|\s*$)", ph)
+            if not m: m = re.search(r"(?i)\bles (?:arr[êe]ts|stations) (.+?) et (.+?) (?:sont|seront|ne sont)\b", ph)
+            if m:
+                for g in m.groups():
+                    if not re.search(r"\d", g) and len(g) <= 40: out.append(g)
     seen, res = set(), []
     for n in out:
         n = n.strip()
