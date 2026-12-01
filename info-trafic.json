@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-01T06:33:16Z",
+ "at": "2026-12-01T12:37:46Z",
  "items": [
   {
    "id": "7f3421357e",
@@ -802,7 +802,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Mardi 1er décembre:",
        0
       ]
      ]
@@ -883,7 +883,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Mardi 1er décembre:",
        0
       ]
      ]
@@ -948,53 +948,6 @@
     [
      "\"C.C.Champfleury\"",
      "C.C. Champfleury"
-    ]
-   ]
-  },
-  {
-   "id": "23a08383c2",
-   "t": "Accident de la circulation",
-   "lines": [
-    "T1",
-    "T2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "blocage",
-     "interruption"
-    ],
-    "grav": "bloquant",
-    "niv": 3,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": [
-    [
-     "Gare centre",
-     "Gare de Reims - Centre"
-    ],
-    [
-     "Neufchâtel",
-     "Neufchâtel"
     ]
    ]
   },
@@ -1076,6 +1029,53 @@
     [
      "\"Fac des Sciences\"",
      "Fac des Sciences"
+    ]
+   ]
+  },
+  {
+   "id": "23a08383c2",
+   "t": "Accident de la circulation",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "Bus de substitution entre Gare centre et Neufchâtel dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-11-30",
+   "c": {
+    "effets": [
+     "blocage",
+     "interruption"
+    ],
+    "grav": "bloquant",
+    "niv": 3,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": [
+    [
+     "Gare centre",
+     "Gare de Reims - Centre"
+    ],
+    [
+     "Neufchâtel",
+     "Neufchâtel"
     ]
    ]
   },
