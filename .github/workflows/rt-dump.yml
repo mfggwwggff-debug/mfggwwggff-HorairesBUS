@@ -1,0 +1,30 @@
+name: rt-dump (temporaire, #76)
+on: push
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install gtfs-realtime-bindings
+      - run: |
+          curl -sL -o rt.pb https://proxy.transport.data.gouv.fr/resource/fluo-citura-reims-gtfs-rt
+          ls -la rt.pb
+          python3 - <<'P'
+          from google.transit import gtfs_realtime_pb2
+          from collections import Counter
+          f = gtfs_realtime_pb2.FeedMessage(); f.ParseFromString(open("rt.pb","rb").read())
+          print("header", f.header.timestamp, len(f.entity))
+          routes = Counter(); sub = []
+          for e in f.entity:
+              for kind in ("trip_update", "vehicle"):
+                  if e.HasField(kind):
+                      t = getattr(e, kind).trip
+                      routes[(kind, t.route_id)] += 1
+                      s = str(getattr(e, kind))
+                      if "SUB" in s.upper() or t.schedule_relationship in (1, 2) or "T1" in t.route_id or "T2" in t.route_id or "TRAM" in t.route_id.upper():
+                          sub.append((kind, s.replace("\n", " | ")[:900]))
+              if e.HasField("alert"):
+                  print("ALERT", str(e.alert).replace("\n", " | ")[:600])
+          for k, v in sorted(routes.items()): print("ROUTE", k, v)
+          print("---- SUB / ajoutées / tram ----")
+          for k, s in sub[:80]: print(k, s)
+          P
