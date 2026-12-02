@@ -6251,6 +6251,130 @@
     "sur": true
    },
    "attendu": null
+  },
+  "d231e7f30f|O2": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés :",
+   "p": "",
+   "lines": [
+    "O2"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Gare Centre\" : départs de 14h04-15h13-16h21-17h43-19h03-20h06",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"C.C.Cormontreuil\" : départs de 14h36-15h46-17h03-18h23-19h32-20h37",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
+  },
+  "d231e7f30f|O1": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés :",
+   "p": "",
+   "lines": [
+    "O1"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Danemark\" : départs de 14h30-15h30-16h41-17h54-19h01-20h",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Moulin de la Housse\" : départs de 13h59-14h59-16h-17h18-18h30-19h30-20h30",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
