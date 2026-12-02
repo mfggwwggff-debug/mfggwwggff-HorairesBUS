@@ -6143,6 +6143,114 @@
     "sur": true
    },
    "attendu": null
+  },
+  "7231fd8bd2|U2": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés",
+   "p": "",
+   "lines": [
+    "U2"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "departs de Route de Witry: 6h40-8h25-10h21-12h10",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "departs Cc Champfleury: 7h29-9h27-11h15-13h03",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
+  },
+  "7231fd8bd2|U1": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés",
+   "p": "",
+   "lines": [
+    "U1"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "departs de Millesime: 6h34-8h19-10h05-11h50",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "departs de cc Cernay: 7h25-9h17-11h00-12h44",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
