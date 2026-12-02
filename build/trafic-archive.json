@@ -6035,6 +6035,114 @@
     "sur": true
    },
    "attendu": null
+  },
+  "7231fd8bd2|O2": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés",
+   "p": "",
+   "lines": [
+    "O2"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "departs de Gare : 6h50-7h55-9h13-10h24-11h34-12h52",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "departs de Cc Cormontreuil : 7h17-8h31-9h46-10h56-12h12-13h24",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
+  },
+  "7231fd8bd2|O1": {
+   "vu": "2026-12-02",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés",
+   "p": "",
+   "lines": [
+    "O1"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "departs de danemark : 7h08-8h11-9h19-10h19-11h20-12h22-13h26",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "departs de Moulin : 7h38-8h44-9h50-10h50-11h50-12h53",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
