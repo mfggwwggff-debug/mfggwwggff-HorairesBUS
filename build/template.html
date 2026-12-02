@@ -3461,7 +3461,11 @@ function trCancel() {
       // 23 nov. 2026 : le réseau écrit aussi « A l'arrêt Fac des Sciences : 7h57, 9h09, … » sous le titre
       // « certains départs ne sont pas assurés » (l'info entière porte sur des départs non assurés)
       const m = t.match(/departs? (?:de |du |d')(.+?) (?:sont |ne sont pas |)(?:non|pas) assures? ?:? ?(.+)/)
-        || t.match(/^(?:a|depuis|au depart de) l['’]?arrets? (?:de |du |d')?(.+?) ?: ?(.*\d{1,2} ?h.*)$/);
+        || t.match(/^(?:a|depuis|au depart de) l['’]?arrets? (?:de |du |d')?(.+?) ?: ?(.*\d{1,2} ?h.*)$/)
+        // 2 déc. 2026 : « departs de Croix sud: 8h21-10h21 », « departs Parc expos: 7h24-9h17 » (sans « non assurés »
+        // ni « à l'arrêt » : seul le titre de l'info dit que ces départs ne sont pas assurés). Ces lignes étaient
+        // ignorées et les courses restaient dans l'appli (U1, U2, U5, O1, O2 ce jour-là).
+        || t.match(/^departs? (?:de |du |d')?(?!\d)(.+?) ?: ?(.*\d{1,2} ?h.*)$/);
       if (!m) { if (dl.length) days = dl; continue; } // ligne de date seule
       if (dl.length) days = dl;                       // date et départs sur la même ligne
       const pole = trPole(m[1], poleIds); if (pole == null) continue;
@@ -3658,6 +3662,10 @@ async function loadTrafic() {
     const r = await fetch("info-trafic.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json(); TR.base = d.items || []; TR.at = d.at || null; TR.src = d.src || ""; TR.ok = true;
+    // 2 déc. 2026 : même titre sur plusieurs lignes (« les horaires ci-dessous ne seront pas assurés » pour U1, U2, O1, O2)
+    // → même id : les infos s'ouvraient ensemble et « déjà vue » valait pour toutes. Les suivantes reçoivent un id à elles.
+    const ids = new Set();
+    for (const x of TR.base) { if (ids.has(x.id)) x.id += "-" + (x.lines || []).join("."); ids.add(x.id); }
   } catch (e) { /* page hébergée ailleurs (claude.ai) ou fichier absent : on garde l'état précédent */ }
   TR.done = true;
   await loadExtra();
