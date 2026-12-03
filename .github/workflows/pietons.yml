@@ -1,0 +1,43 @@
+name: Piétons (OSM)
+
+# #77 : réseau piéton d'OpenStreetMap autour des arrêts (pietons.json), pour que la marche suive les rues.
+
+on:
+  schedule:
+    - cron: "17 4 6 * *"   # le 6 de chaque mois, 4h17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - build/pietons.py
+      - .github/workflows/pietons.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pietons
+  cancel-in-progress: false
+
+jobs:
+  pietons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Relever le réseau piéton
+        run: python3 build/pietons.py
+
+      - name: Publier si quelque chose a changé
+        run: |
+          git add pietons.json
+          if git diff --cached --quiet; then
+            echo "Réseau piéton inchangé."
+            exit 0
+          fi
+          git config user.name "pietons-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Piétons (OSM) : mise à jour"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
