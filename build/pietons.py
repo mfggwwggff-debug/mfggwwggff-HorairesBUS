@@ -16,13 +16,13 @@ ROOT = os.path.dirname(HERE)
 RAYON = 1800  # m autour des arrêts
 CELL_LA, CELL_LO = 0.02, 0.03
 HW = "footway|path|pedestrian|steps|living_street|residential|service|unclassified|tertiary|tertiary_link|secondary|secondary_link|primary|primary_link|track|cycleway|road|bridleway|trunk|trunk_link|corridor"
-SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 NON = {"no", "private"}
 OUI = {"yes", "designated", "permissive", "destination"}
 
 
 def fetch(bb):
-    q = f'[out:json][timeout:240];way["highway"~"^({HW})$"]({bb[0]:.4f},{bb[1]:.4f},{bb[2]:.4f},{bb[3]:.4f});out geom;'
+    q = f'[out:json][timeout:240][maxsize:536870912];way["highway"~"^({HW})$"]({bb[0]:.4f},{bb[1]:.4f},{bb[2]:.4f},{bb[3]:.4f});out geom;'
     body = urllib.parse.urlencode({"data": q}).encode()
     last = None
     for attempt in range(4):
@@ -30,9 +30,16 @@ def fetch(bb):
             try:
                 req = urllib.request.Request(url, data=body, headers={"User-Agent": "HorairesGrandReims/1.0 (marche à pied)"})
                 with urllib.request.urlopen(req, timeout=300) as r:
-                    return json.loads(r.read().decode("utf-8")).get("elements", [])
+                    raw = r.read().decode("utf-8", "replace")
+                j = json.loads(raw)
+                if j.get("remark") and "error" in j["remark"].lower(): raise ValueError(j["remark"][:200])
+                return j.get("elements", [])
+            except json.JSONDecodeError as e:
+                last = f"{url} : réponse illisible : {raw[:200]!r}"
+                print(last, file=sys.stderr)
             except Exception as e:
-                last = e
+                last = f"{url} : {e}"
+                print(last, file=sys.stderr)
         time.sleep(15 * (attempt + 1))
     raise SystemExit(f"Overpass injoignable : {last}")
 
