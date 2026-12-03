@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-03T05:05:20Z",
+ "at": "2026-12-03T05:10:19Z",
  "items": [
   {
    "id": "7f3421357e",
@@ -793,6 +793,79 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
+    "U22"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "A l'arrêt \"Neuvillette Mairie\" : départs de 7h17-8h58-10h45-12h43-14h23-15h58-",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "A l'arrêt \"Royale\" : départs de 6h22-8h07-9h45-11h31-13h31-15h09-16h47",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-12-02",
+   "c": {
+    "effets": [
+     "non_assure"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "\"Neuvillette Mairie\"",
+     "Neuvil. Mairie"
+    ],
+    [
+     "\"Royale\"",
+     "Royale"
+    ]
+   ]
+  },
+  {
+   "id": "16eb3530f2",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "lines": [
     "U20"
    ],
    "p": "",
@@ -867,241 +940,6 @@
     [
      "\"Fac des Sciences\"",
      "Fac des Sciences"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U22"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "A l'arrêt \"Neuvillette Mairie\" : départs de 17h36-19h24",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Royale\" : départs de 18h25-20h08",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-02",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Neuvillette Mairie\"",
-     "Neuvil. Mairie"
-    ],
-    [
-     "\"Royale\"",
-     "Royale"
-    ]
-   ]
-  },
-  {
-   "id": "d231e7f30f",
-   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés :",
-   "lines": [
-    "O2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Gare Centre\" : départs de 14h04-15h13-16h21-17h43-19h03-20h06",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Cormontreuil\" : départs de 14h36-15h46-17h03-18h23-19h32-20h37",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-02",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Gare Centre\"",
-     "Gare de Reims - Centre"
-    ],
-    [
-     "\"C.C.Cormontreuil\"",
-     "C.C. Cormontreuil"
-    ]
-   ]
-  },
-  {
-   "id": "d231e7f30f",
-   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés :",
-   "lines": [
-    "O1"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Danemark\" : départs de 14h30-15h30-16h41-17h54-19h01-20h",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Moulin de la Housse\" : départs de 13h59-14h59-16h-17h18-18h30-19h30-20h30",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-02",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Danemark\"",
-     "Danemark"
-    ],
-    [
-     "\"Moulin de la Housse\"",
-     "Moulin Housse"
     ]
    ]
   },
