@@ -109,6 +109,9 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
   .tabbar a { border-bottom: 0; justify-content: center; font-size: var(--fs-s); padding: 4px 2px; border-radius: 10px; }
   .tabbar a[aria-current="page"] { background: var(--sunk); }
   .sheet { position: absolute; z-index: 10; left: 0; right: 0; top: 55%; bottom: calc(var(--tab-h) + var(--sab)); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 30px rgb(0 0 0 / .16); }
+  /* 3 déc. : clavier ouvert, la barre d'onglets disparaît et le volet descend jusqu'au clavier (plus de place pour les suggestions) */
+  body.kbopen .tabbar { display: none; }
+  body.kbopen .sheet { bottom: 0; }
   /* audit B1 : la position (top) change d'un coup, le mouvement visible passe par transform (carte graphique), en ressort */
   .sheet.anim { transition: transform var(--dur-sheet) var(--spring-sheet); }
   .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: var(--surface); pointer-events: none; } /* pas de trou sous le volet pendant le glissement */
@@ -1670,6 +1673,7 @@ let crsRaf = 0;
     document.documentElement.style.setProperty("--kb", kb + "px");
     const open = isMobile() && kb > 80;
     app.style.height = open ? Math.round(vv.height) + "px" : "";
+    document.body.classList.toggle("kbopen", open);
     if (isMobile()) setSheet(sheetState, true);
     if (open) drawMap();
   };
