@@ -362,8 +362,8 @@ function highlight() {
           H.routes.add(p.r); H.trips.add(g.pat + ":" + g.trip);
           for (let s = g.bi; s <= g.ai; s++) H.stops.push(net.Q[p.stops[s]][0]);
         } else {
-          const a = qPt(g.from), b = qPt(g.to);
-          H.legs.push({ pts: [a, b], walk: true });
+          const a = qPt(g.from), b = qPt(g.to), r = pedRoute(a[1], a[0], b[1], b[0]); // #77 : le long des rues
+          H.legs.push({ pts: r ? r.pts : [a, b], walk: true });
         }
       });
     }

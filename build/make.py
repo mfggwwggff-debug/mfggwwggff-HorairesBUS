@@ -28,7 +28,15 @@ HEAD = """<meta name="theme-color" content="#ea5a14">
 <link rel="icon" type="image/png" href="icon-192.png">"""
 
 t = open(os.path.join(here, "template.html"), encoding="utf-8").read()
-d = open(data, encoding="utf-8").read().replace("</", "<\\/")
+d = open(data, encoding="utf-8").read()
+# #77 : correspondances à pied mesurées par les rues (pietons.json, relevé par build/pietons.py)
+pf = os.path.join(root, "pietons.json")
+if os.path.exists(pf):
+    sys.path.insert(0, here); import pieton_fp
+    D0 = json.loads(d); nfp = pieton_fp.adjust(D0, pf)
+    d = json.dumps(D0, ensure_ascii=False, separators=(",", ":"))
+    print(f"correspondances à pied par les rues : {nfp}", file=sys.stderr)
+d = d.replace("</", "<\\/")
 e = "\n".join(open(os.path.join(here, f), encoding="utf-8").read() for f in ("engine.js", "rt.js", "assets.js"))
 # #28 : correspondances par position dans le tram et le BHNS (build/corres.json, tiré du tableau Corres.xlsx par build/corres.py)
 cf = os.path.join(here, "corres.json")
@@ -46,7 +54,7 @@ if test:
     # même page, servie depuis test/ : les fichiers partagés sont un dossier plus haut
     for a, b in (('href="manifest.webmanifest"', 'href="../manifest.webmanifest"'), ('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"'),
                  ('"icon-192.png"', '"../icon-192.png"'), ('"info-trafic.json?v="', '"../info-trafic.json?v="'), ('"deviations.json?v="', '"../deviations.json?v="'),
-                 ('"plans/', '"../plans/'), ("'plans/", "'../plans/"), ('"poles/', '"../poles/'), ('register("sw.js")', 'register("../sw.js")')):
+                 ('"plans/', '"../plans/'), ('fetch("pietons.json")', 'fetch("../pietons.json")'), ("'plans/", "'../plans/"), ('"poles/', '"../poles/'), ('register("sw.js")', 'register("../sw.js")')):
         t = t.replace(a, b)
     t = t.replace("<title>", "<title>[TEST] ", 1)
     os.makedirs(os.path.join(root, "test"), exist_ok=True)

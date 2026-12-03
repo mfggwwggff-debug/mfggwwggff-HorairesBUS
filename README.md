@@ -31,6 +31,7 @@ Outil web pour le réseau Grand Reims Mobilités, pensé pour le téléphone : a
 | `notifs/` | Service d'alertes appli fermée (#20) : Cloudflare Worker + base D1, envoi web push, relevé de l'info trafic, journal des envois. Essais hors ligne : `node notifs/test.mjs` et `node notifs/test-envois.mjs`. |
 | `admin/index.html` | Outil d'envoi des notifications et comptage des réceptions (#40). Page à part, liée depuis nulle part, ouverte avec la clé d'accès du service (secret `ADMIN_KEY` du Worker, posé depuis le secret `GRM_ADMIN_KEY` du dépôt). |
 | `info-trafic.json` | Info trafic relevée (générée, ne pas modifier à la main). |
+| `build/pietons.py` | #77 : réseau piéton d'OpenStreetMap autour des arrêts → `pietons.json` (tâche « Piétons (OSM) », le 6 de chaque mois). La page le charge pour faire passer la marche par les rues ; `make.py` s'en sert pour les correspondances à pied (`build/pieton_fp.py`). |
 | `build/make.py` | Reconstruit `index.html` : `python build/make.py gtfs.zip` (ou `--data` pour réutiliser `build/data.json`) |
 | `test/index.html` | Version d'essai d'une nouveauté avant mise en ligne : `python build/make.py --data --test`. Ajouter `?simu=AAAA-MM-JJTHH:MM` à l'adresse pour simuler une heure (temps réel coupé). |
 | `.github/workflows/mise-a-jour-horaires.yml` | Mise à jour automatique deux fois par semaine. |
