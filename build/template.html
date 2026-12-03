@@ -1711,7 +1711,7 @@ function endedLines(stop, act, day, t, horizon) {
     if (busy.has(key) || net.hidden.has(L.r)) continue; // ligne masquée (SUB, navette de Noël) : rien à l'arrêt
     // #76 : tram coupé à cet arrêt, et SUB sans horaires (seulement sa fréquence)
     if (cutToday() && isTramR(L.r) && (net.subCut.cutSet.has(stop) || L.items.some(([pi, i]) => { const p = net.pats[pi]; for (let j = i + 1; j < p.nS; j++) if (net.subCut.cutSet.has(net.Q[p.stops[j]][0])) return true; return false; }))) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Interrompu", sub: "remplacé par la SUB", next: null }); continue; }
-    if (cutToday() && L.r === net.subCut.ri) { if (L.items.some(([pi, i]) => i < net.pats[pi].nS - 1)) out.push({ r: L.r, h: L.h, dir: L.dir, end: "Sans horaires", sub: freqTxt(cutFreq(L.dir)), next: null }); continue; }
+    if (cutToday() && L.r === net.subCut.ri && !net.subCut.gtfs) { if (L.items.some(([pi, i]) => i < net.pats[pi].nS - 1)) out.push({ r: L.r, h: L.h, dir: L.dir, end: "Sans horaires", sub: freqTxt(cutFreq(L.dir)), next: null }); continue; }
     // #74 : arrêt non desservi à cause d'une déviation : la reprise vient de l'info trafic
     const dv = devSkipAt(stop, day).find((r) => r.ri === L.r && r.dir === L.dir);
     if (dv) { out.push({ r: L.r, h: L.h, dir: L.dir, end: "Arrêt non desservi (déviation)", sub: devReprise(dv, day, t), next: null }); continue; }
@@ -2062,6 +2062,9 @@ function cutLoad() {
   try {
     const c = cutFind(); if (!c) return;
     const day = todayIdx(); if (day < 0 || day >= net.nd) return;
+    // 3 déc. : la SUB est arrivée dans le GTFS (tram raccourci et SUB avec ses horaires) : on ne crée rien, on garde
+    // seulement l'affichage « Tram interrompu entre … » sur la vraie SUB (ses arrêts, ses horaires, le temps réel du site)
+    if (subOn(day)) { cutGtfs(c, day); return; }
     const n0 = net.P.length, r = subCutApply(net, SUBPLAN, c, day); if (!r) return;
     for (let i = n0; i < net.P.length; i++) stopIdx.push({ i, n: norm(net.P[i][0]) });
     if (r.ri >= 0) { SUBR = r.ri; SUBP = [...new Set(r.pats.filter((pi) => net.pats[pi].sub).flatMap((pi) => net.pats[pi].stops.map((q) => net.Q[q][0])))]; }
@@ -2069,6 +2072,15 @@ function cutLoad() {
     if (typeof devMapSync === "function") devMapSync();
     if (typeof rtReapply === "function") rtReapply();
   } catch (e) { errReport(e, "subcut"); }
+}
+function cutGtfs(c, day) {
+  const tramR = net.R.map((r, i) => r.m === 1 ? i : -1).filter((i) => i >= 0), runs = (p) => p.sv.some((sv) => net.svcOn(sv, day));
+  const served = new Set(net.pats.filter((p) => tramR.includes(p.r) && runs(p)).flatMap((p) => p.stops.map((q) => net.Q[q][0])));
+  const cutSet = new Set(), cutQ = [];
+  net.pats.forEach((p) => { if (tramR.includes(p.r)) p.stops.forEach((q) => { const i = net.Q[q][0]; if (!served.has(i)) { cutSet.add(i); if (!cutQ.includes(q)) cutQ.push(q); } }); });
+  const pats = net.pats.map((p, pi) => p.r === SUBR && runs(p) ? pi : -1).filter((pi) => pi >= 0);
+  pats.forEach((pi) => { net.pats[pi].sub = true; });
+  net.subCut = { gtfs: true, cutSet, cutQ, pats, ri: SUBR, day, a: c.a, b: c.b, info: c.info, paths: [] };
 }
 const cutToday = () => !!(net.subCut && net.subCut.day === todayIdx());
 const cutAt = (par) => cutToday() && net.subCut.cutSet.has(par);
@@ -2084,35 +2096,53 @@ const cutTitle = () => `Tram interrompu entre ${cutName(net.subCut.a)} et ${cutN
 // carte « Tram interrompu » d'un arrêt : où prendre la SUB, dans chaque sens, et sa fréquence (jamais d'heure)
 function cutBlock(par) {
   const C = net.subCut; if (!cutToday() || C.ri < 0) return "";
-  const subHere = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && net.pats[v].sub));
-  if (!cutAt(par) && !subHere.length) return "";
+  const subQ = (i) => net.P[i][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && net.pats[v].sub));
+  if (!cutAt(par) && !subQ(par).length) return "";
+  // arrêt de la SUB : celui-ci, sinon le plus proche (3 déc. : avec la SUB du GTFS, ses arrêts sont souvent des
+  // arrêts à part, « Saint Thomas » pour la station « St Thomas »)
+  let sp = subQ(par).length ? par : -1, sd = 0;
+  if (sp < 0) for (const pi of C.pats) for (const q of net.pats[pi].stops) { const i = net.Q[q][0], d = distM(net.P[par][1], net.P[par][2], net.P[i][1], net.P[i][2]); if (d <= 700 && (sp < 0 || d < sd)) { sp = i; sd = d; } }
   let h = `<div class="subcard"><div class="subh">${badge(C.ri, "lg", true)}<div class="nm"><b>${esc(cutTitle())}</b><small>Remplacé par des bus (SUB) aujourd'hui</small></div></div>`;
-  if (!subHere.length) return h + `<div class="subw">${pinSvg}<span>Pas de bus de remplacement à cet arrêt.</span></div><button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
+  if (sp < 0) return h + `<div class="subw">${pinSvg}<span>Pas de bus de remplacement à cet arrêt.</span></div><button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
   const tq = net.P[par][3].filter((q) => net.qp[q].some((v, j) => !(j % 2) && isTramR(net.pats[v].r)));
-  const rows = [];
-  for (const q of subHere) for (let j = 0; j < net.qp[q].length; j += 2) {
-    const p = net.pats[net.qp[q][j]]; if (!p.sub || net.qp[q][j + 1] === p.nS - 1) continue;
-    const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : 0;
-    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)}</small></span><div class="tt" data-ppg="${cutGid(par)}" data-ppd="${p.dir}">${ppChips(cutGid(par), p.dir)}</div></div>`);
+  const gid = cutGid(sp), rows = [], seen = new Set(), now = nowMinF();
+  for (const q of subQ(sp)) for (let j = 0; j < net.qp[q].length; j += 2) {
+    const p = net.pats[net.qp[q][j]], si = net.qp[q][j + 1]; if (!p.sub || si === p.nS - 1 || net.Q[p.stops[p.nS - 1]][0] === sp || seen.has(p.dir)) continue;
+    seen.add(p.dir);
+    const d = tq.length ? Math.min(...tq.map((t) => distM(net.Q[t][1], net.Q[t][2], net.Q[q][1], net.Q[q][2]))) : distM(net.P[par][1], net.P[par][2], net.Q[q][1], net.Q[q][2]);
+    // horaires du GTFS si le site ne répond pas (SUB du GTFS seulement : la SUB provisoire n'a pas d'horaires)
+    const fb = [];
+    if (C.gtfs) for (let jj = 0; jj < net.qp[q].length; jj += 2) {
+      const p2 = net.pats[net.qp[q][jj]], s2 = net.qp[q][jj + 1]; if (!p2.sub || p2.dir !== p.dir || s2 === p2.nS - 1 || net.Q[p2.stops[p2.nS - 1]][0] === sp) continue;
+      const [, LD] = arr(net, p2, C.day);
+      for (let k = 0; k < p2.nT; k++) if (net.svcOn(p2.sv[k], C.day)) { const t = LD[k * p2.nS + s2]; if (t >= now - 0.5) fb.push(Math.max(0, Math.round(t - now))); }
+    }
+    fb.sort((x, y) => x - y);
+    const where = sp === par ? (d < 60 ? "À la station du tram" : "Arrêt de bus à " + walkTxt(d)) : `Arrêt ${esc(pName(sp))} · ${walkTxt(d)}`;
+    rows.push(`<div class="subd"><span class="dir">→ ${esc(p.h)}<small style="display:block;font-weight:500;color:var(--muted);font-size:12.5px">${where}</small></span><div class="tt" data-ppg="${gid}" data-ppd="${p.dir}" data-ppf="${fb.slice(0, 3).join(",")}">${ppChips(gid, p.dir, fb.slice(0, 3))}</div></div>`);
   }
-  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. <span data-ppnote>${PP.ok ? "Prochains passages en temps réel du site du réseau." : "Fréquence similaire au tram, selon les conditions d'exploitation et de circulation."}</span></span></div>` + rows.join("");
+  h += `<div class="subw">${pinSvg}<span>Prenez la <b>SUB</b>. <span data-ppnote>${ppNote()}</span></span></div>` + rows.join("");
   setTimeout(ppLoad, 0);
   return h + `<button type="button" class="linkbtn" data-subline>Plan de la SUB ${chevR}</button></div>`;
 }
+
 // Temps réel de la SUB : absent du flux GTFS-RT ouvert, mais affiché par le site du réseau (page « Horaires » de
 // chaque arrêt). Le service d'alertes le relaie (/pp, notifs/worker.js) ; relu toutes les 30 s pendant qu'une carte
 // SUB est à l'écran. Sans réponse : « fréquence similaire au tram ».
 const PP = { at: 0, st: {}, ok: false, busy: false };
-const cutGid = (par) => { const n = net.P[par][0], s = (SUBPLAN && SUBPLAN.st || []).find((x) => x.tram === n); return s && s.gid || ""; };
-function ppChips(gid, dir) {
+const subKey = (x) => " " + norm(x).replace(/\bst\b/g, "saint").replace(/\bgare de reims centre\b/, "gare centre") + " ";
+const cutGid = (par) => { const k = subKey(net.P[par][0]), s = (SUBPLAN && SUBPLAN.st || []).find((x) => subKey(x.tram) === k || subKey(x.n) === k); return s && s.gid || ""; };
+const ppNote = () => PP.ok ? "Prochains passages en temps réel du site du réseau." : net.subCut && net.subCut.gtfs ? "Horaires prévus de la SUB." : "Fréquence similaire au tram, selon les conditions d'exploitation et de circulation.";
+function ppChips(gid, dir, fb) {
   const o = gid && PP.st[gid], rows = o && o.rows ? o.rows.filter((r) => r.l === "SUB" && (dir === 1) === /NEUF/i.test(r.h)) : [];
   const t = rows.flatMap((r) => r.t).slice(0, 3);
+  if (!t.length && fb && fb.length) return fb.map((m, k) => `<span class="chip${k === 0 && m <= 15 ? " soon" : ""}" style="cursor:default" title="Horaire prévu"><span class="main">${dot(false)}${m === 0 ? "À l'approche" : m < 60 ? m + " min" : hm(nowMinF() + m)}</span></span>`).join("");
   if (!t.length) return `<span class="chip" style="cursor:default"><span class="main">${o && o.rows ? "Pas de passage annoncé" : freqTxt()}</span></span>`;
   return t.map((x, k) => `<span class="chip${k === 0 && x.m != null && x.m <= 15 ? " soon" : ""}" style="cursor:default" title="${x.rt ? "Temps réel du site du réseau" : "Horaire du site du réseau"}"><span class="main">${dot(x.rt)}${x.m === 0 ? "À l'approche" : x.m != null ? x.m + " min" : esc(x.hm || x.txt || "")}</span></span>`).join("");
 }
 async function ppLoad() {
   const els = [...document.querySelectorAll("[data-ppg]")].filter((e) => e.dataset.ppg); if (!els.length || PP.busy) return;
-  if (Date.now() - PP.at < 25000) { els.forEach((e) => e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd)); return; }
+  if (Date.now() - PP.at < 25000) { els.forEach((e) => e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd, (e.dataset.ppf || "").split(",").filter(Boolean).map(Number))); return; }
   PP.busy = true;
   try {
     const u = await pushBase(); if (!u) throw new Error("service");
@@ -2121,8 +2151,9 @@ async function ppLoad() {
     if (j && j.st) { Object.assign(PP.st, j.st); PP.at = Date.now(); PP.ok = Object.values(j.st).some((o) => o && o.rows && o.rows.some((x) => x.l === "SUB")); }
   } catch (e) { PP.at = Date.now(); }
   PP.busy = false;
-  for (const e of document.querySelectorAll("[data-ppg]")) e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd);
-  for (const e of document.querySelectorAll("[data-ppnote]")) e.textContent = PP.ok ? "Prochains passages en temps réel du site du réseau." : "Fréquence similaire au tram, selon les conditions d'exploitation et de circulation.";
+  const fbOf = (e) => (e.dataset.ppf || "").split(",").filter(Boolean).map(Number);
+  for (const e of document.querySelectorAll("[data-ppg]")) e.innerHTML = ppChips(e.dataset.ppg, +e.dataset.ppd, fbOf(e));
+  for (const e of document.querySelectorAll("[data-ppnote]")) e.textContent = ppNote();
   clearTimeout(PP.tm); PP.tm = setTimeout(() => { if (document.querySelector("[data-ppg]") && !document.hidden) { PP.at = 0; ppLoad(); } }, 30000);
 }
 // plan officiel de la SUB, dans l'onglet Plans
