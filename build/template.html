@@ -1099,6 +1099,79 @@ body.p32cover .sheet { border-radius: 0; box-shadow: none; }
 .skb { display: block; height: 13px; border-radius: 6px; background: var(--sunk); background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rule) 70%, transparent), transparent); background-size: 200% 100%; animation: skwave 1.4s linear infinite; }
 @keyframes skwave { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .skl { animation: ldrIn .2s linear .3s forwards !important; } .skb { animation: none !important; background-image: none; } }
+/* #78 : Suivi épinglé — bulle façon Dynamic Island (gris foncé des cartes de Mon bus dans les deux thèmes) */
+.pin { position: fixed; z-index: 30; top: calc(var(--sat) + 10px); left: 50%; width: min(362px, calc(100vw - 28px)); transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .28)); --pin-spr: linear(0, 0.086, 0.268, 0.471, 0.654, 0.799, 0.904, 0.974, 1.016, 1.038, 1.047, 1.048, 1.044, 1.037, 1.029, 1.022, 1.015, 1.009, 1.005, 1.002, 1.000, 0.999, 0.999, 0.999, 0.999, 1); }
+.pin[hidden] { display: none; }
+.pin-b { position: relative; background: var(--deep); color: #fff; border-radius: 30px; pointer-events: auto; transform-origin: 50% 24px; transition: clip-path .6s var(--pin-spr), transform .45s var(--spring-pop), opacity .25s ease, background-color .35s ease, box-shadow .35s ease; font-variant-numeric: tabular-nums; }
+.pin.notr .pin-b, .pin.notr .pin-p, .pin.notr .pin-c { transition: none !important; }
+.pin[data-s="gone"] .pin-b { opacity: 0; transform: scale(.55); }
+.pin-b.press { transform: scale(.95); transition: transform .12s var(--ease-out); }
+.pin-b.bump { animation: pinBump .6s var(--spring-pop); }
+@keyframes pinBump { 30% { transform: scale(1.07); } }
+.pin[data-mode="near"] .pin-p { box-shadow: inset 0 0 0 2px #ff7a3d; border-radius: 24px; }
+.pin[data-mode="down"]:not([data-s="open"]) .pin-b { background: var(--accent-fill); }
+.pin-p { position: absolute; top: 0; left: 50%; width: min(330px, calc(100vw - 132px)); height: 48px; transform: translateX(-50%); display: flex; align-items: center; transition: opacity .22s ease .14s, filter .22s ease .14s; }
+.pin-pt { flex: 1; min-width: 0; height: 48px; padding: 0 2px 0 12px; border: 0; background: none; color: inherit; font: inherit; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+.pin-pt .bdi, .pin-h .bdi { height: 26px; }
+.pin-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pin-t { font-size: var(--fs-m); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin[data-mode="down"] .pin-t { font-size: var(--fs-b); font-weight: 700; }
+.pin-g { height: 4px; border-radius: 2px; background: rgb(255 255 255 / .2); overflow: hidden; }
+.pin-g i { display: block; height: 100%; border-radius: 2px; transform-origin: left; transition: transform .6s var(--ease-out); }
+.pin-n { flex: none; font-size: var(--fs-b); font-weight: 700; white-space: nowrap; }
+.pin[data-mode="down"] .pin-n { font-size: var(--fs-m); font-weight: 600; max-width: 34%; overflow: hidden; text-overflow: ellipsis; }
+.pin-n.tick { animation: pinTick .45s var(--spring-pop); }
+@keyframes pinTick { from { transform: translateY(9px); opacity: 0; filter: blur(3px); } }
+.pin-x { flex: none; width: 44px; height: 48px; border: 0; background: none; color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.pin-x span { width: 26px; height: 26px; border-radius: 13px; background: rgb(255 255 255 / .18); display: grid; place-items: center; }
+.pin-x svg { width: 12px; height: 12px; }
+.pin-c { padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 14px; opacity: 0; filter: blur(4px); pointer-events: none; transition: opacity .1s ease, filter .1s ease; }
+.pin[data-s="open"] .pin-c { opacity: 1; filter: none; pointer-events: auto; transition: opacity .22s ease .2s, filter .22s ease .2s; }
+.pin[data-s="open"] .pin-p, .pin[data-s="dot"] .pin-p, .pin[data-s="gone"] .pin-p { opacity: 0; filter: blur(4px); pointer-events: none; transition: opacity .1s ease, filter .1s ease; }
+.pin-h { display: flex; align-items: center; gap: 10px; height: 30px; }
+.pin-h > span:not(.bdi) { flex: 1; min-width: 0; font-size: var(--fs-m); font-weight: 600; color: rgb(255 255 255 / .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin-up { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.pin-r { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.pin-r > div:first-child { min-width: 0; }
+.pin-k, .pin-e span { display: block; font-size: var(--fs-s); color: rgb(255 255 255 / .68); }
+.pin-r b { display: block; font-size: var(--fs-xl); font-weight: 700; line-height: 1.2; }
+.pin-e { flex: none; text-align: right; }
+.pin-e b { font-size: var(--fs-3xl) !important; line-height: 1 !important; margin-bottom: 3px; }
+.pin-th { display: flex; flex-direction: column; gap: 7px; }
+.pin-tr { position: relative; height: 16px; margin: 0 8px; }
+.pin-tr i { position: absolute; top: 6px; height: 4px; border-radius: 2px; left: 0; }
+.pin-tr .bg { right: 0; background: rgb(255 255 255 / .2); }
+.pin-tr .fg { background: var(--c); }
+.pin-tr .gap { top: 5px; height: 6px; background: repeating-linear-gradient(90deg, transparent 0 10px, rgb(255 255 255 / .5) 10px 14px) var(--deep); background-clip: content-box; padding: 0 14px; box-sizing: border-box; }
+.pin-d { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 6px; box-sizing: border-box; }
+.pin-d.done { background: var(--c); }
+.pin-d.next { top: 0; width: 16px; height: 16px; margin-left: -8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 3px var(--c); }
+.pin-d.todo { background: var(--deep); border: 2px solid rgb(255 255 255 / .55); }
+.pin-d.dest { top: 1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 3px; background: var(--deep); border: 3px solid #fff; }
+.pin-l { display: grid; font-size: var(--fs-xs); color: rgb(255 255 255 / .62); }
+.pin-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; padding: 0 2px; }
+.pin-l span:first-child { text-align: left; padding-left: 0; } .pin-l span:last-child { text-align: right; padding-right: 0; }
+.pin-l .next, .pin-l .dest { color: #fff; font-weight: 700; }
+.pin-cx { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgb(255 255 255 / .09); font-size: var(--fs-m); }
+.pin-cx svg { flex: none; }
+.pin-cxt { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin-cx small { flex: none; font-size: var(--fs-s); color: rgb(255 255 255 / .68); }
+.pin-bt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pin-bt button { position: relative; height: 36px; border: 0; border-radius: 18px; font: inherit; font-size: var(--fs-m); font-weight: 600; color: #fff; background: rgb(255 255 255 / .14); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.pin-bt button::after { content: ""; position: absolute; inset: -4px 0; } /* zone de toucher de 44 px */
+.pin-bt .pin-go { background: var(--accent-fill); font-weight: 700; }
+.pin-bt button:active, .pin-up:active, .pin-x:active span { scale: .95; }
+.pin-toast { position: fixed; z-index: 30; top: calc(var(--sat) + 14px); left: 50%; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--deep); color: #fff; font-size: var(--fs-m); font-weight: 600; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 8px 22px rgb(0 0 0 / .22); pointer-events: none; opacity: 0; transform: translate(-50%, -8px) scale(.9); transition: opacity .2s ease, transform .45s var(--spring-pop); }
+.pin-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 900px) { .pin, .pin-toast { left: calc(220px + 50vw); } } /* bureau : au centre du plan, à droite du panneau de 440 px */
+.pin-dim { position: fixed; inset: 0; z-index: 29; background: rgb(10 14 18 / .38); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+body.pinopen .pin-dim { opacity: 1; pointer-events: auto; }
+body.pinon .toast { top: calc(var(--sat) + 70px); }
+@media (prefers-reduced-motion: reduce) {
+  .pin-b { transition: clip-path .2s ease, opacity .2s ease, background-color .2s ease !important; }
+  .pin[data-s="gone"] .pin-b { transform: none; }
+  .pin-b.bump, .pin-n.tick { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -1381,7 +1454,8 @@ const FEATS = [
     ["chevrons", "Animation du trajet", "Flèches devant le bus qui roule."],
     ["cxdir", "Correspondances détaillées", "Direction et attente de chaque ligne."],
     ["descente", "Par où descendre", "La bonne porte, en tram et BHNS."],
-    ["gares", "Animation à chaque station", "Par où descendre, station par station."]]],
+    ["gares", "Animation à chaque station", "Par où descendre, station par station."],
+    ["epingle", "Suivi épinglé", "Garde le bus suivi dans une bulle en haut de l'écran quand vous quittez Mon bus."]]],
   ["Détection automatique", [
     ["inbus", "Détection du bus", "Propose de suivre le bus où vous êtes."]]],
   ["Info trafic", [
@@ -1401,7 +1475,8 @@ const WALK_TXT = { court: "Jusqu'à 10 min de marche en tout, et des arrêts à 
 // #20 : abonnement au service d'alertes (voir plus bas, pushEnable)
 const PUSH = { url: null, id: store.get("pushId") || null, key: store.get("pushKey") || null, suivi: false, t: 0, syncAt: 0 };
 const pushOn = () => !!(MY.al.push && PUSH.id);
-const FEAT_OFF = new Set(["partage"]); // #57 : coupées tant qu'on ne les active pas
+const FEAT_OFF = new Set(["partage", "epingle"]); // #78 : suivi épinglé coupé par défaut le temps des essais
+// // #57 : coupées tant qu'on ne les active pas
 const feat = (k) => FEAT_ON.has(k) || (FEAT_OFF.has(k) ? MY.ft[k] === true : MY.ft[k] !== false); // #11 : fonctionnalité active ? (toutes actives au départ, sauf FEAT_OFF)
 const myFirst = (ri) => feat("mesl") && MY.lines.includes(ri); // « Mes lignes d'abord »
 const uName = (i) => MY.names[pName(i)] || pName(i); // nom donné par l'utilisateur (Mon profil), sinon le vrai nom
@@ -1780,7 +1855,8 @@ function sheetTops() {
   const H = $("#app").clientHeight, tb = $(".tabbar"), tab = tb.offsetHeight ? H - tb.offsetTop : 0; // 4 déc. : barre flottante
   const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
   // #32 : « cover » = liste plein écran, sans plan
-  return { full: Math.max(56, sat + 52), half: Math.round(H * 0.46), peek: H - tab - 150, cover: sat };
+  const pin = document.body.classList.contains("pinon") ? sat + 66 : 0; // #78 : la bulle du suivi épinglé reste visible au-dessus du volet
+  return { full: Math.max(56, sat + 52, pin), half: Math.round(H * 0.46), peek: H - tab - 150, cover: Math.max(sat, pin) };
 }
 // audit B1 : « FLIP ». La vraie position (top) est posée tout de suite (un seul calcul de mise en page), puis le
 // volet part visuellement de là où il était (translateY) et rejoint sa place en ressort. Le glissement au doigt
@@ -3301,6 +3377,155 @@ function updMbFull() { document.body.classList.toggle("mbfull", feat("plein") &&
 
 const renderFollowBg = () => renderFollow();
 
+// ---------- #78 : Suivi épinglé (bulle façon Dynamic Island, validée le 4 déc.) ----------
+// Hors de Mon bus, le bus suivi reste dans une bulle en haut de l'écran : logo, arrêt de descente, temps restant, progression, croix.
+// Touchée, elle se déplie (thermomètre, correspondance, Arrêter / Ouvrir Mon bus). La croix arrête le suivi et toutes ses alertes ;
+// après l'arrêt de descente, la bulle et le suivi s'arrêtent d'eux-mêmes. Mouvement : clip-path + transform (règle DA), ressorts.
+const PIN = { el: null, st: "hide", h: 0, key: "", t: [], arr: 0, html: "", chtml: "" };
+function pinStop(msg) {
+  const g = !!S.guide;
+  S.follow = null; S.guide = null; S.followFree = false; MB.key = ""; PIN.arr = 0;
+  try { store.set("follow", null); } catch (e) {}
+  if (PUSH.suivi) { PUSH.suivi = false; pushPost("/annuler", {}, true).catch(() => {}); }
+  pinShow("hide", () => pinToast(msg || (g ? "Guidage arrêté" : "Suivi arrêté")));
+  drawMap();
+}
+// ce que montre la bulle, calculé comme la carte du haut de Mon bus
+function pinData() {
+  if (S.guide) guideTick();
+  const F = S.follow; if (!F) return null;
+  const { pi, k, dk, from, dest } = F, st = boardAdjust(tripState(pi, k, dk), pi, k, dk), p = st.p, R = net.R[p.r], nS = p.nS, t = nowMinF();
+  const target = dest ?? nS - 1, start = from ?? 0;
+  const before = st.state === "before" || (from != null && st.pos < from - 0.02 && st.state !== "done");
+  const arrived = st.state === "done" || (st.atStop && st.i === target);
+  const passed = st.state === "done" ? true : st.state === "running" && (st.i > target || (st.i === target && !st.atStop));
+  const next = before ? start : Math.min(st.next, target);
+  const near = !before && !arrived && next === target && st.i < target;
+  const w = before ? st.dp(start) - t : st.at(target) - t;
+  const mins = w < 0.6 ? "< 1 min" : w < 59.5 ? Math.round(w) + " min" : hm(before ? st.dp(start) : st.at(target));
+  const prog = before ? 0 : Math.max(0, Math.min(1, (st.pos - start) / Math.max(0.01, target - start)));
+  // thermomètre : 5 repères au plus (passé, prochain, suivant, « +N arrêts », descente)
+  const ids = []; for (let i = Math.max(start, next - (before ? 0 : 1)); i <= target; i++) ids.push(i);
+  let pts = ids.map((i) => ({ i, n: qName(p.stops[i]), k: i === target ? "dest" : i < next ? "done" : i === next ? "next" : "todo" }));
+  if (pts.length > 5) { const a = pts.filter((x) => x.i <= next + 1), gap = target - (next + 1) - 1; pts = [...a, { k: "gap", n: "+" + gap + " arrêt" + (gap > 1 ? "s" : "") }, pts[pts.length - 1]]; }
+  // correspondance : étape suivante du guidage, sinon le premier départ à l'arrêt de descente
+  let conn = "";
+  if (S.guide) { const nx = guideNextInfo(); if (nx) conn = `<span class="pin-cxt">${esc(nx.txt)}</span>`; }
+  else if (dest != null) {
+    const ta = st.at(dest), c = connsAt(net.Q[p.stops[dest]][0], ta, p.r, 6).map((G) => ({ G, x: G.list.find((x) => x.t - ta >= 2) })).filter((o) => o.x).sort((a, b) => a.x.t - b.x.t)[0];
+    if (c) conn = `${badge(c.G.r, "sm", true)}<span class="pin-cxt">${esc(c.G.h)}</span><small>${hm(c.x.t)} · ${Math.round(c.x.t - ta)} min pour changer</small>`;
+  }
+  return { st, p, R, before, arrived, passed, near, target, mins, prog, pts, conn,
+    title: before ? "Passe à " + qName(p.stops[start]) : near ? "Au prochain arrêt" : qName(p.stops[target]) + (dest == null ? " · terminus" : ""),
+    k: before ? "Votre " + (modeOf(p.r) === "tram" ? "tram" : "bus") + " passe à" : dest != null ? "Vous descendez à" : "Terminus",
+    big: before ? qName(p.stops[start]) : qName(p.stops[target]), sub: before ? "passage " + hm(st.dp(start)) : "arrivée " + hm(st.at(target)) };
+}
+// petit message discret à la place de la bulle (le toast du plan est caché quand une liste est en plein écran)
+function pinToast(msg) {
+  let t = $("#pin-toast");
+  if (!t) { t = document.createElement("div"); t.id = "pin-toast"; t.className = "pin-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3ccf7f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>${esc(msg)}`;
+  t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
+  clearTimeout(pinToast.h); pinToast.h = setTimeout(() => t.classList.remove("on"), 2200);
+}
+function pinBuild() {
+  const el = document.createElement("div"); el.id = "pin"; el.className = "pin"; el.hidden = true;
+  el.innerHTML = `<div class="pin-b"><div class="pin-p"><button type="button" class="pin-pt" aria-label="Déplier le suivi"></button><button type="button" class="pin-x" aria-label="Arrêter le suivi"><span>${closeSvg}</span></button></div><div class="pin-c" aria-hidden="true"></div></div>`;
+  const dim = document.createElement("div"); dim.id = "pin-dim"; dim.className = "pin-dim";
+  document.body.append(dim, el); PIN.el = el;
+  $(".pin-pt", el).onclick = () => { pinPress(); pinShow("open"); };
+  $(".pin-x", el).onclick = (e) => { e.stopPropagation(); pinStop(); };
+  dim.onclick = () => pinShow("pill");
+  el.addEventListener("click", (e) => {
+    if (e.target.closest(".pin-up")) pinShow("pill");
+    else if (e.target.closest(".pin-stop")) pinStop();
+    else if (e.target.closest(".pin-go")) { pinShow("hide"); if (S.view !== "suivi") S.prevView = S.view; go("suivi"); }
+  });
+}
+function pinPress() { const b = $(".pin-b", PIN.el); b.classList.remove("press"); void b.offsetWidth; b.classList.add("press"); setTimeout(() => b.classList.remove("press"), 140); }
+function pinBump() { const b = $(".pin-b", PIN.el); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+// géométrie : la boîte a la taille de la bulle dépliée, le clip-path découpe la pilule (ou le point d'apparition)
+function pinMeasure() {
+  const c = $(".pin-c", PIN.el), h = Math.max(48, c.offsetHeight);
+  if (h !== PIN.h) { PIN.h = h; $(".pin-b", PIN.el).style.height = h + "px"; }
+}
+function pinClip(s) {
+  pinMeasure();
+  const W = PIN.el.offsetWidth, H = PIN.h, PW = Math.min(330, innerWidth - 132);
+  if (s === "open") return `inset(0px 0px 0px 0px round 30px)`;
+  const w = s === "pill" ? PW : 48, x = (W - w) / 2;
+  return `inset(0px ${x}px ${H - 48}px ${x}px round 24px)`;
+}
+function pinOn(on) {
+  if (document.body.classList.contains("pinon") === on) return;
+  document.body.classList.toggle("pinon", on);
+  if (isMobile() && (sheetState === "cover" || sheetState === "full")) setSheet(sheetState, true);
+}
+function pinShow(s, after) {
+  const el = PIN.el; if (!el) return;
+  PIN.t.forEach(clearTimeout); PIN.t = [];
+  const b = $(".pin-b", el), prev = PIN.st;
+  document.body.classList.toggle("pinopen", s === "open");
+  $(".pin-c", el).setAttribute("aria-hidden", s !== "open");
+  if (s === "hide") {
+    if (prev === "hide") { el.hidden = true; if (after) after(); return; }
+    el.dataset.s = "dot"; b.style.clipPath = pinClip("dot");
+    PIN.t.push(setTimeout(() => { el.dataset.s = "gone"; }, reduceMotion ? 0 : 230));
+    PIN.t.push(setTimeout(() => { el.hidden = true; PIN.st = "hide"; pinOn(false); if (after) after(); }, reduceMotion ? 120 : 520));
+    PIN.st = "hide"; return;
+  }
+  pinOn(true);
+  if (prev === "hide") {
+    el.hidden = false; el.classList.add("notr"); el.dataset.s = "gone"; pinFill(); b.style.clipPath = pinClip("dot");
+    void el.offsetWidth; el.classList.remove("notr");
+    PIN.t.push(setTimeout(() => { el.dataset.s = s; b.style.clipPath = pinClip(s); }, 30));
+  } else { el.dataset.s = s; b.style.clipPath = pinClip(s); }
+  PIN.st = s;
+}
+// contenu (texte, temps, thermomètre) ; la structure ne change pas pendant les animations
+function pinFill(d) {
+  d = d || pinData(); if (!d) return;
+  const el = PIN.el, R = d.R;
+  const mode = d.arrived ? "down" : d.near ? "near" : "";
+  const ph = `${badge(d.p.r, "", true)}<span class="pin-m"><span class="pin-t">${esc(d.arrived ? "Descendez ici" : d.title)}</span>${d.arrived ? "" : `<span class="pin-g"><i style="transform:scaleX(${d.prog.toFixed(3)});background:${R.c}"></i></span>`}</span><span class="pin-n">${d.arrived ? esc(qName(d.p.stops[d.target])) : esc(d.mins)}</span>`;
+  const pt = $(".pin-pt", el);
+  if (PIN.html !== ph) {
+    const tick = PIN.html && $(".pin-n", pt) && $(".pin-n", pt).textContent !== (d.arrived ? qName(d.p.stops[d.target]) : d.mins);
+    pt.innerHTML = ph; PIN.html = ph; pt.setAttribute("aria-label", `Suivi ${R.s} : ${d.arrived ? "descendez ici" : d.title + ", " + d.mins}. Toucher pour déplier`);
+    if (tick && !reduceMotion) $(".pin-n", pt).classList.add("tick");
+  }
+  if (el.dataset.mode !== mode) { const was = el.dataset.mode; el.dataset.mode = mode; if (was !== undefined && mode) pinBump(); }
+  const n = d.pts.length, th = d.pts.map((x, j) => `<span class="pin-d ${x.k}" style="left:${(j / (n - 1) * 100).toFixed(2)}%"></span>`).join("");
+  const nx = d.pts.findIndex((x) => x.k === "next"), fill = nx < 0 ? (d.arrived ? 100 : 0) : nx / (n - 1) * 100;
+  const gp = d.pts.findIndex((x) => x.k === "gap");
+  const ch = `<div class="pin-h">${badge(d.p.r, "", true)}<span>Vers ${esc(d.p.h)}</span><button type="button" class="pin-up" aria-label="Replier la bulle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10 8 5.5l4.5 4.5"/></svg></button></div>
+    <div class="pin-r"><div><span class="pin-k">${esc(d.k)}</span><b>${esc(d.big)}</b></div><div class="pin-e"><b>${esc(d.mins)}</b><span>${esc(d.sub)}</span></div></div>
+    <div class="pin-th" style="--c:${R.c}"><div class="pin-tr"><i class="bg"></i><i class="fg" style="width:${fill.toFixed(2)}%"></i>${gp > 0 ? `<i class="gap" style="left:${((gp - 1) / (n - 1) * 100).toFixed(2)}%;width:${(2 / (n - 1) * 100).toFixed(2)}%"></i>` : ""}${th.replace(/<span class="pin-d gap"[^>]*><\/span>/, "")}</div>
+      <div class="pin-l" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${d.pts.map((x) => `<span class="${x.k}">${esc(x.k === "dest" && x.n.length > 12 ? x.n.split(/[ -]/)[0] : x.n)}</span>`).join("")}</div></div>
+    ${d.conn ? `<div class="pin-cx"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>${d.conn}</div>` : ""}
+    <div class="pin-bt"><button type="button" class="pin-stop"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Arrêter le suivi</button><button type="button" class="pin-go">Ouvrir Mon ${modeOf(d.p.r) === "tram" ? "tram" : "bus"}</button></div>`;
+  if (PIN.chtml !== ch) {
+    $(".pin-c", el).innerHTML = ch; PIN.chtml = ch;
+    if (PIN.st !== "hide" && !el.hidden) $(".pin-b", el).style.clipPath = pinClip(PIN.st);
+  }
+}
+function pinUpd() {
+  const want = feat("epingle") && (S.follow || S.guide) && S.view !== "suivi";
+  if (!PIN.el) { if (!want) return; pinBuild(); }
+  if (!want) { if (PIN.st !== "hide") pinShow("hide"); return; }
+  const d = pinData();
+  if (!d) { if (PIN.st !== "hide") pinShow("hide"); return; }
+  // après l'arrêt de descente, la bulle et le suivi s'arrêtent d'eux-mêmes (le guidage se termine seul)
+  if (!S.guide) {
+    if (d.arrived && !PIN.arr) PIN.arr = Date.now();
+    if (d.passed && (!d.arrived || Date.now() - PIN.arr > 60000)) { pinStop("Suivi terminé"); return; }
+  }
+  pinFill(d);
+  if (PIN.st === "hide") pinShow("pill");
+}
+setInterval(pinUpd, 1000);
+addEventListener("resize", () => { if (PIN.el && PIN.st !== "hide") { PIN.chtml = ""; pinFill(); $(".pin-b", PIN.el).style.clipPath = pinClip(PIN.st); } });
+
 // ---------- Itinéraire guidé ----------
 // Les étapes d'un trajet s'enchaînent : attente à l'arrêt, trajet dans le bus (vue Mon bus), correspondance.
 // Si un retard fait manquer la correspondance, on prévient et on propose d'autres solutions.
@@ -4587,6 +4812,7 @@ function route() {
   p32Apply();
   updMbFull();
   drawMap();
+  pinUpd(); // #78
 }
 // ---------- #32 : Lignes & plans et Info trafic en plein écran, sans plan ; le plan s'ouvre à la demande
 // (« Voir le tracé sur le plan » d'une ligne, « Voir sur le plan » d'une info), avec « Retour » pour revenir à la liste ----------
