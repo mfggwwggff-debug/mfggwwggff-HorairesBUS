@@ -22,7 +22,7 @@ def run(q):
         for url in SERVERS:
             try:
                 req = urllib.request.Request(url, data=body, headers={"User-Agent": "HorairesGrandReims/1.0 (plans de ligne)"})
-                with urllib.request.urlopen(req, timeout=400) as r:
+                with urllib.request.urlopen(req, timeout=240) as r:
                     j = json.loads(r.read().decode("utf-8", "replace"))
                 if j.get("remark") and "error" in j["remark"].lower(): raise ValueError(j["remark"][:200])
                 return j.get("elements", [])
@@ -68,7 +68,7 @@ def pack(els):
 
 
 HU = "motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|service"
-q_u = f"""[out:json][timeout:380][maxsize:1073741824];
+q_u = f"""[out:json][timeout:200][maxsize:1073741824];
 (
  way["highway"~"^({HU})$"]["service"!~"."]{bb(U)};
  way["railway"~"^(rail|tram|light_rail)$"]{bb(U)};
@@ -80,7 +80,7 @@ q_u = f"""[out:json][timeout:380][maxsize:1073741824];
  node["place"~"^(suburb|quarter|neighbourhood|village|town|city)$"]{bb(U)};
 );
 out geom qt;"""
-q_w = f"""[out:json][timeout:380][maxsize:1073741824];
+q_w = f"""[out:json][timeout:200][maxsize:1073741824];
 (
  way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]{bb(W)};
  way["railway"="rail"]{bb(W)};
@@ -90,7 +90,23 @@ q_w = f"""[out:json][timeout:380][maxsize:1073741824];
  node["place"~"^(village|town|city|hamlet)$"]{bb(W)};
 );
 out geom qt;"""
-u = pack(run(q_u)); print("urbain :", len(u))
-w = pack(run(q_w)); print("grand Reims :", len(w))
+def tiles(b, n):
+    la = [b[0] + (b[2] - b[0]) * i / n for i in range(n + 1)]; lo = [b[1] + (b[3] - b[1]) * i / n for i in range(n + 1)]
+    return [(la[i], lo[j], la[i + 1], lo[j + 1]) for i in range(n) for j in range(n)]
+
+
+def grab(qf, box, n):
+    seen, out = set(), []
+    for t in tiles(box, n):
+        for e in run(qf(t)):
+            k = (e["type"], e["id"])
+            if k in seen: continue
+            seen.add(k); out.append(e)
+        print(" tuile", t, len(out), flush=True); time.sleep(5)
+    return out
+
+
+u = pack(grab(lambda t: q_u.replace(bb(U), bb(t)), U, 3)); print("urbain :", len(u))
+w = pack(grab(lambda t: q_w.replace(bb(W), bb(t)), W, 2)); print("grand Reims :", len(w))
 with gzip.open(os.path.join(HERE, "fond-plans.json.gz"), "wt", encoding="utf-8") as f:
     json.dump({"src": "© les contributeurs d'OpenStreetMap (ODbL)", "u": u, "w": w}, f, ensure_ascii=False, separators=(",", ":"))
