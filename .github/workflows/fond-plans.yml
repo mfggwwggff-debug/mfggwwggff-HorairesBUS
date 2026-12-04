@@ -1,0 +1,29 @@
+name: Fond des plans de ligne (essai)
+
+# Essai : relève le fond de carte OSM pour les plans de ligne générés, sur la branche plans-lignes-essai seulement.
+on:
+  push:
+    branches: [plans-lignes-essai]
+    paths:
+      - build/fond_plans.py
+      - .github/workflows/fond-plans.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fond:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relever le fond OSM
+        run: python3 build/fond_plans.py
+      - name: Enregistrer
+        run: |
+          git add build/fond-plans.json.gz
+          git config user.name "plans-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Essai plans de ligne : fond OSM" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
