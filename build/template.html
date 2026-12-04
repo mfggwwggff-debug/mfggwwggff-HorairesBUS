@@ -359,9 +359,10 @@ table.tt th.na { color: var(--na); }
 .ldirs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ldirs span + span { color: var(--muted); font-weight: 500; }
 /* 4 déc. : info trafic façon RATP (grille des lignes, page par ligne) */
-#tr-grid .lgrid { margin-bottom: 16px; }
+#tr-grid .lgrid { gap: 14px 12px; margin-bottom: 26px; } /* les pictos d'état débordent de 8 px : on laisse de la place */
+#tr-grid .lbl { margin: 0 0 12px; }
 .trok { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 12px 8px; }
-.trok svg { width: 168px; height: auto; }
+.trok svg { width: min(300px, 82%); height: auto; }
 .trok h3 { margin: 6px 0 0; font: 700 var(--fs-xl)/1.2 var(--font-display); }
 .trok p { margin: 0; color: var(--muted); font-size: var(--fs-m); }
 .lgrid { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3262,7 +3263,7 @@ function mbCenter(st, instant) {
   clearTimeout(MB.progT); MB.progT = setTimeout(() => { MB.progScroll = false; }, 800);
 }
 // plein écran de Mon bus : en tirant le panneau tout en haut, le plan, l'en-tête et les onglets s'effacent
-if (/[?&]simu=/.test(location.search)) window.__t = { startFollow: (...a) => startFollow(...a), tripState: (...a) => tripState(...a), setSheet: (x) => setSheet(x), todayIdx: () => todayIdx(), net: () => net, MB, shape: (pi) => shapeOfPat[pi], BOARD, ME, onPat: userOnPat, popStop: (i) => { const p = net.P[i]; const [sx, sy] = toS(PX(p[2]), PY(p[1])); clickMap(sx, sy); return [sx, sy]; }, openPa: (i) => openPassages(i), pName: (i) => pName(i), go: (v) => go(v) , showInBus: (c, dk) => showInBus(c, dk), a28: (pi, i) => openA28(coAt(pi, i)), coAt: (pi, i) => coAt(pi, i), startGuide: (j, to) => startGuide(j, to), A28, plan: (a, b, d, t, n) => planDepart(net, a, b, d, t, n), findStop: (s) => findStop(s), dayIdx: (iso) => net.dayIndex(iso), deps: (p, d, t, h) => departures(net, p, d, t, h), lineDirs: (p) => [...stopLineDirs(net, p).values()].map((G) => ({ r: net.R[G.r].s, ri: G.r, h: G.h, dir: G.dir })), vehicles: () => vehicles(), runTimes: (pi, k, dk) => runTimes(pi, k, dk), habitJobs: () => habitJobs(), lieuxFind: (q) => lieuxFind(q), lieuxLoad: (cb) => lieuxLoad(cb), LIEUX, segProfile: (a, b) => segProfile(a, b), segAt: (a, b, c) => segAt(a, b, c), ped: () => PED, pedRoute: (...a) => pedRoute(...a), near: (n, d) => nearestStops(n, d), S, runIt: () => runIt(), qPt: (q) => qPt(q), locate: (f) => locate(f), renderHome: () => renderHome(), setSheet2: (x) => setSheet(x), patGeo: (a) => patGeo(a), trAuto: () => { trAutoDelays(); return [...TR.auto]; }, view: () => view, centerOn: (x, y, sc) => centerOn(x, y, sc), PXY: (lon, lat) => [PX(lon), PY(lat)], TR, trIndex: () => trIndex(), subOn: (d) => subOn(d), rtHold: (...a) => rtHold(...a), tripState: (...a) => tripState(...a) };
+if (/[?&]simu=/.test(location.search)) window.__t = { startFollow: (...a) => startFollow(...a), tripState: (...a) => tripState(...a), setSheet: (x) => setSheet(x), todayIdx: () => todayIdx(), net: () => net, MB, shape: (pi) => shapeOfPat[pi], BOARD, ME, onPat: userOnPat, popStop: (i) => { const p = net.P[i]; const [sx, sy] = toS(PX(p[2]), PY(p[1])); clickMap(sx, sy); return [sx, sy]; }, openPa: (i) => openPassages(i), pName: (i) => pName(i), go: (v) => go(v) , showInBus: (c, dk) => showInBus(c, dk), a28: (pi, i) => openA28(coAt(pi, i)), coAt: (pi, i) => coAt(pi, i), startGuide: (j, to) => startGuide(j, to), A28, plan: (a, b, d, t, n) => planDepart(net, a, b, d, t, n), findStop: (s) => findStop(s), dayIdx: (iso) => net.dayIndex(iso), deps: (p, d, t, h) => departures(net, p, d, t, h), lineDirs: (p) => [...stopLineDirs(net, p).values()].map((G) => ({ r: net.R[G.r].s, ri: G.r, h: G.h, dir: G.dir })), vehicles: () => vehicles(), runTimes: (pi, k, dk) => runTimes(pi, k, dk), habitJobs: () => habitJobs(), lieuxFind: (q) => lieuxFind(q), lieuxLoad: (cb) => lieuxLoad(cb), LIEUX, segProfile: (a, b) => segProfile(a, b), segAt: (a, b, c) => segAt(a, b, c), trOk: (ri) => trOkSvg(ri), ped: () => PED, pedRoute: (...a) => pedRoute(...a), near: (n, d) => nearestStops(n, d), S, runIt: () => runIt(), qPt: (q) => qPt(q), locate: (f) => locate(f), renderHome: () => renderHome(), setSheet2: (x) => setSheet(x), patGeo: (a) => patGeo(a), trAuto: () => { trAutoDelays(); return [...TR.auto]; }, view: () => view, centerOn: (x, y, sc) => centerOn(x, y, sc), PXY: (lon, lat) => [PX(lon), PY(lat)], TR, trIndex: () => trIndex(), subOn: (d) => subOn(d), rtHold: (...a) => rtHold(...a), tripState: (...a) => tripState(...a) };
 function updMbFull() { document.body.classList.toggle("mbfull", feat("plein") && isMobile() && S.view === "suivi" && sheetState === "full"); }
 
 const renderFollowBg = () => renderFollow();
@@ -4327,7 +4328,20 @@ function openProfile(page) { renderProfile(page); $("#prof").classList.add("on")
 $("#prof-btn").onclick = () => openProfile();
 // 4 déc. : façon RATP. Sans ligne choisie : les lignes (même présentation que l'onglet Lignes, avec l'état du trafic) ;
 // toucher une ligne ouvre sa page (perturbations en cours, à venir, infos ; « Tout roule » si rien en cours).
-const trOkSvg = `<svg viewBox="0 0 180 120" aria-hidden="true"><ellipse cx="90" cy="64" rx="78" ry="50" style="fill:color-mix(in srgb,#17924a 13%,var(--surface))"/><path d="M14 98h152" style="stroke:var(--rule)" stroke-width="6" stroke-linecap="round"/><path d="M30 98h14M64 98h14M98 98h14M132 98h14" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round"/><rect x="46" y="38" width="88" height="50" rx="12" style="fill:var(--accent)"/><rect x="54" y="46" width="22" height="18" rx="4" style="fill:var(--surface)"/><rect x="80" y="46" width="22" height="18" rx="4" style="fill:var(--surface)"/><rect x="106" y="46" width="20" height="18" rx="4" style="fill:var(--surface)"/><path d="M54 74h72" style="stroke:color-mix(in srgb,#000 18%,var(--accent))" stroke-width="3" stroke-linecap="round"/><circle cx="66" cy="90" r="8" style="fill:var(--ink)"/><circle cx="114" cy="90" r="8" style="fill:var(--ink)"/><circle cx="66" cy="90" r="3" style="fill:var(--surface)"/><circle cx="114" cy="90" r="3" style="fill:var(--surface)"/><circle cx="138" cy="34" r="17" fill="#17924a" style="stroke:var(--surface)" stroke-width="4"/><path d="m130 34 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30l4 -8M22 40l-8 -3M38 24l1 -9" style="stroke:#f2b705" stroke-width="3" stroke-linecap="round"/></svg>`;
+// 4 déc. : dessin de « Tout roule » : le véhicule de la ligne, repris des écrans « Par où descendre » (#28 tram, #29 BHNS) ;
+// bus classique : la caisse du BHNS sans articulation, à la couleur de la ligne
+function busPlain28(col) {
+  const sh = (k) => `color-mix(in srgb,${col} ${100 - k}%,#000)`;
+  const doors = (a) => `<rect x="${a}" y="132" width="36" height="54" style="fill:${sh(75)}"/><rect x="${a}" y="132" width="18" height="54" style="fill:${sh(40)}"/><rect x="${a + 3}" y="136" width="12" height="30" rx="2" fill="#fff"/><rect x="${a + 18}" y="132" width="18" height="54" style="fill:${sh(40)}"/><rect x="${a + 21}" y="136" width="12" height="30" rx="2" fill="#fff"/>`;
+  return `<rect x="86" y="182" width="22" height="12" rx="5" fill="#2b2f36"/><rect x="262" y="182" width="22" height="12" rx="5" fill="#2b2f36"/>`
+    + `<clipPath id="trokB"><path d="M68 124H312Q326 124 328 136L330.5 176Q331 186 322 186H68Q60 186 60 178V132Q60 124 68 124Z"/></clipPath><g clip-path="url(#trokB)"><rect x="0" y="124" width="390" height="62" style="fill:${col}"/><rect x="0" y="142" width="390" height="28" style="fill:${sh(22)}"/></g>`
+    + `<path d="M309 139H320L321.5 163H309Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` + doors(178) + doors(261)
+    + `<rect x="72" y="136" width="58" height="22" rx="4" fill="#fff" opacity=".9"/><rect x="138" y="136" width="30" height="22" rx="4" fill="#fff" opacity=".9"/>`;
+}
+function trOkSvg(ri) {
+  const r = net.R[ri], veh = r.m === 1 ? tram28(0, r.s) : /^O\d/.test(r.s) ? bus28(0, r.s) : busPlain28(r.c || "var(--accent)");
+  return `<svg viewBox="0 70 390 150" aria-hidden="true"><ellipse cx="195" cy="150" rx="185" ry="72" style="fill:color-mix(in srgb,#17924a 13%,var(--surface))"/><path d="M10 199h370" style="stroke:var(--rule)" stroke-width="8" stroke-linecap="round"/><path d="M40 199h22M110 199h22M180 199h22M250 199h22M320 199h22" style="stroke:var(--surface)" stroke-width="2.4" stroke-linecap="round"/>${veh}<circle cx="352" cy="104" r="21" fill="#17924a" style="stroke:var(--surface)" stroke-width="5"/><path d="m342 104 7.5 7.5 13.5-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 104l6-10M20 118l-10-3M46 96l2-11" style="stroke:#f2b705" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+}
 function renderTrafic() {
   const head = $("#tr-head"), res = $("#tr-res");
   if (!TR.ok) {
@@ -4360,7 +4374,7 @@ function renderTrafic() {
     const now = list.filter((x) => !isInfo(x) && trStatus(x) === "now").sort((a, b) => trRT(b) - trRT(a)), soon = list.filter((x) => !isInfo(x) && trStatus(x) !== "now"), infos = list.filter(isInfo);
     const nNow = now.length + extra.length;
     res.innerHTML = (nNow ? `<div class="trsec"><h3>Perturbations en cours</h3><small>${nNow} en cours</small></div>` + extra.join("") + now.map(trItem).join("")
-        : `<div class="trok">${trOkSvg}<h3>Tout roule sur votre ligne</h3><p>Aucune perturbation en cours sur la ligne ${esc(r.s)}.</p></div>`)
+        : `<div class="trok">${trOkSvg(ri)}<h3>Tout roule sur votre ligne</h3><p>Aucune perturbation en cours sur la ligne ${esc(r.s)}.</p></div>`)
       + (soon.length ? `<div class="trsec" style="margin-top:10px"><h3>À venir</h3><small>${soon.length} perturbation${soon.length > 1 ? "s" : ""} ou travaux</small></div>` + soon.map(trItem).join("") : "")
       + (infos.length ? `<div class="trsec" style="margin-top:10px"><h3>Infos</h3><small>nouveaux arrêts, marchés…</small></div>` + infos.map(trItem).join("") : "");
   }
