@@ -2233,8 +2233,7 @@ const FEATS = [
     ["chevrons", "Animation du trajet", "Flèches devant le bus qui roule."],
     ["cxdir", "Correspondances détaillées", "Direction et attente de chaque ligne."],
     ["descente", "Par où descendre", "La bonne porte, en tram et BHNS."],
-    ["gares", "Animation à chaque station", "Par où descendre, station par station."],
-    ["epingle", "Suivi épinglé", "Garde le bus suivi dans une bulle en haut de l'écran quand vous quittez Mon bus."]]],
+    ["gares", "Animation à chaque station", "Par où descendre, station par station."]]],
   ["Détection automatique", [
     ["inbus", "Détection du bus", "Propose de suivre le bus où vous êtes."]]],
   ["Info trafic", [
@@ -2245,7 +2244,7 @@ const FEATS = [
   ["Partage", [
     ["partage", "Partager mon trajet", "Envoie votre heure d'arrivée par message."]]]];
 // toujours actives (choix du 9 nov.) : plus d'interrupteur
-const FEAT_ON = new Set(["gps", "dedans", "retour", "plein", "centre", "parmode", "pliage", "plus", "nuit", "mesl"]);
+const FEAT_ON = new Set(["gps", "dedans", "retour", "plein", "centre", "parmode", "pliage", "plus", "nuit", "mesl", "epingle"]); // #78 : suivi épinglé obligatoire depuis le 4 déc.
 const MY = { ft: store.get("myFeats") || {}, lines: store.get("myLines") || [], names: store.get("stopNames") || {}, walk: store.get("myWalk") || "normal", al:Object.assign({ trafic: true, last: true, arrive: true, arriveMin: 5, scope: "mine", desc: true, quiet: false, qFrom: "22:30", qTo: "06:30", push: false, habit: true, hab: [] }, store.get("myAlerts") || {}) };
 const saveMy = () => { store.set("myFeats", MY.ft); store.set("myLines", MY.lines); store.set("stopNames", MY.names); store.set("myWalk", MY.walk); store.set("myAlerts", MY.al); pushSoon(); };
 // #45 : réglage « Marche » (WALKPREF dans engine.js)
@@ -2254,7 +2253,7 @@ const WALK_TXT = { court: "Jusqu'à 10 min de marche en tout, et des arrêts à 
 // #20 : abonnement au service d'alertes (voir plus bas, pushEnable)
 const PUSH = { url: null, id: store.get("pushId") || null, key: store.get("pushKey") || null, suivi: false, t: 0, syncAt: 0 };
 const pushOn = () => !!(MY.al.push && PUSH.id);
-const FEAT_OFF = new Set(["partage", "epingle"]); // #78 : suivi épinglé coupé par défaut le temps des essais
+const FEAT_OFF = new Set(["partage"]);
 // // #57 : coupées tant qu'on ne les active pas
 const feat = (k) => FEAT_ON.has(k) || (FEAT_OFF.has(k) ? MY.ft[k] === true : MY.ft[k] !== false); // #11 : fonctionnalité active ? (toutes actives au départ, sauf FEAT_OFF)
 const myFirst = (ri) => feat("mesl") && MY.lines.includes(ri); // « Mes lignes d'abord »
@@ -6960,6 +6959,20 @@ const UPD_0611 = [
 // ajouter une entrée en tête (1 à 4 volets de nouveautés + un volet « Corrections »), elle s'affiche une fois.
 const personSvg = (n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>`;
 const UPD_LOG = [
+  { v: "2026-12-04", t: "Nouveau design, suivi épinglé et info trafic", slides: [
+    { ico: icoSvg('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 9h16M9.5 9v11.5"/>'), t: "Votre appli change de tête",
+      b: "<p>Les onglets <b>Lignes</b> et <b>Info trafic</b> font peau neuve et deviennent plus précis.</p>" },
+    { ico: icoSvg('<rect x="3.5" y="4.5" width="17" height="7" rx="3.5"/><path d="M7 16h10M9.5 19.5h5"/>'), t: "Le suivi épinglé",
+      b: "<p>Continuez à naviguer dans l'appli tout en suivant votre bus grâce au <b>suivi épinglé</b>. Choisissez votre arrêt de descente : votre bus reste dans une bulle en haut de l'écran.</p>" },
+    { ico: icoSvg('<path d="M10 3.5h4L18.5 20h-13z"/><path d="M8.5 9h7M7 14.5h10"/>'), t: "Une info trafic plus réactive et précise",
+      b: "<p>Les <b>déviations et les travaux</b> sont désormais suivis dans l'appli, avec leurs <b>arrêts provisoires</b>. En cas d'interruption du tram, la <b>SUB</b> est suivie en direct.</p>" },
+    { ico: icoSvg('<circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M6 8v4a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3"/>'), t: "Des itinéraires plus pertinents",
+      b: "<p>La recherche d'itinéraires a été revue pour proposer des trajets plus logiques. La <b>marche</b> est mieux prise en compte : les trajets à pied suivent les rues, avec de vrais temps de marche.</p>" },
+    { ico: icoSvg('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12 4 7.5M12 12v9"/>'), t: "Les pôles en 3D",
+      b: "<p>Sept pôles d'échange sont à découvrir en 3D, dans <b>Lignes › Plans du réseau</b>. Ils servent à se repérer et à trouver son chemin pour une correspondance.</p>" },
+    { ico: icoSvg('<path d="M20 6 9 17l-5-5"/>'), t: "Et aussi",
+      b: "<p>Un <b>plan des lignes</b> plus lisible, et un <b>suivi du bus en temps réel</b> plus fiable.</p>" },
+  ] },
   { v: "2026-11-11.2", t: "L'état de chaque ligne", slides: [
     { ico: icoSvg('<circle cx="12" cy="12" r="8.6"/><path d="M12 7.8v5.4"/><circle cx="12" cy="16.4" r=".9" fill="currentColor" stroke="none"/>'), t: "Un encadré par ligne",
       b: "Dans <b>Lignes & plans</b>, le logo de chaque ligne porte maintenant un encadré de couleur : <b>vert</b> quand tout va bien, <b>jaune</b> pour une déviation en cours, <b>orange</b> pour une perturbation gênante (bus bloqué, en retard ou supprimé), <b>rouge</b> quand la ligne est interrompue. La légende est sous les lignes." },
