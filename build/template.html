@@ -100,8 +100,10 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
 .tabbar a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 .tabbar a[aria-current="page"] svg { color: var(--accent); }
 
+.tabpill { display: none; }
 @media (max-width: 899px) {
   #app { display: block; }
+  .tabpill { display: block; }
   header.top h1 { font-size: var(--fs-l); }
   header.top { padding: 0 16px 6px; }
   .mapwrap { position: absolute; inset: 0; }
@@ -109,7 +111,14 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
   :root { --tab-b: max(10px, calc(var(--sab) - 18px)); }
   .tabbar { position: absolute; z-index: 20; left: 12px; right: 12px; bottom: var(--tab-b); height: var(--tab-h); padding: 5px; gap: 2px; border: 1px solid color-mix(in srgb, var(--rule) 80%, transparent); border-radius: 30px; background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 10px 30px rgb(0 0 0 / .18), 0 1px 4px rgb(0 0 0 / .08); }
   .tabbar a { border-bottom: 0; justify-content: center; font-size: var(--fs-s); padding: 4px 2px; border-radius: 24px; margin: 0; }
-  .tabbar a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .tabbar a[aria-current="page"] { background: none; }
+  .tabbar a { position: relative; z-index: 1; transition: color .2s; }
+  .tabbar a.hov { color: var(--ink); } .tabbar a.hov svg { color: var(--accent); }
+  /* 4 déc. : pastille qui glisse d'un onglet à l'autre ; au doigt, elle suit et grossit comme une lentille (façon liquid glass) */
+  .tabpill { position: absolute; z-index: 0; top: 5px; left: 0; height: calc(100% - 10px); width: 0; border-radius: 24px; background: color-mix(in srgb, var(--ink) 9%, transparent); pointer-events: none;
+    transition: transform .55s var(--spring-pop), width .4s var(--spring-pop), background .25s, box-shadow .25s, scale .3s var(--spring-pop); }
+  .tabpill.drag { transition: width .4s var(--spring-pop), background .25s, box-shadow .25s, scale .3s var(--spring-pop); scale: 1.12 1.18; background: color-mix(in srgb, var(--surface) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 70%, transparent), inset 0 1px 6px rgb(255 255 255 / .5), 0 6px 18px rgb(0 0 0 / .18); -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.08); backdrop-filter: blur(3px) saturate(1.8) brightness(1.08); }
+  .tabpill.noanim { transition: none; }
   .sheet { position: absolute; z-index: 10; left: 0; right: 0; top: 55%; bottom: 0; border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 30px rgb(0 0 0 / .16); }
   #scroll { padding-bottom: calc(var(--tab-h) + var(--tab-b) + 14px); }
   body.kbopen #scroll { padding-bottom: 0; }
@@ -361,6 +370,12 @@ table.tt th.na { color: var(--na); }
 /* 4 déc. : info trafic façon RATP (grille des lignes, page par ligne) */
 #tr-grid .lgrid { gap: 14px 12px; margin-bottom: 26px; } /* les pictos d'état débordent de 8 px : on laisse de la place */
 #tr-grid .lbl { margin: 0 0 12px; }
+/* 4 déc. : à l'arrivée sur l'info trafic, les logos d'abord, puis l'état de chaque ligne apparaît l'un après l'autre */
+#tr-grid.trin button.trlv { animation: trlvIn .5s ease both; animation-delay: calc(180ms + var(--i) * 28ms); }
+#tr-grid.trin button.trlv .trp { animation: trpIn .45s var(--spring-pop) both; animation-delay: calc(300ms + var(--i) * 28ms); }
+@keyframes trlvIn { from { border-color: transparent; } }
+@keyframes trpIn { from { scale: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tr-grid.trin button.trlv, #tr-grid.trin button.trlv .trp { animation: none; } }
 .trok { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 12px 8px; }
 .trok svg { width: min(300px, 82%); height: auto; }
 .trok h3 { margin: 6px 0 0; font: 700 var(--fs-xl)/1.2 var(--font-display); }
@@ -4359,10 +4374,11 @@ function renderTrafic() {
   const isNow = (x) => trStatus(x) === "now" && !isInfo(x);
   if (ri == null) {
     // grille des lignes, avec l'état du trafic
+    let TRI = 0;
     head.innerHTML = `<div class="vhead"><h2>Info trafic</h2></div>`;
     const gen = act.filter((x) => !trRoutes(x).length);
     res.innerHTML = (gen.length ? `<div class="trsec"><h3>Tout le réseau</h3><small>${gen.length} info${gen.length > 1 ? "s" : ""}</small></div>` + gen.map(trItem).join("") : "")
-      + `<div id="tr-grid" style="margin-top:${gen.length ? 8 : 4}px">${lineGroups().map(([n, ids, m]) => groupLbl(n, m) + `<div class="lgrid">${ids.map((i) => { const lv = TR.lvl.get(i) || 0; return `<button type="button" data-f="${i}" class="trlv trlv${lv}" aria-label="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}" title="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}">${badge(i, "lg", true)}${lv > 0 ? `<i class="trp">${TR_PICTO[lv]}</i>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
+      + `<div id="tr-grid" class="${TR.anim ? "trin" : ""}" style="margin-top:${gen.length ? 8 : 4}px">${lineGroups().map(([n, ids, m]) => groupLbl(n, m) + `<div class="lgrid">${ids.map((i) => { const lv = TR.lvl.get(i) || 0; return `<button type="button" data-f="${i}" style="--i:${TRI++}" class="trlv trlv${lv}" aria-label="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}" title="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}">${badge(i, "lg", true)}${lv > 0 ? `<i class="trp">${TR_PICTO[lv]}</i>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   } else {
     const r = net.R[ri];
     head.innerHTML = `<div class="lhead"><button type="button" class="icon-btn" id="tr-back" aria-label="Retour à l'info trafic">${backSvg}</button>${badge(ri, "lg", true)}<h2>${esc(r.l)}</h2></div>`;
@@ -4378,6 +4394,7 @@ function renderTrafic() {
       + (soon.length ? `<div class="trsec" style="margin-top:10px"><h3>À venir</h3><small>${soon.length} perturbation${soon.length > 1 ? "s" : ""} ou travaux</small></div>` + soon.map(trItem).join("") : "")
       + (infos.length ? `<div class="trsec" style="margin-top:10px"><h3>Infos</h3><small>nouveaux arrêts, marchés…</small></div>` + infos.map(trItem).join("") : "");
   }
+  if (ri == null) TR.anim = false; // l'animation des états une seule fois par arrivée sur la grille
   const at = TR.at ? new Date(TR.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
   $("#tr-src").innerHTML = `Source : <a href="${esc(TR.src || "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html")}" target="_blank" rel="noopener">grandreims-mobilites.fr</a>.${at ? ` Dernier changement : ${esc(at)}.` : ""}`;
   if (TR.open) { const el = res.querySelector(`[data-id="${CSS.escape(TR.open)}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "nearest" }), 50); }
@@ -4392,7 +4409,49 @@ function renderTrafic() {
   res.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => { const x = TR.items.find((y) => y.id === b.dataset.zoom); if (x) trZoom(x); }));
   drawMap();
 }
-function trBack() { liSlide(false, () => { TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
+function trBack() { liSlide(false, () => { TR.anim = true; TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
+// 4 déc. : pastille des onglets (téléphone). Elle glisse vers l'onglet choisi ; en gardant le doigt sur la barre, elle
+// suit le doigt (lentille) et l'onglet est ouvert au lâcher, comme la barre de l'appli RATP.
+const TABBAR = $(".tabbar"), TPILL = document.createElement("span");
+TPILL.className = "tabpill"; TPILL.setAttribute("aria-hidden", "true"); TABBAR.prepend(TPILL);
+function tabPillTo(a, instant) {
+  a = a || TABBAR.querySelector('a[aria-current="page"]');
+  if (!a || !TABBAR.offsetWidth) return;
+  if (instant || !TPILL.style.width) { TPILL.classList.add("noanim"); requestAnimationFrame(() => requestAnimationFrame(() => TPILL.classList.remove("noanim"))); }
+  TPILL.style.width = a.offsetWidth + "px"; TPILL.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+window.addEventListener("resize", () => tabPillTo(null, true));
+{
+  let TP = null, lastPtr = 0;
+  const tabs = () => $$("a", TABBAR);
+  const nearest = (x) => { let best = null, bd = Infinity; for (const a of tabs()) { const r = a.getBoundingClientRect(), d = Math.abs(x - (r.left + r.width / 2)); if (d < bd) { bd = d; best = a; } } return best; };
+  TABBAR.addEventListener("pointerdown", (e) => {
+    if (!isMobile() || e.button > 0) return;
+    TP = { id: e.pointerId, x0: e.clientX, drag: false, a: nearest(e.clientX) };
+    try { TABBAR.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  TABBAR.addEventListener("pointermove", (e) => {
+    if (!TP || e.pointerId !== TP.id) return;
+    if (!TP.drag && Math.abs(e.clientX - TP.x0) < 8) return;
+    TP.drag = true;
+    const br = TABBAR.getBoundingClientRect(), w = TP.a.offsetWidth;
+    const x = Math.max(4, Math.min(br.width - w - 4, e.clientX - br.left - w / 2));
+    TPILL.classList.add("drag"); TPILL.style.transform = `translateX(${x}px)`;
+    const a = nearest(e.clientX); tabs().forEach((t) => t.classList.toggle("hov", t === a));
+  });
+  const end = (e, cancel) => {
+    if (!TP || e.pointerId !== TP.id) return;
+    const a = cancel ? null : TP.drag ? nearest(e.clientX) : nearest(e.clientX);
+    TP = null; lastPtr = Date.now();
+    TPILL.classList.remove("drag"); tabs().forEach((t) => t.classList.remove("hov"));
+    if (a) { tabPillTo(a); a.click(); } else tabPillTo();
+  };
+  TABBAR.addEventListener("pointerup", (e) => end(e, false));
+  TABBAR.addEventListener("pointercancel", (e) => end(e, true));
+  // le clic natif qui suit le doigt est ignoré : l'onglet a déjà été ouvert au lâcher
+  TABBAR.addEventListener("click", (e) => { if (e.isTrusted && Date.now() - lastPtr < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  TABBAR.style.touchAction = "none";
+}
 // 4 déc. : toucher l'onglet où l'on est déjà ramène à sa page principale (ligne → liste, plan → liste)
 $$(".tabbar a").forEach((a) => a.addEventListener("click", (e) => {
   const cur = S.view === "plans" ? "lignes" : S.view;
@@ -4496,6 +4555,7 @@ function route() {
   if (S.view === "trafic") trMarkSeen();
   if (S.view !== "trafic") TR.zoom = null;
   $$(".tabbar a").forEach((a) => { if (a.dataset.v === tabV) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  tabPillTo();
   $("#scroll").scrollTop = 0;
   hidePop();
   if (S.view === "accueil") { renderHome(); if (ME.pos) fitMe(); else fitHome(); }
@@ -4503,7 +4563,7 @@ function route() {
   else if (S.view === "passages") { runPa(); if (S.paStop != null) fitStop(S.paStop); }
   else if (S.view === "lignes") { runLi(); if (S.line != null) fitLine(S.line); }
   else if (S.view === "plans") renderPlans();
-  else if (S.view === "trafic") { renderTrafic(); if (TR.filter && TR.filter.length === 1) fitLine(TR.filter[0]); else fitHome(); }
+  else if (S.view === "trafic") { TR.anim = true; renderTrafic(); if (TR.filter && TR.filter.length === 1) fitLine(TR.filter[0]); else fitHome(); }
   else { renderFollow(); if (isMobile() && sheetState === "full") setSheet("half", true); followCam(true); }
   if (isMobile() && sheetState === "peek") setSheet("half", true);
   p32Apply();
