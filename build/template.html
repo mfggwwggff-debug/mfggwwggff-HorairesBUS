@@ -4679,14 +4679,17 @@ function rtReapply() {
 setInterval(() => { if (!document.hidden && !SIMU && Date.now() - rtStart > 50000) pollRT(); }, 10000);
 // ---------- fin de service du réseau ----------
 const moonSvg = (n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n > 20 ? 1.9 : 2}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/>${n > 20 ? `<path d="M17 3.5v3M15.5 5h3"/>` : ""}</svg>`;
-function nightPop() {
+// 4 déc. (check-up) : heure de reprise. Avant, la barre disait « à demain » même au petit matin
+// (dimanche 7 h 10 : reprise à 7 h 42 le jour même)
+const nightWhen = (nt) => nt && nt.until != null && isFinite(nt.until) ? (nt.until < 1440 ? `reprise à ${hhmm(Math.round(nt.until) % 1440).replace(":", " h ")}` : `reprise demain à ${hhmm(Math.round(nt.until) - 1440).replace(":", " h ")}`) : "à demain";
+function nightPop(nt) {
   let el = $("#nightpop");
   if (!el) { el = document.createElement("div"); el.id = "nightpop"; document.body.appendChild(el); }
   el.innerHTML = `<div class="np-in" role="dialog" aria-modal="true" aria-labelledby="np-t">
     <span class="np-ico">${moonSvg(32)}</span>
     <h2 id="np-t">Fin de service sur le réseau</h2>
     <p>Les derniers bus et trams ont terminé leur service.</p>
-    <p class="np-s">Les horaires et les itinéraires de demain restent disponibles.</p>
+    <p class="np-s">${nt && isFinite(nt.until) ? `Le service ${nightWhen(nt).replace("reprise", "reprend")}. ` : ""}Les horaires et les itinéraires ${nt && nt.until < 1440 ? "de la journée" : "de demain"} restent disponibles.</p>
     <button type="button" class="np-ok">Bonne nuit</button>
   </div>`;
   const close = () => { el.classList.remove("on"); document.removeEventListener("keydown", esc_); };
@@ -4701,10 +4704,10 @@ function checkNight() {
   const n = parisNow(), bar = $("#nightbar");
   const nt = networkNight(net, net.dayIndex(n.iso), n.minF);
   if (!nt || !feat("nuit")) { bar.hidden = true; return; }
-  bar.innerHTML = `${moonSvg(16)}<span>Fin de service sur le réseau · à demain</span>`;
+  bar.innerHTML = `${moonSvg(16)}<span>Fin de service sur le réseau · ${nightWhen(nt)}</span>`;
   bar.hidden = false;
   const key = net.isoOf(nt.sd);
-  if (store.get("nightSeen") !== key && !$("#updpop.on")) { store.set("nightSeen", key); nightPop(); }
+  if (store.get("nightSeen") !== key && !$("#updpop.on")) { store.set("nightSeen", key); nightPop(nt); }
 }
 
 // ---------- présentation de la mise à jour (une seule fois) ----------
