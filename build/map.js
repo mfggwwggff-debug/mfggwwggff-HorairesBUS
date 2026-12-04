@@ -320,13 +320,24 @@ function vehicles() {
       if (dk < 0 || dk >= net.nd) continue;
       for (let k = 0; k < p.nT; k++) {
         if (!net.svcOn(p.sv[k], dk) || (p.na && p.na.has(k + ":" + dk))) continue; // #24 : départ non assuré, pas de bus
-        const v = posOf(pi, k, dk, t, today); if (v) out.push(v);
+        const v = S.follow && S.follow.pi === pi && S.follow.k === k && S.follow.dk === dk ? vehicleOf(pi, k, dk) : posOf(pi, k, dk, t, today); if (v) out.push(v);
       }
     }
   });
   return out;
 }
-const vehicleOf = (pi, k, dk) => posOf(pi, k, dk, nowMinF(), todayIdx());
+// 4 déc. : à bord (« À bord · position GPS »), le bus suivi est dessiné là où je suis, sur le tracé : sans ça il restait
+// à la position estimée par le temps réel, parfois un arrêt plus loin (et posOf ne le fait jamais reculer)
+function vehicleOf(pi, k, dk) {
+  const v = posOf(pi, k, dk, nowMinF(), todayIdx());
+  if (!v || typeof BOARD !== "object" || !BOARD.on || BOARD.key !== [pi, k, dk].join(":") || !ME.pos || !ME.hist.length) return v;
+  const h = ME.hist[ME.hist.length - 1];
+  if (Date.now() - h.t > 30000) return v;
+  const u = userOnPat(pi, h);
+  if (!u || u.off > 120 || !M_PER_U) return v;
+  const [x, y, ang] = pointAt(patGeo(pi), u.d / M_PER_U);
+  return { ...v, x, y, ang, gps: true };
+}
 
 function resize() {
   const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio || 1; W = r.width; H = r.height;
