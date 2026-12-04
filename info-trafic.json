@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-03T18:30:18Z",
+ "at": "2026-12-04T05:43:36Z",
  "items": [
   {
    "id": "7f3421357e",
@@ -802,7 +802,7 @@
     {
      "r": [
       [
-       "jeudi 3 décembre",
+       "A l'arrêt \"Gare Clairmarais\" : départs de 7h19-8h31-9h43-10h55",
        0
       ]
      ]
@@ -810,15 +810,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Gare Clairmarais\" : départs de 7h19-8h31-9h43-10h55-12h07-13h19-14h31-15h43-16h55-18h07-19h22",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"Fac des Sciences\" : départs de 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h33-18h47-20h",
+       "A l'arrêt \"Fac des Sciences\" : départs de 7h57-9h09-10h21-11h33",
        0
       ]
      ]
