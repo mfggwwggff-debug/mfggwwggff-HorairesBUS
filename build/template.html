@@ -2450,7 +2450,25 @@ function liSlide(fwd, change, after, v = $("#v-lignes")) {
     inn.onfinish = inn.oncancel = () => { liBusy = false; if (after) after(); }; // le plan bouge après le glissement
   };
 }
-$("#li-grid").addEventListener("click", (e) => { const b = e.target.closest("button[data-r]"); if (!b) return; const r = +b.dataset.r; liSlide(true, () => { S.line = r; S.dir = 0; runLi(); }, () => fitLine(r)); });
+$("#li-grid").addEventListener("click", (e) => { const b = e.target.closest("button[data-r]"); if (!b) return; const r = +b.dataset.r; subPush("li", r); liSlide(true, () => { S.line = r; S.dir = 0; runLi(); }, () => fitLine(r)); });
+// 4 déc. : la page d'une ligne (onglets Lignes et Info trafic) a sa propre entrée dans l'historique : sur iPhone, le
+// balayage depuis le bord (retour / avance de Safari) ramène à la liste au lieu de changer d'onglet
+function subPush(kind, r) { try { history.pushState({ sub: kind, r }, "", location.hash || "#" + S.view); } catch (e) {} }
+function liBack() {
+  if (history.state && history.state.sub === "li") { history.back(); return; }
+  liSlide(false, () => { S.line = null; runLi(); }, () => { fitHome(); drawMap(); });
+}
+window.addEventListener("popstate", (e) => {
+  const st = e.state || {}, v = (location.hash || "#accueil").slice(1);
+  const wantL = st.sub === "li" ? st.r : null, wantT = st.sub === "tr" ? st.r : null;
+  if (v !== S.view) { // autre onglet : route() suit (hashchange), avec la bonne page de ligne
+    if (v === "lignes") S.line = wantL;
+    if (v === "trafic") TR.filter = wantT != null ? [wantT] : null;
+    return;
+  }
+  if (v === "lignes" && wantL !== S.line) liSlide(wantL != null, () => { S.line = wantL; S.dir = 0; runLi(); }, () => { if (wantL != null) fitLine(wantL); else { fitHome(); drawMap(); } });
+  if (v === "trafic" && wantT !== (TR.filter ? TR.filter[0] : null)) liSlide(wantT != null, () => { TR.filter = wantT != null ? [wantT] : null; TR.open = null; TR.zoom = null; if (wantT == null) TR.anim = true; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { if (wantT != null) fitLine(wantT); else fitHome(); drawMap(); }, $("#v-trafic"));
+});
 function linePats(ri, dir) { return net.pats.map((p, i) => [p, i]).filter(([p]) => p.r === ri && p.dir === dir); }
 function runLi() {
   $("#li-grid").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.r === S.line));
@@ -2469,7 +2487,7 @@ function runLi() {
   head.innerHTML = `<div class="lhead"><button type="button" class="icon-btn" id="li-back" aria-label="Retour aux lignes">${backSvg}</button>${badge(S.line, "lg")}<h2>${esc(r.l)}</h2></div>${isMobile() ? `<button type="button" class="li32" data-li32><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Voir le tracé sur le plan</button>` : ""}${trNoteFor([S.line]).replace('class="trnote"', 'class="trnote" style="margin-top:10px"')}
     <div class="row" style="margin-top:10px"><div class="seg" role="group" aria-label="Sens">${dirs.map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === S.dir}">→ ${esc(dirName(d))}</button>`).join("")}</div></div>`;
   head.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { S.dir = +b.dataset.d; runLi(); }));
-  $("#li-back").onclick = () => liSlide(false, () => { S.line = null; runLi(); }, () => { fitHome(); drawMap(); });
+  $("#li-back").onclick = liBack;
   const l32 = head.querySelector("[data-li32]"); if (l32) l32.onclick = () => { p32Open(); fitLine(S.line); };
   if (!inRange(iso)) { res.innerHTML = ""; drawMap(); return; }
   const day = net.dayIndex(iso);
@@ -3278,7 +3296,7 @@ function mbCenter(st, instant) {
   clearTimeout(MB.progT); MB.progT = setTimeout(() => { MB.progScroll = false; }, 800);
 }
 // plein écran de Mon bus : en tirant le panneau tout en haut, le plan, l'en-tête et les onglets s'effacent
-if (/[?&]simu=/.test(location.search)) window.__t = { startFollow: (...a) => startFollow(...a), tripState: (...a) => tripState(...a), setSheet: (x) => setSheet(x), todayIdx: () => todayIdx(), net: () => net, MB, shape: (pi) => shapeOfPat[pi], BOARD, ME, onPat: userOnPat, popStop: (i) => { const p = net.P[i]; const [sx, sy] = toS(PX(p[2]), PY(p[1])); clickMap(sx, sy); return [sx, sy]; }, openPa: (i) => openPassages(i), pName: (i) => pName(i), go: (v) => go(v) , showInBus: (c, dk) => showInBus(c, dk), a28: (pi, i) => openA28(coAt(pi, i)), coAt: (pi, i) => coAt(pi, i), startGuide: (j, to) => startGuide(j, to), A28, plan: (a, b, d, t, n) => planDepart(net, a, b, d, t, n), findStop: (s) => findStop(s), dayIdx: (iso) => net.dayIndex(iso), deps: (p, d, t, h) => departures(net, p, d, t, h), lineDirs: (p) => [...stopLineDirs(net, p).values()].map((G) => ({ r: net.R[G.r].s, ri: G.r, h: G.h, dir: G.dir })), vehicles: () => vehicles(), runTimes: (pi, k, dk) => runTimes(pi, k, dk), habitJobs: () => habitJobs(), lieuxFind: (q) => lieuxFind(q), lieuxLoad: (cb) => lieuxLoad(cb), LIEUX, segProfile: (a, b) => segProfile(a, b), segAt: (a, b, c) => segAt(a, b, c), trOk: (ri) => trOkSvg(ri), ped: () => PED, pedRoute: (...a) => pedRoute(...a), near: (n, d) => nearestStops(n, d), S, runIt: () => runIt(), qPt: (q) => qPt(q), locate: (f) => locate(f), renderHome: () => renderHome(), setSheet2: (x) => setSheet(x), patGeo: (a) => patGeo(a), trAuto: () => { trAutoDelays(); return [...TR.auto]; }, view: () => view, centerOn: (x, y, sc) => centerOn(x, y, sc), PXY: (lon, lat) => [PX(lon), PY(lat)], TR, trIndex: () => trIndex(), subOn: (d) => subOn(d), rtHold: (...a) => rtHold(...a), tripState: (...a) => tripState(...a) };
+if (/[?&]simu=/.test(location.search)) window.__t = { startFollow: (...a) => startFollow(...a), tripState: (...a) => tripState(...a), setSheet: (x) => setSheet(x), todayIdx: () => todayIdx(), net: () => net, MB, shape: (pi) => shapeOfPat[pi], BOARD, ME, onPat: userOnPat, popStop: (i) => { const p = net.P[i]; const [sx, sy] = toS(PX(p[2]), PY(p[1])); clickMap(sx, sy); return [sx, sy]; }, openPa: (i) => openPassages(i), pName: (i) => pName(i), go: (v) => go(v) , showInBus: (c, dk) => showInBus(c, dk), a28: (pi, i) => openA28(coAt(pi, i)), coAt: (pi, i) => coAt(pi, i), startGuide: (j, to) => startGuide(j, to), A28, plan: (a, b, d, t, n) => planDepart(net, a, b, d, t, n), findStop: (s) => findStop(s), dayIdx: (iso) => net.dayIndex(iso), deps: (p, d, t, h) => departures(net, p, d, t, h), lineDirs: (p) => [...stopLineDirs(net, p).values()].map((G) => ({ r: net.R[G.r].s, ri: G.r, h: G.h, dir: G.dir })), vehicles: () => vehicles(), runTimes: (pi, k, dk) => runTimes(pi, k, dk), habitJobs: () => habitJobs(), lieuxFind: (q) => lieuxFind(q), lieuxLoad: (cb) => lieuxLoad(cb), LIEUX, segProfile: (a, b) => segProfile(a, b), segAt: (a, b, c) => segAt(a, b, c), trOk: (ri) => trOkSvg(ri), mapv: () => ({ view, centerOn, PX, PY, drawMap, LN }), ped: () => PED, pedRoute: (...a) => pedRoute(...a), near: (n, d) => nearestStops(n, d), S, runIt: () => runIt(), qPt: (q) => qPt(q), locate: (f) => locate(f), renderHome: () => renderHome(), setSheet2: (x) => setSheet(x), patGeo: (a) => patGeo(a), trAuto: () => { trAutoDelays(); return [...TR.auto]; }, view: () => view, centerOn: (x, y, sc) => centerOn(x, y, sc), PXY: (lon, lat) => [PX(lon), PY(lat)], TR, trIndex: () => trIndex(), subOn: (d) => subOn(d), rtHold: (...a) => rtHold(...a), tripState: (...a) => tripState(...a) };
 function updMbFull() { document.body.classList.toggle("mbfull", feat("plein") && isMobile() && S.view === "suivi" && sheetState === "full"); }
 
 const renderFollowBg = () => renderFollow();
@@ -4398,7 +4416,7 @@ function renderTrafic() {
   const at = TR.at ? new Date(TR.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
   $("#tr-src").innerHTML = `Source : <a href="${esc(TR.src || "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html")}" target="_blank" rel="noopener">grandreims-mobilites.fr</a>.${at ? ` Dernier changement : ${esc(at)}.` : ""}`;
   if (TR.open) { const el = res.querySelector(`[data-id="${CSS.escape(TR.open)}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "nearest" }), 50); }
-  res.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { const r = +b.dataset.f; liSlide(true, () => { TR.filter = [r]; TR.open = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitLine(r); drawMap(); }, $("#v-trafic")); });
+  res.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { const r = +b.dataset.f; subPush("tr", r); liSlide(true, () => { TR.filter = [r]; TR.open = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitLine(r); drawMap(); }, $("#v-trafic")); });
   const back = $("#tr-back"); if (back) back.onclick = trBack;
   { const sb = res.querySelector("[data-subline]"); if (sb) sb.onclick = () => openLine(SUBR); }
   res.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => {
@@ -4409,7 +4427,7 @@ function renderTrafic() {
   res.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => { const x = TR.items.find((y) => y.id === b.dataset.zoom); if (x) trZoom(x); }));
   drawMap();
 }
-function trBack() { liSlide(false, () => { TR.anim = true; TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
+function trBack() { if (history.state && history.state.sub === "tr") { history.back(); return; } liSlide(false, () => { TR.anim = true; TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
 // 4 déc. : pastille des onglets (téléphone). Elle glisse vers l'onglet choisi ; en gardant le doigt sur la barre, elle
 // suit le doigt (lentille) et l'onglet est ouvert au lâcher, comme la barre de l'appli RATP.
 const TABBAR = $(".tabbar"), TPILL = document.createElement("span");
@@ -4458,7 +4476,7 @@ $$(".tabbar a").forEach((a) => a.addEventListener("click", (e) => {
   if (a.dataset.v !== cur) return;
   e.preventDefault();
   if (S.mapOpen) { S.mapOpen = false; p32Apply(); drawMap(); }
-  if (S.view === "lignes" && S.line != null) liSlide(false, () => { S.line = null; runLi(); }, () => { fitHome(); drawMap(); });
+  if (S.view === "lignes" && S.line != null) liBack();
   else if (S.view === "plans") go("lignes");
   else if (S.view === "trafic" && TR.filter) trBack();
   else { const sc = $("#scroll"); if (sc.scrollTo) sc.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); else sc.scrollTop = 0; }
