@@ -1,15 +1,19 @@
 name: Fond des plans de ligne (essai)
 
-# Essai : relève le fond de carte OSM pour les plans de ligne générés, sur la branche plans-lignes-essai seulement.
+# Essai : fond de carte OSM (extrait Geofabrik) pour les plans de ligne générés, branche plans-lignes-essai seulement.
 on:
   push:
     branches: [plans-lignes-essai]
     paths:
-      - build/fond_plans.py
+      - build/fond_plans_pbf.py
       - .github/workflows/fond-plans.yml
 
 permissions:
   contents: write
+
+concurrency:
+  group: fond-plans
+  cancel-in-progress: true
 
 jobs:
   fond:
@@ -18,7 +22,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Relever le fond OSM
-        run: set +e; python3 build/fond_plans.py 2>&1 | tee build/fond-plans.log; exit 0
+        run: |
+          set +e
+          {
+            sudo apt-get install -y -q osmium-tool >/dev/null
+            curl -sSfL -o region.osm.pbf https://download.geofabrik.de/europe/france/champagne-ardenne-latest.osm.pbf || curl -sSfL -o region.osm.pbf https://download.geofabrik.de/europe/france/grand-est-latest.osm.pbf
+            ls -la region.osm.pbf
+            osmium extract -b 3.66,49.14,4.39,49.405 region.osm.pbf -o zone.osm.pbf --overwrite
+            osmium tags-filter zone.osm.pbf w/highway w/railway w/waterway nwr/natural=water,wood,scrub nwr/leisure nwr/landuse n/place -o filt.osm.pbf --overwrite
+            osmium export filt.osm.pbf -f geojsonseq -o fond.geojsonseq --overwrite
+            ls -la fond.geojsonseq
+            python3 build/fond_plans_pbf.py fond.geojsonseq
+          } 2>&1 | tee build/fond-plans.log
+          exit 0
       - name: Enregistrer
         run: |
           git add build/fond-plans.log; git add build/fond-plans.json.gz || true
