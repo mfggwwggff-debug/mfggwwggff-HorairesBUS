@@ -170,6 +170,62 @@ def user_traces(data):
     print("tracés fournis :", ", ".join(sorted(by_name)), "·", used, "parcours")
 
 
+# ---------- itinéraires redessinés (demandes de l'utilisateur) ----------
+# Un tronçon du tracé GTFS est remplacé par un chemin relevé sur OpenStreetMap, dans les deux sens : on repère où le
+# tracé passe au début et à la fin du chemin (à 40 m près) et on remet le chemin entre les deux (à l'envers pour le
+# sens retour). Le dessin du plan et la position des bus suivent ce chemin.
+REROUTES = [
+    # 4 déc. : E6 et E7 vers et depuis Gare Clairmarais par l'avenue Brébant, la rue Tarbé et la rue de Saint-Brice
+    # (et plus par le boulevard Louis Roederer, le long des Basses Promenades)
+    (("E6", "E7"), [
+        (49.25348, 4.01849), (49.25378, 4.01803), (49.25414, 4.01746), (49.25434, 4.01717), (49.25478, 4.01649),
+        (49.25499, 4.01616), (49.25523, 4.01579),                                   # avenue Brébant
+        (49.25540, 4.01706), (49.25546, 4.01741), (49.25562, 4.01806), (49.25579, 4.01864), (49.25593, 4.01904),
+        (49.25607, 4.01938), (49.25625, 4.01979), (49.25635, 4.02000),               # rue Tarbé
+        (49.25646, 4.01989), (49.25678, 4.02081), (49.25767, 4.02194),               # rue de Saint-Brice, rue de Courcelles
+    ]),
+]
+REROUTE_MAX = 40.0
+
+
+def reroutes(data):
+    R, PAT, SH = data["R"], data["PAT"], data["SH"]
+    done = 0
+    for names, via in REROUTES:
+        V = [(lo, la) for la, lo in via]
+        for p in PAT:
+            if R[p[0]]["s"] not in names or p[3] < 0:
+                continue
+            pts = decode_shape(SH[p[3]])
+            la0 = V[0][1]
+            xy, cum = _proj(pts, la0)
+            k = math.cos(math.radians(la0))
+            loc = lambda lo, la: _locate(xy, cum, lo * 111320 * k, la * 111320)
+            a, b = loc(*V[0]), loc(*V[-1])
+            if a[0] > REROUTE_MAX or b[0] > REROUTE_MAX or abs(a[1] - b[1]) < 30:
+                continue
+            fwd = a[1] < b[1]
+            s, e = (a, b) if fwd else (b, a)
+            mid = V if fwd else V[::-1]
+            new = pts[:s[2] + 1] + mid + pts[e[2] + 1:]
+            flat, x0, y0 = [], 0, 0
+            for lo, la in new:
+                x, y = round(lo * 1e5), round(la * 1e5)
+                if flat and x == x0 and y == y0:
+                    continue
+                flat += [x - x0, y - y0]; x0, y0 = x, y
+            if flat == SH[p[3]]:
+                continue
+            # tracé partagé avec une autre ligne : copie
+            if any(q is not p and q[3] == p[3] and R[q[0]]["s"] not in names for q in PAT):
+                SH.append(flat); p[3] = len(SH) - 1
+            else:
+                SH[p[3]] = flat
+            done += 1
+    if done:
+        print("itinéraires redessinés :", done, "parcours")
+
+
 # ---------- tram : tracé réel dans le centre ----------
 # Le GTFS ne donne pas de tracé pour le tram (arrêt à arrêt en ligne droite). Dans le centre, on suit les rues
 # relevées par l'utilisateur (6 nov.) : Gare → rue Thiers → cours Langlet → rue de Vesle (Opéra) → Vesle.
@@ -462,6 +518,10 @@ def trim_departure_loop(dep, stops_xy, arrivals, step=4.0, merge=25.0):
 # ordre fixe sur chaque tronçon, choisi pour éviter les croisements : à chaque bout du tronçon, la ligne qui
 # part (ou arrive) vers la gauche est placée à gauche. Les lignes restent ainsi en blocs, côte à côte.
 SNAP = 18.0   # distance max pour rejoindre l'axe d'une autre ligne (m)
+# 4 déc. : un bus qui longe le tram (U5 avenue du Général de Gaulle…) roule sur la chaussée, à 20-30 m des voies :
+# il rejoint l'axe du tram jusqu'à cette distance, s'il va dans le même sens (sinon les traits se chevauchaient)
+TRAM_SNAP = 34.0
+ONE_W = 0.6   # largeur d'un trait à sens unique (map.js : fw = w * 0.6) : place réservée dans le faisceau
 
 
 def _ang(d, v):
@@ -469,24 +529,25 @@ def _ang(d, v):
     return math.atan2(d[0] * v[1] - d[1] * v[0], d[0] * v[0] + d[1] * v[1])
 
 
-def bundle(frags, rank, step=8.0, snap=SNAP):
-    nodes, ndir = [], []          # position et direction (non orientée) des nœuds du squelette
-    ng = Grid(snap)
+def bundle(frags, rank, step=8.0, snap=SNAP, onew=None, tram=frozenset()):
+    nodes, ndir, ntram = [], [], []   # position, direction (non orientée) et origine tram des nœuds du squelette
+    ng = Grid(max(snap, TRAM_SNAP))
 
-    def nearest(x, y, d, create):
-        best, bd = None, snap * snap
+    def nearest(x, y, d, create, is_tram=False):
+        best, bd = None, None
         for i in ng.near(x, y):
             a, b = nodes[i]
             dd = (a - x) ** 2 + (b - y) ** 2
-            if dd > bd:
+            far = ntram[i] and not is_tram
+            if dd > (TRAM_SNAP * TRAM_SNAP if far else snap * snap) or (bd is not None and dd >= bd):
                 continue
             c = abs(d[0] * ndir[i][0] + d[1] * ndir[i][1])
-            if c < (0.5 if dd < 64 else 0.8):
+            if c < (0.5 if dd < 64 else 0.8 if dd <= snap * snap else 0.93):
                 continue
             best, bd = i, dd
         if best is None and create:
             best = len(nodes)
-            nodes.append((x, y)); ndir.append(d); ng.add(x, y, best)
+            nodes.append((x, y)); ndir.append(d); ntram.append(is_tram); ng.add(x, y, best)
         return best
 
     # 1) squelette : les tronçons les plus importants d'abord (tram, lignes fortes), les autres s'y raccrochent
@@ -494,8 +555,9 @@ def bundle(frags, rank, step=8.0, snap=SNAP):
     for fi in order:
         pts = frags[fi][1]
         ds = directions(pts)
+        it = frags[fi][0] in tram
         for (x, y), d in zip(pts, ds):
-            nearest(x, y, d, True)
+            nearest(x, y, d, True, it)
     # 2) chaque tronçon devient une suite de nœuds ; trous comblés par le plus court chemin dans le squelette
     adj = defaultdict(set)
     seqs = []
@@ -503,8 +565,9 @@ def bundle(frags, rank, step=8.0, snap=SNAP):
         pts = frags[fi][1]
         ds = directions(pts)
         seq = []
+        it = frags[fi][0] in tram
         for (x, y), d in zip(pts, ds):
-            n = nearest(x, y, d, True)
+            n = nearest(x, y, d, True, it)
             if not seq or seq[-1] != n:
                 seq.append(n)
         seqs.append((fi, seq))
@@ -546,6 +609,29 @@ def bundle(frags, rank, step=8.0, snap=SNAP):
             else:
                 k += 1
         clean[fi] = out
+    # 2 bis) 4 déc. : axe lissé (les tracés GTFS ondulent de quelques mètres, et chaque ligne s'accroche à des nœuds
+    # un peu différents) : un faisceau qui suit une rue droite est dessiné droit. Nœuds simples seulement (2 voisins),
+    # les carrefours et le tram restent en place.
+    cadj = defaultdict(set)
+    for seq in clean.values():
+        for a, b in zip(seq, seq[1:]):
+            if a != b:
+                cadj[a].add(b); cadj[b].add(a)
+    for _ in range(4):
+        nn = list(nodes)
+        for i, nb in cadj.items():
+            if len(nb) != 2 or ntram[i]:
+                continue
+            u, v = tuple(nb)
+            mx, my = (nodes[u][0] + nodes[v][0]) / 2, (nodes[u][1] + nodes[v][1]) / 2
+            # pas dans les virages francs (angle > 35°) : le coin de rue reste un coin
+            ax, ay = nodes[i][0] - nodes[u][0], nodes[i][1] - nodes[u][1]
+            bx, by = nodes[v][0] - nodes[i][0], nodes[v][1] - nodes[i][1]
+            la, lb = math.hypot(ax, ay), math.hypot(bx, by)
+            if not la or not lb or (ax * bx + ay * by) / (la * lb) < 0.82:
+                continue
+            nn[i] = (nodes[i][0] + 0.6 * (mx - nodes[i][0]), nodes[i][1] + 0.6 * (my - nodes[i][1]))
+        nodes[:] = nn
     # 3) qui passe sur chaque arête du squelette
     edge_lines = defaultdict(set)
     for fi, seq in clean.items():
@@ -617,7 +703,9 @@ def bundle(frags, rank, step=8.0, snap=SNAP):
                 # s > 0 : b à gauche de a
                 score[b] += s; score[a] -= s
         ordered = sorted(ls, key=lambda r: (-score[r], rank[r]))  # de gauche à droite
-        ws = [WGT[r] for r in ordered]
+        # 4 déc. : un trait à sens unique est plus fin : on lui réserve sa vraie largeur (les traits restent collés)
+        mx, my = (nodes[e[0]][0] + nodes[e[1]][0]) / 2, (nodes[e[0]][1] + nodes[e[1]][1]) / 2
+        ws = [WGT[r] * (ONE_W if onew and onew(occ[e][r][0], mx, my) else 1) for r in ordered]
         tot = sum(ws) + GAP * (len(ws) - 1)
         acc = 0.0
         for r, w in zip(ordered, ws):
@@ -842,17 +930,36 @@ def parallel_lines(data, step=8.0, dedupe=45.0, near=14.0, slot_m=10.0, oneway=5
 
     # 2) faisceaux : axe commun et ordre des lignes sur chaque tronçon (voir bundle)
     rank = {r: (0 if R[r].get("m") == 1 else 1 if WGT[r] >= 1 else 2, r) for r in range(len(R))}
-    bund = bundle(frags, rank, step)
+    def onew(fi, x, y):
+        r, _p, dr = frags[fi]
+        og = dir_grid.get((r, 1 - dr))
+        if og is None or (zones and inz(x, y) and stopless(r, dr, x, y)):
+            return False
+        return not any((a - x) ** 2 + (b - y) ** 2 <= oneway ** 2 for a, b in og.near(x, y))
+    tram = {r for r in range(len(R)) if R[r].get("m") == 1}
+    bund = bundle(frags, rank, step, onew=onew, tram=tram)
     out = []
     for fi, (r, _pts, dr) in enumerate(frags):
         if fi not in bund:
             continue
         pts, raw = bund[fi]
         n = len(pts)
-        # transitions douces quand un faisceau se forme ou se défait (moyenne glissante sur ±24 m, deux passes)
+        # transitions douces quand un faisceau se forme ou se défait (moyenne glissante sur ±24 m, deux passes).
+        # 4 déc. : fenêtre mesurée en mètres le long du trait : les nœuds du squelette sont espacés de 8 à 18 m,
+        # une fenêtre de ±3 nœuds lissait jusqu'à ±120 m et rapprochait les lignes voisines (traits qui se chevauchent)
+        cum = [0.0]
+        for i in range(1, n):
+            cum.append(cum[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
         sm = raw
         for _ in range(2):
-            sm = [sum(sm[max(0, i - 3): i + 4]) / len(sm[max(0, i - 3): i + 4]) for i in range(n)]
+            out_s, lo_i, hi_i, acc_s = [], 0, 0, 0.0
+            for i in range(n):
+                while hi_i < n and cum[hi_i] <= cum[i] + 24:
+                    acc_s += sm[hi_i]; hi_i += 1
+                while cum[lo_i] < cum[i] - 24:
+                    acc_s -= sm[lo_i]; lo_i += 1
+                out_s.append(acc_s / (hi_i - lo_i))
+            sm = out_s
         sm = [SIDE * v for v in sm]
         # sens unique : l'autre sens de la ligne ne passe pas à moins de 50 m (lissé pour ignorer les carrefours)
         og = dir_grid.get((r, 1 - dr)) if (r, 1 - dr) in dir_grid else None
@@ -931,6 +1038,7 @@ def finalize(data):
     tram_mode(data)
     text_colors(data)
     user_traces(data)
+    reroutes(data)
     tram_paths(data)
     data.pop("LNX", None)
     occ = [r["s"] for r in data["R"] if r["s"] in OCCAS]
