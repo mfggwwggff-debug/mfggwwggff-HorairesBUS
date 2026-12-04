@@ -1,0 +1,23 @@
+name: Requête OSM (ponctuelle)
+
+# Outil de mise au point : lance une requête Overpass et affiche le résultat dans le journal (rien n'est enregistré).
+on:
+  workflow_dispatch:
+    inputs:
+      q:
+        description: Requête Overpass QL
+        required: true
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Requête
+        env:
+          Q: ${{ inputs.q }}
+        run: |
+          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+            if curl -sf --max-time 180 --data-urlencode "data=$Q" "$u" -o out.json; then break; fi
+          done
+          echo "=====DEBUT====="; cat out.json; echo; echo "=====FIN====="
