@@ -18,6 +18,6 @@ jobs:
           Q: ${{ inputs.q }}
         run: |
           for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
-            if curl -sf --max-time 180 --data-urlencode "data=$Q" "$u" -o out.json; then break; fi
+            if curl -sf --max-time 180 --data-urlencode "data=$Q" "$u" -o out.json && grep -q "\"elements\"" out.json; then break; fi
           done
           echo "=====DEBUT====="; cat out.json; echo; echo "=====FIN====="
