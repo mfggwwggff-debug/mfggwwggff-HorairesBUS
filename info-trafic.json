@@ -1,7 +1,584 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-04T05:43:36Z",
+ "at": "2026-12-04T10:50:23Z",
  "items": [
+  {
+   "id": "363cb97021",
+   "t": "Travaux rue Frédéric et Irène Joliot Curie",
+   "lines": [
+    "U24",
+    "U5"
+   ],
+   "p": "A partir du mardi 08 décembre 2026 jusqu'au mercredi 09 décembre 2026",
+   "start": "2026-12-08",
+   "end": "2026-12-09",
+   "b": [
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MAURIAC",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "2 bis avenue du Général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "2 bis avenue du Général Bonaparte",
+      "k": "avenue du Général Bonaparte|MAURIAC"
+     }
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MAURIAC",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CROIX DU SUD",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "2 bis avenue du Général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "2 bis avenue du Général Bonaparte",
+      "k": "avenue du Général Bonaparte|MAURIAC"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MAURIAC",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "1 bis avenue du général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "1 bis avenue du général Bonaparte",
+      "k": "avenue du général Bonaparte|MAURIAC"
+     }
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MAURIAC",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "1 bis avenue du général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "1 bis avenue du général Bonaparte",
+      "k": "avenue du général Bonaparte|MAURIAC"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "LAVOISIER",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "2 bis avenue du Général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "2 bis avenue du Général Bonaparte",
+      "k": "avenue du Général Bonaparte|LAVOISIER"
+     }
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "LAVOISIER",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CROIX DU SUD",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "2 bis avenue du Général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "2 bis avenue du Général Bonaparte",
+      "k": "avenue du Général Bonaparte|LAVOISIER"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "LAVOISIER",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "1 bis avenue du général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "1 bis avenue du général Bonaparte",
+      "k": "avenue du général Bonaparte|LAVOISIER"
+     }
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "LAVOISIER",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "1 bis avenue du général Bonaparte",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.229535,
+      "lon": 4.008346,
+      "a": "1 bis avenue du général Bonaparte",
+      "k": "avenue du général Bonaparte|LAVOISIER"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DAUPHINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt ARAGO de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DAUPHINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt ARAGO de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DAUPHINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt ARAGO de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DAUPHINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CROIX DU SUD",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt ARAGO de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TOURANGEAUX",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt LEON BLUM de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TOURANGEAUX",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt LEON BLUM de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TOURANGEAUX",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt LEON BLUM de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TOURANGEAUX",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CROIX DU SUD",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt LEON BLUM de la SUB",
+       1
+      ]
+     ]
+    },
+    {
+     "img": "https://prod.deviations.info/carte/grandreims/public/img/87059.jpg"
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-12-04",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": [
+    [
+     "MAURIAC",
+     "Mauriac"
+    ],
+    [
+     "LAVOISIER",
+     "Lavoisier"
+    ],
+    [
+     "DAUPHINE",
+     "Dauphine"
+    ],
+    [
+     "arrêt ARAGO de la SUB",
+     "Arago"
+    ],
+    [
+     "TOURANGEAUX",
+     "Tourangeaux"
+    ],
+    [
+     "arrêt LEON BLUM de la SUB",
+     "Léon Blum"
+    ]
+   ]
+  },
   {
    "id": "7f3421357e",
    "t": "Travaux rue Alfred Gérard à Bezannes",
