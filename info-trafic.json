@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-05T11:10:17Z",
+ "at": "2026-12-05T22:55:19Z",
  "items": [
   {
    "id": "363cb97021",
@@ -1225,117 +1225,6 @@
     [
      "Parc des expos",
      "Parc Expositions"
-    ]
-   ]
-  },
-  {
-   "id": "7e44294f3f",
-   "t": "Téléthon à Pouillon",
-   "lines": [
-    "E1"
-   ],
-   "p": "Le samedi 05 décembre 2026",
-   "start": "2026-12-05",
-   "end": "2026-12-05",
-   "b": [
-    {
-     "l": "E1",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "POUILLON",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "CORMICY",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "Face au 1 rue de l'Hermitage à Pouillon",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.314142,
-      "lon": 3.951088,
-      "a": "1 rue de l'Hermitage à Pouillon",
-      "k": "1 rue de l'Hermitage à Pouillon|POUILLON"
-     }
-    },
-    {
-     "l": "E1",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "POUILLON",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "GARE CLAIRMARAIS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "1 rue de l'Hermitage à Pouillon",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.314882,
-      "lon": 3.950831,
-      "a": "1 rue de l'Hermitage à Pouillon",
-      "k": "rue de l'Hermitage à Pouillon|POUILLON"
-     }
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-30",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "POUILLON",
-     "Pouillon"
     ]
    ]
   },
