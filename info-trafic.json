@@ -1,7 +1,226 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-05T22:55:19Z",
+ "at": "2026-12-06T23:00:24Z",
  "items": [
+  {
+   "id": "9663ecbb48",
+   "t": "Travaux rue de la Gazette à Bezannes",
+   "lines": [
+    "U24"
+   ],
+   "p": "A partir du lundi 14 décembre 2026 jusqu'au vendredi 18 décembre 2026",
+   "start": "2026-12-14",
+   "end": "2026-12-18",
+   "b": [
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DE GAULLE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt BACONNES",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "DE GAULLE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt BACONNES",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MARSILLERS",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "RENAULT",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "rue du Jardin Petit à l'angle chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.22406,
+      "lon": 3.984198,
+      "a": "rue du Jardin Petit à l'angle chemin d'Ormes",
+      "k": "chemin d'Ormes|MARSILLERS"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "MARSILLERS",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "rue du Jardin Petit à l'angle chemin d'Ormes",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.22406,
+      "lon": 3.984198,
+      "a": "rue du Jardin Petit à l'angle chemin d'Ormes",
+      "k": "chemin d'Ormes|MARSILLERS"
+     }
+    },
+    {
+     "l": "U24",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "BEZANNES MAIRIE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "SAINT-BRICE MAIRIE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 3 rue Pierre Salmon",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.219122,
+      "lon": 3.989287,
+      "a": "3 rue Pierre Salmon",
+      "k": "3 rue Pierre Salmon|BEZANNES MAIRIE"
+     }
+    },
+    {
+     "img": "https://prod.deviations.info/carte/grandreims/public/img/87003.jpg"
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-12-07",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "DE GAULLE",
+     "De Gaulle"
+    ],
+    [
+     "arrêt BACONNES",
+     "Baconnes"
+    ],
+    [
+     "MARSILLERS",
+     "Marsillers"
+    ],
+    [
+     "BEZANNES MAIRIE",
+     "Bezannes Mairie"
+    ]
+   ]
+  },
   {
    "id": "363cb97021",
    "t": "Travaux rue Frédéric et Irène Joliot Curie",
