@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-07T11:30:18Z",
+ "at": "2026-12-07T11:35:18Z",
  "items": [
   {
    "id": "9663ecbb48",
@@ -1229,6 +1229,54 @@
    ]
   },
   {
+   "id": "aafe667336",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui",
+   "lines": [
+    "U2"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "Départs C.C. Champfleury non assurés : 12h34 Départs Route de Witry non assurés : 13h27",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-12-07",
+   "c": {
+    "effets": [
+     "non_assure"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": []
+  },
+  {
    "id": "b7827afd48",
    "t": "Véhicule gênant",
    "lines": [
@@ -1262,42 +1310,6 @@
     "nat": "perturbation",
     "cond": false,
     "portee": "lignes",
-    "sur": true
-   },
-   "st": []
-  },
-  {
-   "id": "aafe667336",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui",
-   "lines": [
-    "U2"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "C.C. Champfleury : 12h34 Route de Witry : 13h27",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-07",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
     "sur": true
    },
    "st": []
