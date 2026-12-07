@@ -7124,6 +7124,40 @@
     "sur": true
    },
    "attendu": null
+  },
+  "aafe667336|U5": {
+   "vu": "2026-12-07",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui",
+   "p": "",
+   "lines": [
+    "U5"
+   ],
+   "rt": true,
+   "b": [],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
+  },
+  "aafe667336|U2": {
+   "vu": "2026-12-07",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui",
+   "p": "",
+   "lines": [
+    "U2"
+   ],
+   "rt": true,
+   "b": [],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
