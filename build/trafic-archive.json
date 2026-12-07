@@ -7158,6 +7158,34 @@
     "sur": true
    },
    "attendu": null
+  },
+  "b7827afd48|U1,U24,U8": {
+   "vu": "2026-12-07",
+   "t": "Véhicule gênant",
+   "p": "",
+   "lines": [
+    "U1",
+    "U24",
+    "U8"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "En raison d'un camion couché sur la chaussée, votre ligne ne dessert pas le secteur Boutréaux, dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }

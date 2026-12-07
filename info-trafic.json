@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-07T11:26:46Z",
+ "at": "2026-12-07T11:30:18Z",
  "items": [
   {
    "id": "9663ecbb48",
@@ -1227,6 +1227,44 @@
      "Bezannes Mairie"
     ]
    ]
+  },
+  {
+   "id": "b7827afd48",
+   "t": "Véhicule gênant",
+   "lines": [
+    "U1",
+    "U24",
+    "U8"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "En raison d'un camion couché sur la chaussée, votre ligne ne dessert pas le secteur Boutréaux, dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-12-07",
+   "c": {
+    "effets": [
+     "deviation"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": []
   },
   {
    "id": "aafe667336",
