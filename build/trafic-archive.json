@@ -7408,6 +7408,49 @@
     "sur": true
    },
    "attendu": null
+  },
+  "16eb3530f2|T1,T2": {
+   "vu": "2026-12-08",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "p": "",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "NEUCHATEL : 7h23 - 8h55 - 10h14 - 11h46 - 13h06 - 14h36 - 15h58 - 17h32 - 18h53 - 20h17",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "HOPITAL DEBRE : 6h45 - 9h37 - 12h28 - 15h19 - 18h14",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "GARE TGV : 8h15 - 11h06 - 13h58 - 16h49 - 19h36 - 20h53",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
