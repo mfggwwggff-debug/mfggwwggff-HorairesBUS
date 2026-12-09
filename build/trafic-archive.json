@@ -7451,6 +7451,52 @@
     "sur": true
    },
    "attendu": null
+  },
+  "7231fd8bd2|U22": {
+   "vu": "2026-12-09",
+   "t": "En raison de contraintes d'exploitations les horaires ci-dessous ne seront pas assurés",
+   "p": "",
+   "lines": [
+    "U22"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "departs de neuvillette : 07h17-08h58",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "departs royale: 06h22- 08h07-09h45",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
