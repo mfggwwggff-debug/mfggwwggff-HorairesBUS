@@ -7692,6 +7692,32 @@
     "sur": true
    },
    "attendu": null
+  },
+  "6436beab93|U1": {
+   "vu": "2026-12-10",
+   "t": "Intervention pompiers",
+   "p": "",
+   "lines": [
+    "U1"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Votre bus ne dessert pas le secteur Clémenceau en direction de Centre Commercial Cernay",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
