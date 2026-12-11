@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-11T14:35:19Z",
+ "at": "2026-12-11T16:00:20Z",
  "items": [
   {
    "id": "394e49af75",
@@ -243,7 +243,7 @@
     {
      "r": [
       [
-       "Vendredi 11 décembre:",
+       "Vendredi 11 et samedi 12 décembre :",
        0
       ]
      ]
@@ -304,14 +304,14 @@
    ]
   },
   {
-   "id": "7f3421357e",
+   "id": "d049506c9f",
    "t": "Travaux rue Alfred Gérard à Bezannes",
    "lines": [
     "U24"
    ],
-   "p": "A partir du mardi 08 décembre 2026 jusqu'au vendredi 11 décembre 2026",
+   "p": "A partir du mardi 08 décembre 2026 jusqu'au vendredi 18 décembre 2026",
    "start": "2026-12-08",
-   "end": "2026-12-11",
+   "end": "2026-12-18",
    "b": [
     {
      "l": "U24",
@@ -675,6 +675,9 @@
      }
     },
     {
+     "img": "https://prod.deviations.info/carte/grandreims/public/img/86753.jpg"
+    },
+    {
      "r": [
       [
        "Merci de votre compréhension",
@@ -685,7 +688,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-12-01",
+   "since": "2026-12-11",
    "c": {
     "effets": [
      "deplacement"
