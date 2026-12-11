@@ -7718,6 +7718,32 @@
     "sur": true
    },
    "attendu": null
+  },
+  "6436beab93|U3": {
+   "vu": "2026-12-11",
+   "t": "Intervention pompiers",
+   "p": "",
+   "lines": [
+    "U3"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Suite à un feu de camion poubelle, votre bus est dévié de l'arrêt Romains à l'arrêt Belges, dans les 2 sens",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
