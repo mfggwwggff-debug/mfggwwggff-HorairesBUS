@@ -1,7 +1,195 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-13T02:07:13Z",
+ "at": "2026-12-13T23:00:58Z",
  "items": [
+  {
+   "id": "5fc60a4f80",
+   "t": "Les Féeries de Maison Blanche",
+   "lines": [
+    "U7"
+   ],
+   "p": "Le samedi 19 décembre 2026 à partir de 13h00",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "b": [
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "AVIGNON",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "HOPITAL DEBRE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au droit du 55 avenue d'Epernay",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.240168,
+      "lon": 4.013272,
+      "a": "droit du 55 avenue d'Epernay",
+      "k": "avenue d'Epernay|AVIGNON"
+     }
+    },
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "AVIGNON",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "BOUTREAUX",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au droit du 55 avenue d'Epernay",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.240168,
+      "lon": 4.013272,
+      "a": "droit du 55 avenue d'Epernay",
+      "k": "avenue d'Epernay|AVIGNON"
+     }
+    },
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "SOUVENIR",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "HOPITAL DEBRE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "rue de Rouen, intersection avec l'avenue du 18 juin 1940",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.232882,
+      "lon": 4.017062,
+      "a": "rue de Rouen",
+      "k": "rue de Rouen|SOUVENIR"
+     }
+    },
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "SOUVENIR",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "BOUTREAUX",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "rue de Rouen, intersection avec l'avenue du 18 juin 1940",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.232882,
+      "lon": 4.017062,
+      "a": "rue de Rouen",
+      "k": "rue de Rouen|SOUVENIR"
+     }
+    },
+    {
+     "img": "https://prod.deviations.info/carte/grandreims/public/img/87015.jpg"
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-12-14",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "AVIGNON",
+     "Avignon"
+    ],
+    [
+     "SOUVENIR",
+     "Souvenir"
+    ]
+   ]
+  },
   {
    "id": "63852f48f3",
    "t": "Travaux place d'Estournelles de Constant",
@@ -1427,78 +1615,6 @@
    ]
   },
   {
-   "id": "1539d33ccb",
-   "t": "Travaux de voirie à Treslon",
-   "lines": [
-    "E6"
-   ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
-   "start": "2026-10-19",
-   "end": "2027-04-16",
-   "b": [
-    {
-     "l": "",
-     "r": [
-      [
-       "Forte perturbation sur les horaires de la ligne durant cette période",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "E6",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "TRESLON",
-       1
-      ],
-      [
-       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
-       0
-      ],
-      [
-       "Transport A la Demande",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "horaires",
-     "deviation"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": false
-   },
-   "st": [
-    [
-     "TRESLON",
-     null
-    ]
-   ]
-  },
-  {
    "id": "7f0499f1fe",
    "t": "Report de l'arrêt Folle Peine",
    "lines": [
@@ -1607,6 +1723,78 @@
     [
      "FOLLE PEINE",
      "Folle Peine"
+    ]
+   ]
+  },
+  {
+   "id": "1539d33ccb",
+   "t": "Travaux de voirie à Treslon",
+   "lines": [
+    "E6"
+   ],
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
+   "start": "2026-10-19",
+   "end": "2027-04-16",
+   "b": [
+    {
+     "l": "",
+     "r": [
+      [
+       "Forte perturbation sur les horaires de la ligne durant cette période",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "E6",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TRESLON",
+       1
+      ],
+      [
+       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
+       0
+      ],
+      [
+       "Transport A la Demande",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "horaires",
+     "deviation"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": false
+   },
+   "st": [
+    [
+     "TRESLON",
+     null
     ]
    ]
   },
