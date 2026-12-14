@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-14T11:30:29Z",
+ "at": "2026-12-14T12:20:25Z",
  "items": [
   {
    "id": "5fc60a4f80",
@@ -341,80 +341,7 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "U21"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "A l'arrêt \"Gare TGV\" : départs de 7h27-8h42-9h57-12h27-13h42-14h57-16h12-17h27-18h42-19h57",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Cormontreuil\" : départs de 8h05-9h20-10h35-11h50-13h05-14h20-15h35-16h50-18h05-19h20-20h35",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-14",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"Gare TGV\"",
-     "Gare de Champagne-Ardenne TGV"
-    ],
-    [
-     "\"C.C.Cormontreuil\"",
-     "C.C. Cormontreuil"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U2"
+    "O2"
    ],
    "p": "",
    "start": null,
@@ -431,7 +358,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Route de Witry\" : départs de 7h-8h53",
+       "A l'arrêt \"Gare Centre\" : départs de 7h31-8h42-16h31-17h52",
        0
       ]
      ]
@@ -439,7 +366,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Champfleury\" : départs de 7h58-9h51",
+       "A l'arrêt \"C.C.Cormontreuil\" : départs de 8h07-9h19-17h11-18h31",
        0
       ]
      ]
@@ -482,12 +409,12 @@
    },
    "st": [
     [
-     "\"Route de Witry\"",
-     "Route de Witry"
+     "\"Gare Centre\"",
+     "Gare de Reims - Centre"
     ],
     [
-     "\"C.C.Champfleury\"",
-     "C.C. Champfleury"
+     "\"C.C.Cormontreuil\"",
+     "C.C. Cormontreuil"
     ]
    ]
   },
@@ -576,7 +503,7 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "O2"
+    "U21"
    ],
    "p": "",
    "start": null,
@@ -585,7 +512,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "A l'arrêt \"Gare TGV\" : départs de 7h27-8h42-9h57-12h27-13h42-14h57-16h12-17h27-18h42-19h57",
        0
       ]
      ]
@@ -593,15 +520,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Gare Centre\" : départs de 7h31-8h42-16h31-17h52",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Cormontreuil\" : départs de 8h07-9h19-17h11-18h31",
+       "A l'arrêt \"C.C.Cormontreuil\" : départs de 8h05-9h20-10h35-11h50-13h05-14h20-15h35-16h50-18h05-19h20-20h35",
        0
       ]
      ]
@@ -613,7 +532,7 @@
        1
       ],
       [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
        0
       ]
      ]
@@ -644,89 +563,12 @@
    },
    "st": [
     [
-     "\"Gare Centre\"",
-     "Gare de Reims - Centre"
+     "\"Gare TGV\"",
+     "Gare de Champagne-Ardenne TGV"
     ],
     [
      "\"C.C.Cormontreuil\"",
      "C.C. Cormontreuil"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U1"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l''arrêt \"P+R Thillois\" : départs de 13h09-16h47-18h36",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "A l'arrêt \"C.C.Cernay\" : départs de 12h17-14h04-17h42-19h30",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-14",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "\"C.C.Cernay\"",
-     "C.C. Cernay"
     ]
    ]
   },
@@ -815,7 +657,7 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "U20"
+    "U1"
    ],
    "p": "",
    "start": null,
@@ -824,7 +666,7 @@
     {
      "r": [
       [
-       "lundi 14 décembre :",
+       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
        0
       ]
      ]
@@ -832,7 +674,7 @@
     {
      "r": [
       [
-       "Départs de Gare Clairmarais non assurés: 7h19-8h31-9h43-10h55-12h07-13h19-14h30-15h42-16h54-18h08-19h22",
+       "A l''arrêt \"P+R Thillois\" : départs de 13h09-16h47-18h36",
        0
       ]
      ]
@@ -840,7 +682,7 @@
     {
      "r": [
       [
-       "Départs de Fac des Sciences non assurés: 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h34-18h47-20h",
+       "A l'arrêt \"C.C.Cernay\" : départs de 12h17-14h04-17h42-19h30",
        0
       ]
      ]
@@ -852,7 +694,15 @@
        1
       ],
       [
-       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci pour votre compréhension.",
        0
       ]
      ]
@@ -860,7 +710,7 @@
    ],
    "rt": true,
    "sec": "temps reel",
-   "since": "2026-12-11",
+   "since": "2026-12-14",
    "c": {
     "effets": [
      "non_assure"
@@ -875,12 +725,8 @@
    },
    "st": [
     [
-     "Gare Clairmarais",
-     "Gare Clairmarais"
-    ],
-    [
-     "Fac des Sciences",
-     "Fac des Sciences"
+     "\"C.C.Cernay\"",
+     "C.C. Cernay"
     ]
    ]
   },
@@ -962,6 +808,79 @@
     [
      "\"Royale\"",
      "Royale"
+    ]
+   ]
+  },
+  {
+   "id": "16eb3530f2",
+   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+   "lines": [
+    "U20"
+   ],
+   "p": "",
+   "start": null,
+   "end": null,
+   "b": [
+    {
+     "r": [
+      [
+       "lundi 14 décembre :",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Départs de Gare Clairmarais non assurés: 7h19-8h31-9h43-10h55-12h07-13h19-14h30-15h42-16h54-18h08-19h22",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Départs de Fac des Sciences non assurés: 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h34-18h47-20h",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Conseil déplacement",
+       1
+      ],
+      [
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
+       0
+      ]
+     ]
+    }
+   ],
+   "rt": true,
+   "sec": "temps reel",
+   "since": "2026-12-11",
+   "c": {
+    "effets": [
+     "non_assure"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "Gare Clairmarais",
+     "Gare Clairmarais"
+    ],
+    [
+     "Fac des Sciences",
+     "Fac des Sciences"
     ]
    ]
   },
@@ -2089,6 +2008,118 @@
    ]
   },
   {
+   "id": "7f0499f1fe",
+   "t": "Report de l'arrêt Folle Peine",
+   "lines": [
+    "E5",
+    "O2"
+   ],
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 18 décembre 2026",
+   "start": "2026-10-19",
+   "end": "2026-12-18",
+   "b": [
+    {
+     "l": "E5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "FOLLE PEINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CATHEDRALE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.2478,
+      "lon": 4.034231,
+      "a": "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
+      "k": "rue de Venise|FOLLE PEINE"
+     }
+    },
+    {
+     "l": "O2",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "FOLLE PEINE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "GARE CENTRE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.2478,
+      "lon": 4.034231,
+      "a": "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
+      "k": "rue de Venise|FOLLE PEINE"
+     }
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": [
+    [
+     "FOLLE PEINE",
+     "Folle Peine"
+    ]
+   ]
+  },
+  {
    "id": "391d31b0d6",
    "t": "Travaux rue des Sablières à Champigny",
    "lines": [
@@ -2261,190 +2292,6 @@
    ]
   },
   {
-   "id": "7f0499f1fe",
-   "t": "Report de l'arrêt Folle Peine",
-   "lines": [
-    "E5",
-    "O2"
-   ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 18 décembre 2026",
-   "start": "2026-10-19",
-   "end": "2026-12-18",
-   "b": [
-    {
-     "l": "E5",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "FOLLE PEINE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "CATHEDRALE",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.2478,
-      "lon": 4.034231,
-      "a": "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
-      "k": "rue de Venise|FOLLE PEINE"
-     }
-    },
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "FOLLE PEINE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "GARE CENTRE",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.2478,
-      "lon": 4.034231,
-      "a": "60 mètres avant l'arrêt, au niveau du 86 rue de Venise",
-      "k": "rue de Venise|FOLLE PEINE"
-     }
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": [
-    [
-     "FOLLE PEINE",
-     "Folle Peine"
-    ]
-   ]
-  },
-  {
-   "id": "1539d33ccb",
-   "t": "Travaux de voirie à Treslon",
-   "lines": [
-    "E6"
-   ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
-   "start": "2026-10-19",
-   "end": "2027-04-16",
-   "b": [
-    {
-     "l": "",
-     "r": [
-      [
-       "Forte perturbation sur les horaires de la ligne durant cette période",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "E6",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "TRESLON",
-       1
-      ],
-      [
-       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
-       0
-      ],
-      [
-       "Transport A la Demande",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "horaires",
-     "deviation"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": false
-   },
-   "st": [
-    [
-     "TRESLON",
-     null
-    ]
-   ]
-  },
-  {
    "id": "2f036d5c93",
    "t": "Travaux rue Pierre Maître et rue de Courcelles",
    "lines": [
@@ -2586,6 +2433,78 @@
     [
      "PONT ST BRICE",
      "Pont St Brice"
+    ]
+   ]
+  },
+  {
+   "id": "1539d33ccb",
+   "t": "Travaux de voirie à Treslon",
+   "lines": [
+    "E6"
+   ],
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
+   "start": "2026-10-19",
+   "end": "2027-04-16",
+   "b": [
+    {
+     "l": "",
+     "r": [
+      [
+       "Forte perturbation sur les horaires de la ligne durant cette période",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "E6",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TRESLON",
+       1
+      ],
+      [
+       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
+       0
+      ],
+      [
+       "Transport A la Demande",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "horaires",
+     "deviation"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": false
+   },
+   "st": [
+    [
+     "TRESLON",
+     null
     ]
    ]
   },
@@ -3288,106 +3207,6 @@
    ]
   },
   {
-   "id": "f118b20ae9",
-   "t": "Report de l'arrêt D'Orves vers C.C Cormontreuil",
-   "lines": [
-    "O2",
-    "U5"
-   ],
-   "p": "A partir du lundi 28 septembre 2026 jusqu'au jeudi 31 décembre 2026",
-   "start": "2026-09-28",
-   "end": "2026-12-31",
-   "b": [
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "D'ORVES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "C.C. CORMONTREUIL",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U5",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "D'ORVES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "PARC DES EXPOSITIONS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": [
-    [
-     "D'ORVES",
-     "D'Orves"
-    ]
-   ]
-  },
-  {
    "id": "f168938f84",
    "t": "Report des arrêts Alexandre 1er",
    "lines": [
@@ -3495,6 +3314,106 @@
     [
      "ALEXANDRE 1ER",
      "Alexandre 1er"
+    ]
+   ]
+  },
+  {
+   "id": "f118b20ae9",
+   "t": "Report de l'arrêt D'Orves vers C.C Cormontreuil",
+   "lines": [
+    "O2",
+    "U5"
+   ],
+   "p": "A partir du lundi 28 septembre 2026 jusqu'au jeudi 31 décembre 2026",
+   "start": "2026-09-28",
+   "end": "2026-12-31",
+   "b": [
+    {
+     "l": "O2",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "D'ORVES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "C.C. CORMONTREUIL",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "D'ORVES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": [
+    [
+     "D'ORVES",
+     "D'Orves"
     ]
    ]
   },
