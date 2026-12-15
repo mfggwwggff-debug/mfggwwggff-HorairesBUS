@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-15T16:00:28Z",
+ "at": "2026-12-15T18:25:18Z",
  "items": [
   {
    "id": "5fc60a4f80",
@@ -341,85 +341,20 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "U20"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Mardi 15 et mercredi 16 décembre :",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Départs de Gare Clairmarais non assurés: 7h19-8h31-9h43-10h55-12h07-13h19-14h30-15h42-16h54-18h08-19h22",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Départs de Fac des Sciences non assurés: 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h34-18h47-20h",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-15",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "Gare Clairmarais",
-     "Gare Clairmarais"
-    ],
-    [
-     "Fac des Sciences",
-     "Fac des Sciences"
-    ]
-   ]
-  },
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
     "U6"
    ],
    "p": "",
    "start": null,
    "end": null,
    "b": [
+    {
+     "r": [
+      [
+       "Mercredi 15 décembre :",
+       0
+      ]
+     ]
+    },
     {
      "r": [
       [
@@ -495,7 +430,7 @@
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
    "lines": [
-    "U2"
+    "U20"
    ],
    "p": "",
    "start": null,
@@ -504,7 +439,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Mardi 15 et mercredi 16 décembre :",
        0
       ]
      ]
@@ -512,7 +447,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Route de Witry\" : départs de 16h45-18h38",
+       "Départs de Gare Clairmarais non assurés: 7h19-8h31-9h43-10h55-12h07-13h19-14h30-15h42-16h54-18h08-19h22",
        0
       ]
      ]
@@ -520,7 +455,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Champfleury\" : départs de 15h45-17h42",
+       "Départs de Fac des Sciences non assurés: 7h57-9h09-10h21-11h33-12h45-13h57-15h09-16h21-17h34-18h47-20h",
        0
       ]
      ]
@@ -532,15 +467,7 @@
        1
       ],
       [
-       " : nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci pour votre compréhension.",
+       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
        0
       ]
      ]
@@ -563,12 +490,12 @@
    },
    "st": [
     [
-     "\"Route de Witry\"",
-     "Route de Witry"
+     "Gare Clairmarais",
+     "Gare Clairmarais"
     ],
     [
-     "\"C.C.Champfleury\"",
-     "C.C. Champfleury"
+     "Fac des Sciences",
+     "Fac des Sciences"
     ]
    ]
   },
