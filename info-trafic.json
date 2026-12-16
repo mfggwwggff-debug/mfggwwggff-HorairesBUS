@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-15T18:25:18Z",
+ "at": "2026-12-16T04:00:26Z",
  "items": [
   {
    "id": "5fc60a4f80",
@@ -187,153 +187,6 @@
     [
      "SOUVENIR",
      "Souvenir"
-    ]
-   ]
-  },
-  {
-   "id": "63852f48f3",
-   "t": "Travaux place d'Estournelles de Constant",
-   "lines": [
-    "O2"
-   ],
-   "p": "A partir du mardi 15 décembre 2026 de 21h00 jusqu'au mercredi 16 décembre 2026 à 5h00",
-   "start": "2026-12-15",
-   "end": "2026-12-16",
-   "b": [
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "D'ORVES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "C.C. CORMONTREUIL",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt WILSON de la ligne U4 vers Blancs Monts",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "ALEXANDRE 1ER",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "C.C. CORMONTREUIL",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt COLOMB",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "ALEXANDRE 1ER",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "GARE CENTRE",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt D'ORVES (arrêt provisoire)",
-       1
-      ]
-     ]
-    },
-    {
-     "img": "https://prod.deviations.info/carte/grandreims/public/img/87093.jpg"
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-12-12",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "D'ORVES",
-     "D'Orves"
-    ],
-    [
-     "arrêt WILSON de la ligne U4 vers Blancs Monts",
-     "Wilson"
-    ],
-    [
-     "ALEXANDRE 1ER",
-     "Alexandre 1er"
-    ],
-    [
-     "arrêt COLOMB",
-     "Colomb"
-    ],
-    [
-     "arrêt D'ORVES (arrêt provisoire)",
-     "D'Orves"
     ]
    ]
   },
@@ -1797,12 +1650,12 @@
     "nat": "perturbation",
     "cond": false,
     "portee": "ligne",
-    "sur": false
+    "sur": true
    },
    "st": [
     [
      "TRESLON",
-     null
+     "Treslon"
     ]
    ]
   },
