@@ -8326,6 +8326,34 @@
     "sur": true
    },
    "attendu": null
+  },
+  "23a08383c2|E4,U23,U3": {
+   "vu": "2026-12-17",
+   "t": "Accident de la circulation",
+   "p": "",
+   "lines": [
+    "E4",
+    "U23",
+    "U3"
+   ],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Votre bus ne dessert pas les arrêts Saint André et Ferry, dans les 2 sens.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
