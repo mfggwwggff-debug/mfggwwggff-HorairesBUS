@@ -9075,6 +9075,23 @@
     "sur": true
    },
    "attendu": null
+  },
+  "a6ad259af9|E5": {
+   "vu": "2026-12-18",
+   "t": "Retard : Départ de val de vesle à 18h16 non assuré",
+   "p": "",
+   "lines": [
+    "E5"
+   ],
+   "rt": true,
+   "b": [],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
