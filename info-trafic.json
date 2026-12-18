@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-18T13:47:11Z",
+ "at": "2026-12-18T14:40:22Z",
  "items": [
   {
    "id": "5fc60a4f80",
@@ -1025,15 +1025,15 @@
    ]
   },
   {
-   "id": "7f0499f1fe",
+   "id": "a5e313a57f",
    "t": "Report de l'arrêt Folle Peine",
    "lines": [
     "E5",
     "O2"
    ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 18 décembre 2026",
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au lundi 5 avril 2027",
    "start": "2026-10-19",
-   "end": "2026-12-18",
+   "end": "2027-04-05",
    "b": [
     {
      "l": "E5",
@@ -1116,7 +1116,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-11-11",
+   "since": "2026-12-18",
    "c": {
     "effets": [
      "deplacement"
@@ -1454,14 +1454,14 @@
    ]
   },
   {
-   "id": "2ea8abe072",
+   "id": "7554bca37c",
    "t": "Travaux Bld Charles Arnould et rue de Courcelles",
    "lines": [
     "U3"
    ],
-   "p": "A partir du lundi 12 octobre 2026 jusqu'au 31 décembre 2026",
+   "p": "A partir du lundi 12 octobre 2026 jusqu'au 15 février 2027",
    "start": "2026-10-12",
-   "end": "2026-12-31",
+   "end": "2027-02-15",
    "b": [
     {
      "l": "U3",
@@ -1791,7 +1791,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-11-11",
+   "since": "2026-12-18",
    "c": {
     "effets": [
      "deplacement"
@@ -1836,14 +1836,14 @@
    ]
   },
   {
-   "id": "f9f6989857",
+   "id": "b184fc586f",
    "t": "Travaux rue de Louvois",
    "lines": [
     "U5"
    ],
-   "p": "A partir du jeudi 01 octobre 2026 jusqu'au jeudi 31 decembre 2026",
+   "p": "A partir du jeudi 01 octobre 2026 jusqu'au 8 mars 2027",
    "start": "2026-10-01",
-   "end": "2026-12-31",
+   "end": "2027-03-08",
    "b": [
     {
      "l": "U5",
@@ -2115,7 +2115,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-11-11",
+   "since": "2026-12-18",
    "c": {
     "effets": [
      "deplacement"
