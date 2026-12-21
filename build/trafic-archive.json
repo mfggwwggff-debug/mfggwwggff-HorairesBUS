@@ -9092,6 +9092,88 @@
     "sur": true
    },
    "attendu": null
+  },
+  "0bd9823311|U8": {
+   "vu": "2026-12-22",
+   "t": "Corrida de Bétheny",
+   "p": "Le mardi 29 décembre 2026 à partir de 16h00.",
+   "lines": [
+    "U8"
+   ],
+   "rt": false,
+   "b": [
+    {
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "CHAINE D'OR",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "LA COUTURELLE",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "face à l'arrêt Chaine d'Or vers Thillois Champéa",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "CROIX BAZIN",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "CHAMPEA",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt CROIX BLANDIN",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "mineur",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
