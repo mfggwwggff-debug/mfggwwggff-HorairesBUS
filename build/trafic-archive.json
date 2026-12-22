@@ -9174,6 +9174,23 @@
     "sur": true
    },
    "attendu": null
+  },
+  "a6a4166eb3|U3": {
+   "vu": "2026-12-22",
+   "t": "Suite à un véhicule gênant, votre bus est dévié entre tondeurs et Maurenciennes, dans les 2 sens",
+   "p": "",
+   "lines": [
+    "U3"
+   ],
+   "rt": true,
+   "b": [],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "ligne",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }
