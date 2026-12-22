@@ -377,12 +377,14 @@ table.tt th.na { color: var(--na); }
 /* 4 déc. : info trafic façon RATP (grille des lignes, page par ligne) */
 #tr-grid .lgrid { gap: 14px 12px; margin-bottom: 26px; } /* les pictos d'état débordent de 8 px : on laisse de la place */
 #tr-grid .lbl { margin: 0 0 12px; }
-/* 4 déc. : à l'arrivée sur l'info trafic, les logos d'abord, puis l'état de chaque ligne apparaît l'un après l'autre */
-#tr-grid.trin button.trlv { animation: trlvIn .5s ease both; animation-delay: calc(180ms + var(--i) * 28ms); }
-#tr-grid.trin button.trlv .trp { animation: trpIn .45s var(--spring-pop) both; animation-delay: calc(300ms + var(--i) * 28ms); }
+/* 4 déc. (une seule fois par ouverture depuis le 22 déc.) : sur l'info trafic, les logos d'abord, puis l'état de chaque ligne apparaît l'un après l'autre */
+#tr-grid.trin button.trlv { animation: trlvIn .5s ease both; animation-delay: calc(var(--t0) + 180ms + var(--i) * 28ms); }
+#tr-grid.trin button.trlv .trp { animation: trpIn .45s var(--spring-pop) both; animation-delay: calc(var(--t0) + 300ms + var(--i) * 28ms); }
+#tr-grid button.trnew { animation: trlvIn .5s ease both .25s; }
+#tr-grid button.trnew .trp { animation: trpIn .45s var(--spring-pop) both .35s; }
 @keyframes trlvIn { from { border-color: transparent; } }
 @keyframes trpIn { from { scale: 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #tr-grid.trin button.trlv, #tr-grid.trin button.trlv .trp { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #tr-grid.trin button.trlv, #tr-grid.trin button.trlv .trp, #tr-grid button.trnew, #tr-grid button.trnew .trp { animation: none; } }
 .trok { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 12px 8px; }
 .trok svg { width: min(300px, 82%); height: auto; }
 .trok h3 { margin: 6px 0 0; font: 700 var(--fs-xl)/1.2 var(--font-display); }
@@ -1208,6 +1210,111 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
   .pin-b.bump, .pin-n.tick, .pin-halo, .pin-cv, .pin-sh { animation: none !important; }
   .pin-g i, .pin-tr .fg, .pin-o .rf { transition: none; }
 }
+/* ---------- #79 : revue UX (22 déc.) ---------- */
+/* accueil : recherche fixe, arrêts proches en haut, cartes compactes */
+#homesearch { display: none; flex: none; padding: 2px 16px 8px; }
+body[data-v="accueil"] #homesearch { display: block; }
+#homesearch button { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sunk); color: var(--muted); font-size: 16px; text-align: left; transition: scale .25s var(--spring-pop); }
+#homesearch button:active { scale: .98; }
+#homesearch svg { width: 30px; height: 18px; color: var(--brand); flex: none; }
+#v-accueil .sec-h h2 { font-size: var(--fs-l); }
+.stopcard .sc-o { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: inherit; text-align: left; }
+.stopcard .sc-o .nm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; }
+.stopcard .sc-o b { font: 700 var(--fs-l)/1.2 var(--font-display); }
+.stopcard .sc-o small { color: var(--muted); font-size: var(--fs-m); }
+.stopcard .sc-o svg, .mini + .subline svg { color: var(--muted); flex: none; }
+.stopcard .mini button, .stopcard .mini .endrow { min-height: 44px; padding: 6px 14px; }
+.stopcard .mini .t2 { min-width: 46px; text-align: right; }
+.tripcard .od { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.tripcard .od .odn { font: inherit; color: inherit; margin: 0; }
+.tripcard .big { grid-row: 1 / span 3; font-size: var(--fs-2xl); color: var(--accent-strong); }
+/* passages : une rangée par direction, départs à faire défiler */
+.parow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#pa-when { flex: none; border-radius: 12px; background: var(--surface); }
+#pa-when > summary { font-size: var(--fs-m); font-weight: 600; white-space: nowrap; }
+#pa-when > summary .chev { margin-left: 0; }
+#pa-when[open] { flex: 1 1 100%; } #pa-when[open] > summary .chev { margin-left: auto; }
+#pa-tr { flex: 1 1 0; min-width: 0; }
+.trpill { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--rule)); background: color-mix(in srgb, var(--alert) 7%, var(--surface)); color: var(--ink); font-size: var(--fs-m); font-weight: 600; text-align: left; }
+.trpill .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trpill svg { color: var(--accent-strong); flex: none; }
+#pa-tr .hint { font-size: var(--fs-m); line-height: 1.3; color: var(--muted); }
+.dep { grid-template-columns: minmax(0, 1fr) 196px; gap: 0 8px; padding: 6px 0 6px 10px; min-height: 56px; }
+.dep .open { grid-column: 1; justify-self: stretch; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--fs-b)/1.2 var(--font-display); text-align: left; }
+.dep .open span:last-child { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dep .tt { grid-column: 2; gap: 4px; padding: 0 30px 0 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
+.dep .tt.end { -webkit-mask-image: none; mask-image: none; padding-right: 10px; }
+.dep .chip { min-width: 54px; height: 44px; padding: 0 6px; align-items: center; justify-content: center; gap: 4px; }
+.dep .chip .main { font-size: var(--fs-m); gap: 5px; white-space: nowrap; }
+.dep .chip small { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dep .chip small .late { color: var(--late); font-weight: 700; } .dep .chip.soon small .late { color: inherit; }
+.dep .chip .dotlive, .dep .chip .dottheo { width: 6px; height: 6px; }
+.dep .chip.soon small { opacity: 1; } .dep .chip.soon .dottheo { background: #fff; box-shadow: none; } .dep .chip.soon .dotlive { box-shadow: 0 0 0 1.5px #fff; }
+.dep.ended { padding-right: 12px; grid-template-columns: minmax(0, 1fr) auto; }
+.dep.ended .endt.big { grid-column: 2; align-items: flex-end; text-align: right; } .dep.ended .endt.big b { font-size: var(--fs-m); }
+/* itinéraire : départ et arrivée résumés, trajets compacts */
+#it-sum { display: none; gap: 8px; align-items: center; }
+#it-sum .sumb { flex: 1; min-width: 0; min-height: 52px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sunk); color: inherit; text-align: left; line-height: 1.3; }
+#it-sum .sumb b { display: block; font: 700 var(--fs-l)/1.25 var(--font-display); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#it-sum .sumb small { font-size: var(--fs-m); color: var(--muted); }
+#v-itineraire.sum #it-sum { display: flex; }
+#v-itineraire.sum #f-it, #v-itineraire.sum #it-when { display: none; }
+#v-itineraire { gap: 4px; } #v-itineraire:not(.sum) { gap: 10px; }
+#it-msg:empty, #pa-msg:empty, #li-msg:empty { display: none; }
+.results { gap: 6px; }
+.ithead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-bottom: -2px; }
+.ithead h2 { font-size: var(--fs-b); font-weight: 700; } .ithead h2::first-letter { text-transform: uppercase; }
+.ithead .itmore { align-self: auto; margin: -4px 0; height: 44px; padding: 0 2px; background: none; color: var(--focus); }
+.itnext { padding: 12px 14px; border-radius: 14px; background: var(--sunk); } .itnext b { display: block; font: 700 var(--fs-l)/1.3 var(--font-display); } .itnext span { color: var(--muted); }
+.jc > button.head { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 14px; min-height: 56px; color: inherit; }
+.jc .hx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.jc .times { font-size: var(--fs-xl); line-height: 1.25; }
+.jc .meta { text-align: left; } .jc .meta em { font-style: normal; font-weight: 600; color: var(--accent-strong); }
+.jc .hx .chain { margin-top: 3px; }
+.jc .wt { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; white-space: nowrap; }
+.jc .wt b { display: inline-flex; align-items: center; gap: 6px; font: 700 var(--fs-l)/1.2 var(--font-display); } .jc.sel .wt b { color: var(--accent-strong); }
+.jc .wt small { font-size: var(--fs-s); color: var(--muted); }
+.jc .hchev { color: var(--muted); flex: none; transition: transform .3s var(--ease-out); } .jc.open .hchev { transform: rotate(180deg); }
+.jc.one .tl .trnote { display: none; } .jc.sel .tl { display: none; } .jc.open .tl { display: block; }
+.jc .acts { display: none; flex-direction: column; gap: 4px; padding: 0 12px 10px; } .jc.sel .acts:not(:empty) { display: flex; }
+.jc .acts .btn { width: 100%; margin: 0; }
+.jctr { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 28px; padding: 0 2px; position: relative; border: 0; background: none; color: inherit; font-size: var(--fs-m); text-align: left; }
+.jctr span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .jctr svg { color: var(--accent-strong); flex: none; }
+/* lignes : recherche, une rangée par ligne */
+#li-q { position: relative; } #v-lignes.li-on #li-q { display: none; }
+#li-q svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+#li-q input { height: 48px; padding-left: 42px; border-radius: 14px; font-size: 16px; }
+#li-q input::-webkit-search-cancel-button { -webkit-appearance: none; }
+#v-lignes .lpseg { margin-bottom: 0; }
+.lrow { padding: 6px 4px; min-height: 48px; }
+.lrow > svg { color: var(--muted); flex: none; }
+.ldirs { font-size: var(--fs-b); } .ldirs span { white-space: normal; } .ldirs small { font: 500 var(--fs-s)/1.25 var(--font-body); color: var(--muted); }
+/* Mon bus : temps d'attente d'abord, « Je suis à bord » à droite, temps restant toujours affiché */
+.fhead { gap: 8px; } .fhead .fh-t h2 { font-size: var(--fs-l); line-height: 1.2; }
+.fhead .b9row { flex: none; margin: 0; } .fhead .b9row:empty { display: none; }
+.fhead .b9row .b9 { min-height: 44px; padding: 0 10px; font-size: var(--fs-m); font-weight: 700; color: var(--focus); border-color: var(--focus); }
+.mbtop { gap: 10px; }
+.mbtop > div:empty { display: none; }
+.pd28 { margin-bottom: 0; }
+.mbh .k { font-size: var(--fs-m); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.mbh .r1 b { font-size: var(--fs-xl); }
+.mbh .eta { font-size: var(--fs-3xl); line-height: 1.1; } .mbh .eta.tx { font-size: var(--fs-2xl); }
+.mbh .rest { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.mbh .r2 { font-size: var(--fs-m); }
+.mbh.near .tx { flex: 1; } .mbh.near b { font-size: var(--fs-2xl); }
+.mbh.near .rest { position: relative; z-index: 1; } .mbh.near .rest .eta { color: inherit; }
+@media (max-width: 359px) {
+  .dep { grid-template-columns: minmax(0, 1fr) 138px; }
+  .fhead .fh-s { white-space: nowrap; overflow: hidden; } .fhead .fh-t h2 { font-size: var(--fs-b); }
+  .fhead .b9row .b9 { padding: 0 8px; font-size: var(--fs-s); }
+}
+@media (max-width: 899px) {
+  /* le titre de l'appli laisse sa place au contenu ; il reste dans l'info trafic, et sous le cercle du suivi épinglé (#78) */
+  body:is([data-v="accueil"], [data-v="itineraire"], [data-v="passages"], [data-v="suivi"]) #sheethead { display: none; }
+  body:is([data-v="lignes"], [data-v="plans"]):not(.pincirc) #sheethead { display: none; }
+  body.p32cover:is([data-v="lignes"], [data-v="plans"]):not(.pincirc) .view.on { padding-top: 12px; }
+  .mapctl .grp { display: none; } /* au téléphone, on pince le plan */
+}
 </style>
 </head>
 <body>
@@ -1258,20 +1365,22 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
     <div class="nightbar" id="nightbar" role="status" hidden></div>
     <button type="button" class="netbar" id="netbar" hidden></button>
     <button type="button" class="netbar subbar" id="subbar" hidden></button>
+    <div id="homesearch"><button type="button" id="hs-go"><svg viewBox="0 0 24 24"></svg>Où allez-vous ?</button></div>
     <div class="scroll" id="scroll">
 
       <!-- Accueil -->
       <section class="view" id="v-accueil" aria-label="Accueil">
         <div class="sec" id="trhome"></div>
         <div class="sec" id="near"></div>
-        <div class="sec" id="favstops"></div>
         <div class="sec" id="favtrips"></div>
+        <div class="sec" id="favstops"></div>
         <div class="brandfoot" id="brandfoot"></div>
         <footer class="src" id="src"></footer>
       </section>
 
       <!-- Itinéraire -->
       <section class="view" id="v-itineraire" aria-label="Itinéraire">
+        <div id="it-sum"></div>
         <form id="f-it" class="od" autocomplete="off" onsubmit="return false">
           <div class="stack">
             <div class="picker from"><span class="dot"></span><input class="inp" id="it-from" placeholder="Départ" aria-label="Arrêt de départ" enterkeyhint="next"><div class="sugg" role="listbox"></div></div>
@@ -1295,7 +1404,7 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
               <div class="field"><label for="it-date">Date</label><input type="date" class="inp" id="it-date"></div>
               <div class="field"><label for="it-time">Heure</label><input type="time" class="inp" id="it-time" step="60"></div>
             </div>
-            <button type="button" class="btn ghost" id="it-now">Revenir à maintenant</button>
+            <div class="row"><button type="button" class="btn ghost" id="it-now">Revenir à maintenant</button><button type="button" class="btn primary" id="it-ok">Valider</button></div>
           </div>
         </details>
         <div id="it-msg"></div>
@@ -1308,6 +1417,7 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
           <div class="picker from"><span class="dot"></span><input class="inp" id="pa-stop" placeholder="Choisir un arrêt" aria-label="Arrêt" autocomplete="off" enterkeyhint="search"><div class="sugg" role="listbox"></div></div>
           <button type="button" class="icon-btn star" id="pa-star" aria-pressed="false" aria-label="Ajouter cet arrêt aux favoris" title="Arrêt favori"></button>
         </div>
+        <div class="parow">
         <details class="when" id="pa-when">
           <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span id="pa-whenlbl">Maintenant</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg></summary>
           <div class="whenbody">
@@ -1318,6 +1428,8 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
             <button type="button" class="btn ghost" id="pa-now">Revenir à maintenant</button>
           </div>
         </details>
+        <div id="pa-tr"></div>
+        </div>
         <div id="pa-msg"></div>
         <div id="pa-res"></div>
       </section>
@@ -1325,6 +1437,7 @@ body.pinon .toast { top: calc(var(--sat) + 70px); }
       <!-- Lignes -->
       <section class="view" id="v-lignes" aria-label="Lignes">
         <div class="seg lpseg" role="group" aria-label="Affichage"><button type="button" data-lp="lignes" aria-pressed="true">Lignes</button><button type="button" data-lp="plans" aria-pressed="false">Plans du réseau</button></div>
+        <div id="li-q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="inp" id="li-find" type="search" placeholder="Ligne, terminus ou arrêt" aria-label="Chercher une ligne, un terminus ou un arrêt" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
         <div id="li-grid" class="lgroup"></div>
         <div id="li-head"></div>
         <details class="when" id="li-when">
@@ -2125,7 +2238,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem("grm:" + k
 // pastilles de ligne : logos officiels, déclarés une seule fois dans une feuille de style
 const logoCls = (s) => "ln-" + s.replace(/[^A-Za-z0-9]/g, "");
 (function () { const st = document.createElement("style"); st.textContent = Object.entries(LINE_LOGOS).map(([k, [src, ar]]) => `.${logoCls(k)}{background-image:url(${src});--ar:${ar.toFixed(3)}}`).join("\n"); document.head.appendChild(st); })();
-const TR = { ok: false, items: [], at: null, src: "", byRoute: new Map(), alert: new Set(), lvl: new Map(), filter: null, open: null, zoom: null };
+const TR = { ok: false, items: [], at: null, src: "", byRoute: new Map(), alert: new Set(), lvl: new Map(), filter: null, open: null, zoom: null, seen: null, t0: 0 };
 const badge = (ri, size, noAlert) => {
   const r = net.R[ri], al = !noAlert && TR.alert.has(ri) ? " al" : "";
   const t = esc(r.s + " · " + r.l + (al ? " · info trafic en cours" : ""));
@@ -2788,30 +2901,33 @@ function subCardLine(i) {
   const nb = subNear(i); if (!nb || nb.d > 700) return `<div class="subline">${badge(SUBR, "sm", true)}<span>Tram remplacé par des bus · pas de SUB à cet arrêt</span></div>`;
   return `<button type="button" class="subline" data-openstop="${nb.i}" style="width:100%;border:0;text-align:left">${badge(SUBR, "sm", true)}<span style="flex:1">Tram remplacé : SUB ${nb.i === i ? "à cet arrêt" : "à " + esc(pName(nb.i)) + " · " + walkTxt(nb.d)}</span>${chevR}</button>`;
 }
+// #79 : carte compacte ; toucher le nom ou un horaire ouvre Passages sur cet arrêt (le suivi se lance depuis Passages)
 function stopCard(i, sub) {
-  const gs = nextByLine(i);
-  const star = isFavStop(i);
+  const gs = nextByLine(i), small = [MY.names[pName(i)] ? esc(pName(i)) : "", sub || ""].filter(Boolean).join(" · ");
   return `<div class="card stopcard" data-stop="${i}">
-    <div class="sc-h"><div class="nm"><b>${esc(uName(i))}</b>${sub || MY.names[pName(i)] ? `<small>${[MY.names[pName(i)] ? esc(pName(i)) : "", sub || ""].filter(Boolean).join(" · ")}</small>` : ""}</div>
-      <button type="button" class="icon-btn star" data-favstop="${i}" aria-pressed="${star}" aria-label="${star ? "Retirer des favoris" : "Ajouter aux favoris"}">${starSvg}</button></div>
-    <div class="mini">${gs.length ? byMode(gs, (G) => G.r).map(([mk, mn, L]) => (mk ? `<div class="mgh">${modeHead(mk, mn)}</div>` : "") + L.map((G) => { if (!G.list) return endRowHtml(G); const a = G.list[0], b = G.list[1]; return `<button type="button" data-follow="${a.pat}:${a.k}:${a.off}">${badge(G.r)}<span class="dir">${esc(G.h)}</span><span class="tw"><span class="t1">${dot(a.live)}${waitLabel(a.t, true)}</span>${b ? `<span class="t2">${waitLabel(b.t, true)}</span>` : ""}</span></button>`; }).join("")).join("") : `<div class="none">Aucun départ dans les 2 prochaines heures.</div>`}
-      <button type="button" data-openstop="${i}" style="grid-template-columns:1fr auto;color:var(--focus);font-weight:600;font-size:14px">Tous les passages ${chevR}</button></div>
+    <button type="button" class="sc-o" data-openstop="${i}" aria-label="Tous les passages à ${esc(uName(i))}"><span class="nm"><b>${esc(uName(i))}</b>${small ? `<small>${small}</small>` : ""}</span>${chevR}</button>
+    <div class="mini">${gs.length ? byMode(gs, (G) => G.r).map(([, , L]) => L.map((G) => { if (!G.list) return endRowHtml(G); const a = G.list[0], b = G.list[1]; return `<button type="button" data-openstop="${i}">${badge(G.r)}<span class="dir">${esc(G.h)}</span><span class="tw"><span class="t1">${dot(a.live)}${waitLabel(a.t, true)}</span><span class="t2">${b ? waitLabel(b.t, true) : ""}</span></span></button>`; }).join("")).join("") : `<div class="none">Aucun départ dans les 2 prochaines heures.</div>`}</div>
     ${subCardLine(i)}
   </div>`;
 }
 function tripCardHtml(a, b, k) {
   const iso = parisNow().iso;
-  let next = "";
+  let next = "", logos = "";
   if (inRange(iso)) {
-    const js = planDepart(net, a, b, net.dayIndex(iso), Math.floor(nowMinF()), 1);
-    const j = js.find((x) => x.legs.find((g) => g.type === "ride")?.dep >= nowMinF() - 0.5) || js[0];
+    const ride = (x) => x.legs.find((g) => g.type === "ride");
+    const js = planDepart(net, a, b, net.dayIndex(iso), Math.floor(nowMinF()), 3).filter(ride);
+    const n = Math.max(0, js.findIndex((x) => ride(x).dep >= nowMinF() - 0.5)), j = js[n];
     if (j) {
-      const fr = j.legs.find((g) => g.type === "ride"), est = j.legs.some((g) => g.type === "ride" && net.pats[g.pat].freq);
-      if (net.pats[fr.pat].freq) next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée vers ${hm(j.arr)}</span><span class="big" style="font-size:15px">${freqTxt(net.pats[fr.pat].freq(fr.dep))}</span>`; else
-      next = `<span class="sub">${j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r, "sm")).join(" ")} · arrivée ${est ? "vers " : ""}${hm(j.arr)}</span><span class="big"><span style="display:inline-flex;gap:6px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "départ du bus"}</small></span>`;
+      const fr = ride(j), est = j.legs.some((g) => g.type === "ride" && net.pats[g.pat].freq), f = net.pats[fr.pat].freq;
+      logos = j.legs.filter((g) => g.type === "ride").map((g) => badge(net.pats[g.pat].r)).join("");
+      const meta = j.rides === 1 ? "direct" : j.rides - 1 + " correspondance" + (j.rides > 2 ? "s" : "");
+      if (f) next = `<span class="sub">arrivée vers ${hm(j.arr)}, ${meta}</span><span class="big" style="font-size:15px">${freqTxt(f(fr.dep))}</span>`; else {
+        const more = js.slice(n + 1, n + 3).filter((x) => !net.pats[ride(x).pat].freq).map((x) => hm(x.dep));
+        next = `<span class="sub">${hm(j.dep)} → ${est ? "≈ " : ""}${hm(j.arr)}, ${meta}</span>${more.length ? `<span class="sub">Puis ${more.join(" et ")}</span>` : ""}<span class="big"><span style="display:inline-flex;gap:8px;align-items:center">${dot(fr.live)}${waitLabel(fr.dep, true)}</span><small>${fr.live ? delayTxt(fr.dep, fr.sdep) : "avant le " + (modeOf(net.pats[fr.pat].r) === "tram" ? "tram" : "bus")}</small></span>`;
+      }
     } else next = `<span class="sub">Pas de trajet dans les prochaines heures</span>`;
   }
-  return `<button type="button" class="tripcard" data-trip="${k}"><span class="od">${MY.names[tripKey(pName(a), pName(b))] ? esc(MY.names[tripKey(pName(a), pName(b))]) : `${esc(uName(a))}<span>→</span>${esc(uName(b))}`}</span>${next}</button>`;
+  return `<button type="button" class="tripcard" data-trip="${k}"><span class="od">${logos}${MY.names[tripKey(pName(a), pName(b))] ? `<span class="odn">${esc(MY.names[tripKey(pName(a), pName(b))])}</span>` : `<span class="odn">${esc(uName(a))} → ${esc(uName(b))}</span>`}</span>${next}</button>`;
 }
 function renderHome() {
   if (S.view !== "accueil") return;
@@ -2827,7 +2943,7 @@ function renderHome() {
   $("#near").innerHTML = h;
   // mes arrêts
   const fs = fav.stops.map(findStop).filter((i) => i >= 0);
-  $("#favstops").innerHTML = `<div class="sec-h"><h2>Mes arrêts</h2></div>` + (fs.length ? fs.map((i) => stopCard(i)).join("") : `<div class="note">Touchez l'étoile ${`<span style="display:inline-block;width:16px;vertical-align:-3px">${starSvg}</span>`} d'un arrêt (onglet Passages ou ici) pour le retrouver sur l'accueil avec ses prochains départs.</div>`);
+  $("#favstops").innerHTML = `<div class="sec-h"><h2>Mes arrêts</h2></div>` + (fs.length ? fs.map((i) => stopCard(i)).join("") : `<div class="note">Touchez l'étoile ${`<span style="display:inline-block;width:16px;vertical-align:-3px">${starSvg}</span>`} d'un arrêt dans l'onglet Passages pour le retrouver sur l'accueil avec ses prochains départs.</div>`);
   // mes trajets
   const ft = fav.trips.map(([a, b]) => [findStop(a), findStop(b)]).filter(([a, b]) => a >= 0 && b >= 0);
   $("#favtrips").innerHTML = `<div class="sec-h"><h2>Mes trajets</h2></div>` + (ft.length ? `<div class="card">${ft.map(([a, b], k) => tripCardHtml(a, b, k)).join("")}</div>` : `<div class="note">Dans l'onglet Itinéraire, touchez l'étoile pour garder un trajet ici avec le prochain départ.</div>`);
@@ -2835,16 +2951,23 @@ function renderHome() {
 $("#v-accueil").addEventListener("click", (e) => {
   const t = e.target;
   if (t.closest("#btn-locate")) { locate(() => { renderHome(); fitMe(); }); return; }
-  const fsb = t.closest("[data-favstop]"); if (fsb) { toggleFavStop(+fsb.dataset.favstop); renderHome(); return; }
-  const fo = t.closest("[data-follow]"); if (fo) { const [pi, k, off] = fo.dataset.follow.split(":").map(Number); startFollow(pi, k, todayIdx() + (off ? -1 : 0), +fo.closest("[data-stop]")?.dataset.stop); return; }
   const os = t.closest("[data-openstop]"); if (os) { openPassages(+os.dataset.openstop); return; }
   const trb = t.closest("[data-tr]"); if (trb) { openTrafic({ open: trb.dataset.tr || null }); return; }
   const tr = t.closest("[data-trip]"); if (tr) { const ft = fav.trips.map(([a, b]) => [findStop(a), findStop(b)]).filter(([a, b]) => a >= 0 && b >= 0)[+tr.dataset.trip]; if (ft) { S.from = ft[0]; S.to = ft[1]; fromP.set(S.from); toP.set(S.to); itFollowNow = true; go("itineraire"); } }
 });
 
+// #79 : « Où allez-vous ? » : départ de ma position si elle est connue, on tape directement l'arrivée
+$("#hs-go svg").outerHTML = grmSymbol("", "currentColor");
+$("#hs-go").addEventListener("click", () => {
+  if (ME.pos) { S.from = { kind: "pos", label: "Ma position", lat: ME.pos[0], lon: ME.pos[1] }; fromP.set(S.from); }
+  S.to = null; toP.set(null); itFollowNow = true; S.mode = "dep"; syncMode();
+  location.hash = "itineraire"; route(); // tout de suite : iOS n'ouvre le clavier que dans le geste
+  $("#it-to").focus();
+});
+
 // ---------- Itinéraire ----------
-const fromP = picker($("#it-from").parentNode, (v) => { S.from = v; if (S.to == null) $("#it-to").focus(); else { if (isMobile()) setSheet("half", true); runIt(); } }, { places: true });
-const toP = picker($("#it-to").parentNode, (v) => { S.to = v; if (isMobile()) setSheet("half", true); runIt(); }, { places: true });
+const fromP = picker($("#it-from").parentNode, (v) => { S.from = v; if (S.to == null) $("#it-to").focus(); else { S.itEdit = false; if (isMobile()) setSheet("half", true); runIt(); } }, { places: true });
+const toP = picker($("#it-to").parentNode, (v) => { S.to = v; if (S.from == null) { $("#it-from").focus(); return; } S.itEdit = false; if (isMobile()) setSheet("half", true); runIt(); }, { places: true });
 let itFollowNow = true;
 function setupDT(dateEl, timeEl, cb, onManual) {
   dateEl.min = minIso; dateEl.max = maxIso; dateEl.value = startIso; timeEl.value = toVal(inRange(NOW.iso) ? NOW.min : 7 * 60);
@@ -2853,7 +2976,22 @@ function setupDT(dateEl, timeEl, cb, onManual) {
 }
 setupDT($("#it-date"), $("#it-time"), () => runIt(), () => { itFollowNow = false; });
 $("#it-now").addEventListener("click", () => { itFollowNow = true; S.mode = "dep"; syncMode(); $("#it-when").open = false; runIt(); });
-$("#it-swap").addEventListener("click", () => { [S.from, S.to] = [S.to, S.from]; fromP.set(S.from); toP.set(S.to); runIt(); });
+const itSwap = () => { [S.from, S.to] = [S.to, S.from]; fromP.set(S.from); toP.set(S.to); runIt(); };
+$("#it-swap").addEventListener("click", itSwap);
+$("#it-ok").addEventListener("click", () => { $("#it-when").open = false; S.itEdit = false; runIt(); });
+// #79 : départ, arrivée et heure résumés sur une rangée ; la toucher rouvre les champs
+function itSum() {
+  const on = S.from != null && S.to != null && S.from !== S.to && S.from !== -1 && S.to !== -1 && !S.itEdit, el = $("#it-sum");
+  $("#v-itineraire").classList.toggle("sum", on);
+  if (!on) { el.dataset.html = ""; el.innerHTML = ""; return; }
+  const fv = isFavTrip(S.from, S.to);
+  const html = `<button type="button" class="sumb" aria-label="Modifier le trajet"><b>${esc(vName(S.from))} → ${esc(vName(S.to))}</b><small>${esc($("#it-whenlbl").textContent)}</small></button><button type="button" class="icon-btn" data-sw aria-label="Inverser départ et arrivée">${$("#it-swap").innerHTML}</button><button type="button" class="icon-btn star" data-st aria-pressed="${fv}" aria-label="${fv ? "Retirer ce trajet des favoris" : "Ajouter ce trajet aux favoris"}">${starSvg}</button>`;
+  if (el.dataset.html === html) return;
+  el.innerHTML = html; el.dataset.html = html;
+  $(".sumb", el).onclick = () => { S.itEdit = true; itSum(); if (!itFollowNow) $("#it-when").open = true; };
+  $("[data-sw]", el).onclick = itSwap;
+  $("[data-st]", el).onclick = () => { $("#it-star").click(); itSum(); };
+}
 $("#it-star").addEventListener("click", () => { if (S.from == null || S.to == null) { toast("Choisissez d'abord un départ et une arrivée."); return; } if (isPlace(S.from) || isPlace(S.to)) { toast("Seuls les trajets d'arrêt à arrêt peuvent être enregistrés pour l'instant.", 2600); return; } toggleFavTrip(S.from, S.to); syncItStar(); });
 const syncItStar = () => setStar($("#it-star"), isFavTrip(S.from, S.to));
 const syncMode = () => { $("#it-dep").setAttribute("aria-pressed", S.mode === "dep"); $("#it-arr").setAttribute("aria-pressed", S.mode === "arr"); };
@@ -2875,6 +3013,7 @@ function runIt(noFit) {
   const isToday = iso === parisNow().iso;
   $("#it-whenlbl").textContent = itFollowNow ? "Partir maintenant" : `${S.mode === "dep" ? "Partir à" : "Arriver avant"} ${hm(t)}${isToday ? "" : ", " + fmtDateShort(iso)}`;
   msg.innerHTML = rangeNote(iso);
+  itSum();
   S.journeys = [];
   if (S.from == null || S.to == null) { res.innerHTML = `<div class="empty">Choisissez un départ et une arrivée, ou touchez des arrêts sur le plan.</div>`; drawMap(); return; }
   if (S.from === S.to) { res.innerHTML = `<div class="empty">Le départ et l'arrivée sont le même arrêt.</div>`; drawMap(); return; }
@@ -2886,6 +3025,14 @@ function runIt(noFit) {
   const js = S.mode === "dep" ? planDepart(net, eF, eT, day, t, more ? 6 : 4).slice(0, more ? 6 : 5) : planArrive(net, eF, eT, day, t, more ? 6 : 3);
   if (isPlace(S.from) || isPlace(S.to)) js.forEach(mergeWalks);
   S.journeys = js; S.selJ = S.mode === "arr" ? js.length - 1 : 0; S.itq = { day, isToday };
+  // #79 : plus rien à cette heure : les premiers trajets du prochain jour de service
+  if (!js.length && S.mode === "dep") for (let d = t < 240 ? day : day + 1; d <= day + 3 && d < net.nd; d++) {
+    const nx = planDepart(net, eF, eT, d, 240, more ? 6 : 4).slice(0, more ? 6 : 5).filter((j) => j.legs.some((g) => g.type === "ride"));
+    if (!nx.length) continue;
+    if (isPlace(S.from) || isPlace(S.to)) nx.forEach(mergeWalks);
+    S.journeys = nx; S.selJ = 0; S.itq = { day: d, isToday: isToday && d === day, late: { t, from: day } };
+    renderIt(noFit); return;
+  }
   if (!js.length) { res.innerHTML = `<div class="empty">Aucun trajet trouvé ${S.mode === "dep" ? "après " + hm(t) : "arrivant avant " + hm(t)} le ${fmtDateLong(iso)}. Essayez une autre heure : certaines lignes ne circulent qu'en semaine ou en journée.</div>`; drawMap(); return; }
   renderIt(noFit);
 }
@@ -2910,38 +3057,47 @@ function itMore(dir) {
   S.journeys = [...js, ...add].sort((a, b) => a.dep - b.dep || a.arr - b.arr);
   S.selJ = sel ? S.journeys.findIndex((j) => j.key === sel) : -1;
   renderIt(true);
-  if (dir < 0) $("#it-res").firstElementChild?.scrollIntoView({ block: "nearest" });
+  if (dir < 0) $("#it-res .jc")?.scrollIntoView({ block: "nearest" });
 }
 function renderIt(noFit) {
   const res = $("#it-res"), js = S.journeys, isToday = S.itq ? S.itq.isToday : false;
   const fastest = Math.min(...js.map((j) => j.arr - j.dep)), fewest = Math.min(...js.map((j) => j.rides));
   const mb = (d) => feat("plus") ? `<button type="button" class="btn small ghost itmore" data-more="${d}">${d < 0 ? (S.mode === "dep" ? "Plus tôt" : "Arrivées plus tôt") : (S.mode === "dep" ? "Départs suivants" : "Arrivées plus tard")}</button>` : "";
-  res.innerHTML = mb(-1) + js.map((j, k) => {
-    const tags = [];
-    if (js.length > 1 && j.arr - j.dep === fastest) tags.push(`<span class="tag hot">Le plus rapide</span>`);
-    if (j.rides === fewest && js.some((x) => x.rides > fewest)) tags.push(`<span class="tag">Moins de correspondances</span>`);
+  const q = S.itq, iso = net.isoOf(q.day), tdy = todayIdx(), late = q.late;
+  const dayT = q.day === tdy ? "Aujourd'hui" : (q.day === tdy + 1 ? "demain, " : "") + fmtDateLong(iso);
+  let lateH = "";
+  if (late) {
+    const f = js[0].legs.find((g) => g.type === "ride"), w = q.day === late.from ? "" : q.day === tdy + 1 ? "demain " : fmtDateLong(iso) + " ", veh = modeOf(net.pats[f.pat].r) === "tram" ? "tram" : "bus";
+    lateH = `<div class="itnext"><b>${late.from === tdy && (late.t >= 1080 || late.t < 240) ? "Plus de trajet ce soir" : "Pas de trajet après " + hm(late.t)}</b><span>Le premier ${veh} part ${w}à ${hm(f.dep)}.</span></div>`;
+  }
+  // une info trafic en cours sur une ligne du trajet : rappelée sous le trajet choisi, même replié
+  const trLine = (j) => { const rs = [...new Set(j.legs.filter((g) => g.type === "ride").map((g) => net.pats[g.pat].r))], it = [...new Set(rs.flatMap((r) => TR.byRoute.get(r) || []))]; return it.length ? `<button type="button" class="jctr" data-trlines="${rs.filter((r) => (TR.byRoute.get(r) || []).length).join(",")}">${alertSvg.replace('width="18" height="18"', 'width="16" height="16"')}<span>${it.length === 1 ? esc(it[0].t) : it.length + " infos trafic sur ce trajet"}</span></button>` : ""; };
+  res.innerHTML = lateH + `<div class="ithead"><h2>${esc(dayT)}</h2>${late ? "" : mb(-1)}</div>` + js.map((j, k) => {
+    const nCh = j.rides - 1, rides = j.legs.filter((g) => g.type === "ride"), simple = j.legs.length === 1 && rides.length === 1;
+    const tag = j.rides === fewest && js.some((x) => x.rides > fewest) ? "le moins de correspondances" : js.length > 1 && j.arr - j.dep === fastest && js.some((x) => x.arr - x.dep > fastest + 2) ? "le plus rapide" : "";
     const chain = j.legs.map((g) => g.type === "ride" ? badge(net.pats[g.pat].r) : `<span class="walkico" title="Marche">${walkSvg}${g.dur}′</span>`).join(`<span class="sep"></span>`);
-    const nCh = j.rides - 1;
-    const fr = j.legs.find((x) => x.type === "ride"), est = j.legs.some((x) => x.type === "ride" && net.pats[x.pat].freq);
-    const next = fr && net.pats[fr.pat].freq ? `<div class="next"><span>${esc(net.R[net.pats[fr.pat].r].s)} <b>${freqTxt(net.pats[fr.pat].freq(fr.dep))}</b></span><span style="color:var(--muted);font-size:12.5px">pas d'horaires</span></div>` : fr ? `<div class="next">${dot(fr.live)}<span>${esc(net.R[net.pats[fr.pat].r].s)} ${isToday && fr.dep - nowMinF() > -0.5 && fr.dep - nowMinF() < 59.5 ? (fr.dep - nowMinF() < 0.5 ? "<b>à l'arrêt</b>" : `dans <b>${Math.round(fr.dep - nowMinF())} min</b>`) : `à <b>${hm(fr.dep)}</b>`}</span><span style="color:var(--muted);font-size:12.5px">${fr.live ? delayTxt(fr.dep, fr.sdep) : "horaire théorique"}</span></div>` : "";
-    return `<article class="jc${k === S.selJ ? " sel" : ""}" data-k="${k}">
-      <button type="button" class="head" aria-expanded="${k === S.selJ}">
-        <div class="times">${est ? "≈ " : ""}${hm(j.dep)}<span class="arrow">→</span>${est ? "≈ " : ""}${hm(j.arr)}</div>
-        <div class="dur">${dur(j.arr - j.dep)}</div>
-        <div class="chain">${chain}</div>
-        <div class="meta">${nCh === 0 ? "Direct" : nCh + " correspondance" + (nCh > 1 ? "s" : "")}</div>
-        ${next}
-        ${isToday && TR.net ? jcWarn(j) : ""}
-        ${tags.length ? `<div class="chain" style="grid-column:1/-1">${tags.join("")}</div>` : ""}
+    const fr = rides[0], est = rides.some((x) => net.pats[x.pat].freq), w = fr ? fr.dep - nowMinF() : null;
+    const wt = !fr ? "" : net.pats[fr.pat].freq ? `<span class="wt"><small>${freqTxt(net.pats[fr.pat].freq(fr.dep)).replace(" similaire", "<br>similaire")}</small></span>`
+      : isToday && w > -0.5 && w < 59.5 ? `<span class="wt"><b>${dot(fr.live)}${w < 0.5 ? "à l'arrêt" : Math.round(w) + " min"}</b>${fr.live ? `<small>${delayTxt(fr.dep, fr.sdep)}</small>` : simple ? "" : `<small>avant le ${modeOf(net.pats[fr.pat].r) === "tram" ? "tram" : "bus"}</small>`}</span>` : "";
+    const open = S.openJ === j.key;
+    return `<article class="jc${k === S.selJ ? " sel" : ""}${open ? " open" : ""}${rides.length === 1 && !late ? " one" : ""}" data-k="${k}">
+      <button type="button" class="head" aria-expanded="${open}">
+        ${simple ? badge(net.pats[fr.pat].r) : ""}
+        <span class="hx"><span class="times">${est ? "≈ " : ""}${hm(j.dep)}<span class="arrow">→</span>${est ? "≈ " : ""}${hm(j.arr)}</span>
+        <span class="meta">${dur(j.arr - j.dep)}, ${nCh === 0 ? "direct" : nCh < 0 ? "à pied" : nCh + " correspondance" + (nCh > 1 ? "s" : "")}${tag ? ` · <em>${tag}</em>` : ""}</span>
+        ${simple ? "" : `<span class="chain">${chain}</span>`}${isToday && TR.net ? jcWarn(j) : ""}</span>
+        ${wt}<svg class="hchev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5"/></svg>
       </button>
-      <div class="tl">${isToday ? `<button type="button" class="btn primary guidebtn" data-guide="${k}">${bellSvg.replace('width="40" height="40"', 'width="18" height="18"')}Me guider jusqu'à l'arrivée</button>${feat("partage") ? `<button type="button" class="btn ghost sharebtn" data-share="${k}">${shareSvg}Partager mon trajet</button>` : ""}` : ""}${timeline(j, k)}</div>
+      <div class="acts">${q.isToday || !late ? trLine(j) : ""}${isToday && fr ? `<button type="button" class="btn primary" data-guide="${k}">${bellSvg.replace('width="40" height="40"', 'width="18" height="18"')}Me guider jusqu'à l'arrivée</button>${feat("partage") ? `<button type="button" class="btn ghost sharebtn" data-share="${k}">${shareSvg}Partager mon trajet</button>` : ""}` : ""}</div>
+      <div class="tl">${timeline(j, k)}</div>
     </article>`;
   }).join("") + mb(1);
   res.querySelectorAll("[data-more]").forEach((b) => b.onclick = () => itMore(+b.dataset.more));
   res.querySelectorAll(".jc > .head").forEach((b) => b.addEventListener("click", () => {
-    const k = +b.parentNode.dataset.k; S.selJ = S.selJ === k ? -1 : k;
-    res.querySelectorAll(".jc").forEach((c) => { const on = +c.dataset.k === S.selJ; c.classList.toggle("sel", on); $(".head", c).setAttribute("aria-expanded", on); });
-    drawMap(); if (S.selJ >= 0) fitJourney(S.journeys[S.selJ]);
+    // #79 : toucher un trajet le montre sur le plan et ouvre son détail ; le retoucher referme le détail
+    const k = +b.parentNode.dataset.k, key = S.journeys[k].key, moved = S.selJ !== k; S.selJ = k; S.openJ = S.openJ === key ? null : key;
+    res.querySelectorAll(".jc").forEach((c) => { const on = +c.dataset.k === k; c.classList.toggle("sel", on); c.classList.toggle("open", on && S.openJ === key); $(".head", c).setAttribute("aria-expanded", on && S.openJ === key); });
+    drawMap(); if (moved) fitJourney(S.journeys[k]);
   }));
   res.querySelectorAll("[data-guide]").forEach((b) => b.addEventListener("click", () => startGuide(S.journeys[+b.dataset.guide], S.to)));
   res.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", () => shareText(shareJourneyText(S.journeys[+b.dataset.share], S.to))));
@@ -3023,6 +3179,10 @@ function runPa() {
   const isToday = iso === parisNow().iso;
   $("#pa-whenlbl").textContent = paFollowNow ? "Maintenant" : `À partir de ${hm(t)}${isToday ? "" : ", " + fmtDateShort(iso)}`;
   $("#pa-msg").innerHTML = rangeNote(iso);
+  { // #79 : info trafic de l'arrêt à côté de l'heure
+    const rs = S.paStop == null ? [] : net.pRoutes[S.paStop].filter((r) => (TR.byRoute.get(r) || []).length), it = [...new Set(rs.flatMap((r) => TR.byRoute.get(r)))];
+    $("#pa-tr").innerHTML = S.paStop == null ? "" : it.length ? `<button type="button" class="trpill" data-trlines="${rs.join(",")}">${alertSvg}<span class="tx">${it.length === 1 ? esc(it[0].t) : it.length + " perturbations"}</span>${chevR}</button>` : `<span class="hint">Touchez une heure pour suivre le bus</span>`;
+  }
   if (S.paStop == null) { res.innerHTML = `<div class="empty">Choisissez un arrêt, ou touchez-en un sur le plan.</div>`; drawMap(); return; }
   if (!inRange(iso)) { res.innerHTML = ""; drawMap(); return; }
   const day = net.dayIndex(iso);
@@ -3040,7 +3200,7 @@ function runPa() {
   // aujourd'hui : lignes/sens dont le service est terminé (ou absent aujourd'hui) à cet arrêt
   const ended = isToday ? endedLines(S.paStop, gs, day, Math.max(t0, 0), 180) : [];
   const endRow = (G) => `
-    <div class="dep ended">${badge(G.r, "lg")}<div class="dir">→ ${esc(G.h)}<small>${esc(net.R[G.r].l)}</small></div>
+    <div class="dep ended"><button type="button" class="open" data-r="${G.r}" data-d="${G.dir}" aria-label="Fiche horaire de la ligne ${esc(net.R[G.r].s)} vers ${esc(G.h)}">${badge(G.r)}<span class="dir">${esc(G.h)}</span></button>
       <div class="endt big"><b>${G.end}</b><small>${G.sub}</small></div>
     </div>`;
   if (!gs.length && !ended.length) { res.innerHTML = devStopBlock(S.paStop, day, t0, isToday) + `<div class="empty">Aucun passage dans les 3 heures après ${hm(t0)} le ${fmtDateLong(iso)}.</div>`; drawMap(); return; }
@@ -3049,12 +3209,12 @@ function runPa() {
   const scr = new Map();
   if (PA_SCR.stop === S.paStop && PA_SCR.view === S.view) res.querySelectorAll(".dep .tt[data-k]").forEach((e) => { if (e.scrollLeft) scr.set(e.dataset.k, e.scrollLeft); });
   if (!feat("pliage") && MFOLD.stop !== S.paStop) { MFOLD.clear(); MFOLD.stop = S.paStop; } // sans « Mémoire de l'affichage » : tout redéplié à chaque arrêt
-  res.innerHTML = subBlock(S.paStop, day, t0, isToday) + devStopBlock(S.paStop, day, t0, isToday) + trNoteFor(net.pRoutes[S.paStop]).replace('class="trnote"', 'class="trnote" style="margin-bottom:10px"') + `<div class="legend-dots" style="margin:0 0 10px"><span>${dot(true)}temps réel</span><span>${dot(false)}horaire théorique</span><span>Touchez un horaire pour suivre le bus</span></div><div class="deps">` + byMode([...gs, ...ended], (g) => g.r).map(([mk, mn, L]) => `<div class="mgrp${mk && MFOLD.has(mk) ? " fold" : ""}">${mk ? modeFoldBtn(mk, mn, L.map((g) => g.r)) : ""}<div class="mbody">` + L.map((g) => g.list ? `
-    <div class="dep">${badge(g.r, "lg")}<div class="dir">→ ${esc(g.h)}<small>${esc(net.R[g.r].l)}</small></div>
-      <div class="tt" data-k="${g.r}|${esc(g.h)}">${g.list.map((x, k) => { const w = x.t - nowF; if (x.na) return `<button type="button" class="chip na" data-follow="${x.pat}:${x.k}:${x.off}" title="Départ de ${hm(x.st)} supprimé (info trafic)"><span class="main"><s>${hm(x.st)}</s></span><small>SUPPRIMÉ</small></button>`; return `<button type="button" class="chip${k === 0 && isToday && w <= 15 && w > -1 ? " soon" : ""}" data-follow="${x.pat}:${x.k}:${x.off}" title="${x.live ? "Temps réel, passage à " + hm(x.t) : "Horaire théorique, passage à " + hm(x.t)}"><span class="main">${dot(x.live)}${waitLabel(x.t, isToday)}</span>${x.live && Math.round(x.t) !== Math.round(x.st) ? `<small>${delayTxt(x.t, x.st)}</small>` : isToday && w >= 59.5 ? "" : isToday ? `<small>${hm(x.t)}</small>` : ""}</button>`; }).join("")}</div>
-      <button type="button" class="linkbtn open" data-r="${g.r}" data-d="${g.dir}">Fiche horaire de la ligne ${esc(net.R[g.r].s)} ${chevR}</button>
+  res.innerHTML = subBlock(S.paStop, day, t0, isToday) + devStopBlock(S.paStop, day, t0, isToday) + `<div class="deps">` + byMode([...gs, ...ended], (g) => g.r).map(([mk, mn, L]) => `<div class="mgrp${mk && MFOLD.has(mk) ? " fold" : ""}">${mk ? modeFoldBtn(mk, mn, L.map((g) => g.r)) : ""}<div class="mbody">` + L.map((g) => g.list ? `
+    <div class="dep"><button type="button" class="open" data-r="${g.r}" data-d="${g.dir}" aria-label="Fiche horaire de la ligne ${esc(net.R[g.r].s)} vers ${esc(g.h)}">${badge(g.r)}<span class="dir">${esc(g.h)}</span></button>
+      <div class="tt" data-k="${g.r}|${esc(g.h)}">${g.list.map((x, k) => { const w = x.t - nowF; if (x.na) return `<button type="button" class="chip na" data-follow="${x.pat}:${x.k}:${x.off}" title="Départ de ${hm(x.st)} supprimé (info trafic)"><span class="main"><s>${hm(x.st)}</s></span><small>SUPPRIMÉ</small></button>`; return `<button type="button" class="chip${k === 0 && isToday && w <= 15 && w > -1 ? " soon" : ""}" data-follow="${x.pat}:${x.k}:${x.off}" title="${x.live ? "Temps réel, " + delayTxt(x.t, x.st) + ", passage à " + hm(x.t) : "Horaire théorique, passage à " + hm(x.t)}">${(() => { const lb = waitLabel(x.t, isToday), at = hm(x.t), d = x.live ? Math.round(x.t - x.st) : 0, dl = d ? ` <span class="late">${d > 0 ? "+" + d : d}</span>` : ""; return lb === at ? `<span class="main">${dot(x.live)}${at}</span>${dl ? `<small>${dl}</small>` : ""}` : `<span class="main">${lb}</span><small>${dot(x.live)}${at}${dl}</small>`; })()}</button>`; }).join("")}</div>
     </div>` : endRow(g)).join("") + `</div></div>`).join("") + `</div>`;
-  res.querySelectorAll(".dep .tt[data-k]").forEach((e) => { const v = scr.get(e.dataset.k); if (v) e.scrollLeft = v; });
+  // #79 : le dégradé de droite disparaît une fois la rangée défilée jusqu'au dernier passage
+  res.querySelectorAll(".dep .tt[data-k]").forEach((e) => { const v = scr.get(e.dataset.k); if (v) e.scrollLeft = v; const f = () => e.classList.toggle("end", e.scrollLeft + e.clientWidth >= e.scrollWidth - 32); f(); e.addEventListener("scroll", f, { passive: true }); });
   PA_SCR.stop = S.paStop; PA_SCR.view = S.view;
   res.querySelectorAll(".mfold").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.mode, g = b.parentElement, f = !g.classList.contains("fold"); g.classList.toggle("fold", f); b.setAttribute("aria-expanded", !f); if (f) MFOLD.add(k); else MFOLD.delete(k); store.set("modeFold", feat("pliage") ? [...MFOLD] : []); }));
   res.querySelectorAll(".open").forEach((b) => b.addEventListener("click", () => { S.line = +b.dataset.r; S.dir = +b.dataset.d; $("#li-date").value = $("#pa-date").value; $("#li-time").value = $("#pa-time").value; go("lignes"); }));
@@ -3285,9 +3445,28 @@ function lineDirs(ri) {
   LDIRS.set(ri, out);
   return out;
 }
+let _lst = null;
+const LSTOPS = () => { // arrêts desservis par chaque ligne (pour la recherche)
+  if (_lst && _lst.np === net.P.length) return _lst;
+  _lst = new Map(net.R.map((_, i) => [i, []])); _lst.np = net.P.length;
+  net.pRoutes.forEach((rs, i) => rs.forEach((r) => _lst.get(r)?.push({ n: norm(pName(i) + " " + (MY.names[pName(i)] || "")), name: uName(i) })));
+  return _lst;
+};
+$("#li-find").addEventListener("input", () => buildGrid());
+$("#li-find").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 function buildGrid() {
   // 4 déc. : liste logo + directions, sans l'état du trafic (il est dans l'onglet Info trafic)
-  $("#li-grid").innerHTML = lineGroups().map(([n, ids, m]) => groupLbl(n, m) + `<div class="llist">${ids.map((i) => `<button type="button" class="lrow" data-r="${i}" aria-label="Ligne ${esc(net.R[i].s)} : ${esc(lineDirs(i).join(" ; "))}">${badge(i, "lg", true)}<span class="ldirs">${lineDirs(i).map((t) => `<span>${esc(t)}</span>`).join("")}</span></button>`).join("")}</div>`).join("");
+  // #79 : une rangée par ligne, recherche par ligne, terminus ou arrêt desservi
+  const q = norm($("#li-find").value), ws = q.split(" ").filter(Boolean), via = new Map();
+  const ok = (i) => {
+    if (!ws.length) return true;
+    const code = norm(net.R[i].s); if (code === q || (ws.length === 1 && code.startsWith(q))) return true;
+    const t = norm(lineDirs(i).join(" ")); if (ws.every((w) => t.includes(w))) return true;
+    const st = LSTOPS().get(i).find((x) => ws.every((w) => x.n.includes(w))); if (st && q.length > 1) { via.set(i, st.name); return true; }
+    return false;
+  };
+  const gs = lineGroups().map(([n, ids, m]) => [n, ids.filter(ok), m]).filter(([, ids]) => ids.length);
+  $("#li-grid").innerHTML = gs.map(([n, ids, m]) => groupLbl(n, m) + `<div class="llist">${ids.map((i) => `<button type="button" class="lrow" data-r="${i}" aria-label="Ligne ${esc(net.R[i].s)} : ${esc(lineDirs(i).join(" ; "))}">${badge(i, "lg", true)}<span class="ldirs"><span>${lineDirs(i).map(esc).join(" ⇄ ")}</span>${via.has(i) ? `<small>Dessert ${esc(via.get(i))}</small>` : ""}</span>${chevR}</button>`).join("")}</div>`).join("") || `<div class="empty">Aucune ligne ne correspond.</div>`;
 }
 buildGrid();
 // 15 nov. : glissement entre la liste des lignes et la page d'une ligne (comme une page qu'on pousse sur iPhone :
@@ -3315,13 +3494,14 @@ function liBack() {
 window.addEventListener("popstate", (e) => {
   const st = e.state || {}, v = (location.hash || "#accueil").slice(1);
   const wantL = st.sub === "li" ? st.r : null, wantT = st.sub === "tr" ? st.r : null;
+  if (performance.now() - goAt < 400) return; // changement d'onglet demandé par l'appli (go) : la ligne est déjà choisie
   if (v !== S.view) { // autre onglet : route() suit (hashchange), avec la bonne page de ligne
     if (v === "lignes") S.line = wantL;
     if (v === "trafic") TR.filter = wantT != null ? [wantT] : null;
     return;
   }
   if (v === "lignes" && wantL !== S.line) liSlide(wantL != null, () => { S.line = wantL; S.dir = 0; runLi(); }, () => { if (wantL != null) fitLine(wantL); else { fitHome(); drawMap(); } });
-  if (v === "trafic" && wantT !== (TR.filter ? TR.filter[0] : null)) liSlide(wantT != null, () => { TR.filter = wantT != null ? [wantT] : null; TR.open = null; TR.zoom = null; if (wantT == null) TR.anim = true; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { if (wantT != null) fitLine(wantT); else fitHome(); drawMap(); }, $("#v-trafic"));
+  if (v === "trafic" && wantT !== (TR.filter ? TR.filter[0] : null)) liSlide(wantT != null, () => { TR.filter = wantT != null ? [wantT] : null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { if (wantT != null) fitLine(wantT); else fitHome(); drawMap(); }, $("#v-trafic"));
 });
 function linePats(ri, dir) { return net.pats.map((p, i) => [p, i]).filter(([p]) => p.r === ri && p.dir === dir); }
 function runLi() {
@@ -3901,12 +4081,12 @@ function renderFollow() {
     MB.key = ""; MB.lastNext = -1;
     // la ligne affichée commence un arrêt avant le bus (ou avant l'arrêt de montée s'il est plus tôt)
     MB.first = 0; // #25 : toute la course depuis le terminus de départ (la liste reste calée sur le bus)
-    el.innerHTML = `<div class="mbtop" id="mb-top"><div class="fhead"><button type="button" class="icon-btn" id="fo-back" aria-label="Retour">${backSvg}</button><button type="button" class="icon-btn" id="fo-close" aria-label="Quitter le plein écran">${closeSvg}</button>${badge(p.r, "lg")}<div class="fh-t"><span class="fh-k">${S.guide ? "GUIDAGE" : modeOf(p.r) === "tram" ? "MON TRAM" : "MON BUS"}</span><h2>→ ${esc(p.h)}</h2><span class="fh-s" id="mb-status"></span><span class="b9row" id="mb-b9"></span></div></div>
+    el.innerHTML = `<div class="mbtop" id="mb-top"><div class="fhead"><button type="button" class="icon-btn" id="fo-back" aria-label="Retour">${backSvg}</button><button type="button" class="icon-btn" id="fo-close" aria-label="Quitter le plein écran">${closeSvg}</button>${badge(p.r, "lg")}<div class="fh-t">${S.guide ? `<span class="fh-k">GUIDAGE</span>` : ""}<h2>→&nbsp;${esc(p.h)}</h2><span class="fh-s" id="mb-status"></span></div><span class="b9row" id="mb-b9"></span></div>
       <div id="gd-card"></div>
       <div id="mb-banner"></div>
-      <div id="mb-pd"></div>
       <div id="mb-sc"></div>
-      <div id="mb-hero"></div>${dv ? `<button type="button" class="mbdev" data-devtr="${esc(dv.rec.info)}:${p.r}"><span class="dvi">${coneSvg}</span><span class="dvx"><b>Déviation :</b> ${esc(devReason(dv.rec.t))}, votre ${modeOf(p.r) === "tram" ? "tram" : "bus"} ne dessert pas ${nSk} arrêt${nSk > 1 ? "s" : ""}</span>${chevR}</button>` : ""}</div>
+      <div id="mb-hero"></div>
+      <div id="mb-pd"></div>${dv ? `<button type="button" class="mbdev" data-devtr="${esc(dv.rec.info)}:${p.r}"><span class="dvi">${coneSvg}</span><span class="dvx"><b>Déviation : ${nSk} arrêt${nSk > 1 ? "s" : ""} non desservi${nSk > 1 ? "s" : ""}</b></span>${chevR}</button>` : ""}</div>
       <div class="mbt" id="mb-track" style="--c:${R.c};--ct:${R.t}">
         <div class="mbt-rail" style="top:${ROWH / 2}px;height:${yOf(p.nS - 1) - ROWH / 2}px"></div>
         ${dv ? `<div class="mbt-dev" style="top:${yOf(Math.max(0, gA))}px;height:${yOf(Math.min(p.nS - 1, dv.i1)) - yOf(Math.max(0, gA))}px"></div>` : ""}
@@ -3936,7 +4116,7 @@ function renderFollow() {
   const delay = Math.round(st.at(Math.min(nS - 1, next)) - st.sched(Math.min(nS - 1, next)));
   // pas de bouton quand le départ du terminus est encore loin (plus de 10 min)
   const b9 = isNA(pi, k, dk) || st.gps || st.state === "done" || (st.state === "before" && st.dp(0) - st.t > 10) || !feat("gps") || !feat("dedans") ? "" : BOARD.claim ? `<span class="b9 wait"><i class="b9spin"></i>Calage…</span>` : `<button type="button" class="b9" data-board>Je suis à bord</button>`;
-  $("#mb-status").innerHTML = isNA(pi, k, dk) ? `<span class="nast">Supprimé · info trafic</span>` : (st.gps ? `<i class="gpsdot"></i>À bord · position GPS${delay >= 1 ? " · retard " + delay + " min" : ""}` : `${dot(st.live)}${st.live ? `Temps réel · ${delay >= 1 ? "retard " + delay + " min" : delay <= -1 ? "avance " + -delay + " min" : "à l'heure"}` : "Horaire théorique (position estimée)"}`);
+  $("#mb-status").innerHTML = isNA(pi, k, dk) ? `<span class="nast">Supprimé · info trafic</span>` : (st.gps ? `<i class="gpsdot"></i>À bord · position GPS${delay >= 1 ? " · retard " + delay + " min" : ""}` : `${dot(st.live)}${st.live ? `Temps réel · ${delay >= 1 ? "retard " + delay + " min" : delay <= -1 ? "avance " + -delay + " min" : "à l'heure"}` : "Horaire théorique"}`);
   { const h9 = b9; const e9 = $("#mb-b9"); if (e9 && e9.dataset.html !== h9) { e9.innerHTML = h9; e9.dataset.html = h9; } };
   // ligne : arrêts passés, arrêt suivant, bus
   // en attente au terminus ou à un arrêt : bus immobile sur l'arrêt, halo lent, étiquette ; en route : chevrons
@@ -3981,6 +4161,9 @@ function renderFollow() {
   const target = dest ?? nS - 1;
   const left = target - next;
   let hero;
+  // #79 : temps restant jusqu'à la descente, affiché tout le long du trajet (même à l'approche ou à l'arrêt)
+  const rem = Math.max(0, Math.round(st.at(target) - t)), remT = dest != null && st.state === "running" && target >= next ? (rem < 1 ? "approche" : rem < 60 ? rem + " min" : dur(rem)) : null;
+  const rest = remT ? `<span class="rest"><span class="k">Temps restant</span><span class="eta${rem < 1 ? " tx" : ""}">${remT}</span></span>` : "";
   const boarding = from != null && st.pos < from - 0.02 && st.state !== "done";
   if (boarding) {
     // le bus n'est pas encore à l'arrêt de montée
@@ -3988,10 +4171,10 @@ function renderFollow() {
     const prog = Math.max(0, Math.min(1, (st.pos - MB.first) / Math.max(0.01, from - MB.first)));
     hero = `<div class="mbh"><div class="r1"><div class="c"><span class="k">Votre ${modeOf(p.r) === "tram" ? "tram" : "bus"} arrive à</span><b>${esc(qName(p.stops[from]))}</b></div><span class="eta">${w < 0.6 ? "approche" : w < 59.5 ? Math.round(w) + " min" : hm(st.dp(from))}</span></div>
       <div class="pg"><i style="width:${Math.round(prog * 100)}%;background:${R.c}"></i></div>
-      <div class="r2"><span>${away == null ? "Départ du terminus à " + hm(st.dp(0)) : away <= 1 ? "Il arrive à votre arrêt" : "Il est à " + away + " arrêts"}</span><span>${dest != null ? "Descente : <b>" + esc(qName(p.stops[dest])) + "</b>" : "départ " + hm(st.dp(from))}</span></div></div>`;
+      <div class="r2"><span>${away == null ? "Départ à " + hm(st.dp(0)) : away <= 1 ? "Il arrive à votre arrêt" : "Il est à " + away + " arrêts"}</span><span>${dest != null ? "Descente : <b>" + esc(qName(p.stops[dest])) + "</b>" : "départ " + hm(st.dp(from))}</span></div></div>`;
   } else if (near) {
     const cs = connsAt(net.Q[p.stops[next]][0], st.at(next), p.r, 4);
-    hero = `<div class="mbh near" style="--c:${R.c};--ct:${R.t}"><div class="wv"><i></i><i></i><i></i><span>${busPicto(R.c, p.r)}</span></div><div class="tx"><span class="k">Arrivée imminente</span><b>${esc(qName(p.stops[next]))}</b><span>${st.at(next) - t < 0.5 ? "à l'approche" : "dans moins d'une minute"}${cs.length ? ` · ${cs.length} correspondance${cs.length > 1 ? "s" : ""}` : ""}</span></div></div>
+    hero = `<div class="mbh near" style="--c:${R.c};--ct:${R.t}"><div class="wv"><i></i><i></i><i></i><span>${busPicto(R.c, p.r)}</span></div><div class="tx"><span class="k">Arrivée imminente</span><b>${esc(qName(p.stops[next]))}</b><span>${st.at(next) - t < 0.5 ? "à l'approche" : rest ? "dans moins d'1 min" : "dans moins d'une minute"}${cs.length && !rest ? ` · ${cs.length} correspondance${cs.length > 1 ? "s" : ""}` : ""}</span></div>${rest}</div>
       ${cs.length ? `<div class="crs">${connRows(cs)}</div>` : ""}`;
   } else {
     const k1 = st.state === "before" ? "Départ du terminus" : st.state === "done" ? "Course terminée" : st.atStop ? "À l'arrêt" : "Prochain arrêt";
@@ -3999,9 +4182,10 @@ function renderFollow() {
     const big = st.state === "done" ? hm(st.at(nS - 1)) : st.atStop ? "maintenant" : eta < 0.6 ? "approche" : eta < 59.5 ? Math.round(eta) + " min" : hm(st.at(next));
     const start = from ?? 0, prog = Math.max(0, Math.min(1, (st.pos - start) / Math.max(0.01, target - start)));
     const tl = target < next && st.state !== "before" ? (dest != null ? "arrêt dépassé" : "") : `${left <= 0 ? "prochain arrêt" : left + 1 + " arrêts"} · ${Math.max(0, Math.round(st.at(target) - t))} min`;
-    hero = `<div class="mbh"><div class="r1"><div class="c"><span class="k">${k1}</span><b>${esc(qName(p.stops[next]))}</b></div><span class="eta">${big}</span></div>
+    const kx = rest && !st.atStop ? `${k1}, ${eta < 0.6 ? "à l'approche" : eta < 59.5 ? "dans " + Math.round(eta) + " min" : "à " + hm(st.at(next))}` : k1;
+    hero = `<div class="mbh"><div class="r1"><div class="c"><span class="k">${kx}</span><b>${esc(qName(p.stops[next]))}</b></div>${rest || `<span class="eta${/\d/.test(big) ? "" : " tx"}">${big}</span>`}</div>
       <div class="pg"><i style="width:${Math.round(prog * 100)}%;background:${R.c}"></i></div>
-      <div class="r2"><span>${dest != null ? "Descente" : "Terminus"} : <b>${esc(qName(p.stops[target]))}</b></span><span>${st.state === "done" ? "arrivé" : tl}</span></div></div>`;
+      <div class="r2"><span>${dest != null ? "Descente" : "Terminus"} : <b>${esc(qName(p.stops[target]))}</b></span><span>${st.state === "done" ? "arrivé" : rest ? tl.split(" · ")[0] : tl}</span></div></div>`;
   }
   // #24 : départ non assuré → à la place, le prochain départ assuré de la même ligne et direction
   const naTrip = isNA(pi, k, dk);
@@ -4060,7 +4244,9 @@ function renderFollow() {
     // #45 : jamais de carte du haut masquée sans scène à la place
     if (!host.dataset.k && !host.dataset.out) { host.classList.remove("open"); const h = $("#mb-hero"); if (h) h.classList.remove("hid28"); }
   } }
-  { const c = st.state === "running" && !scC ? coAt(pi, next) : null, h28 = c && !isNA(pi, k, dk) ? pd28Html(c) : "", e28 = $("#mb-pd"); if (e28 && e28.dataset.html !== h28) { e28.innerHTML = h28; e28.dataset.html = h28; } }
+  // #79 : « Par où descendre » seulement une fois à bord ; avec une descente choisie, c'est elle (et plus l'arrêt suivant)
+  const onB = st.gps || (dest != null && st.state === "running" && (from == null || st.pos >= from - 0.02));
+  { const c = onB && st.state === "running" && !scC && (dest == null || dest >= next) ? coAt(pi, dest ?? next) : null, h28 = c && !isNA(pi, k, dk) ? pd28Html(c) : "", e28 = $("#mb-pd"); if (e28 && e28.dataset.html !== h28) { e28.innerHTML = h28; e28.dataset.html = h28; } }
   if (dest != null && st.gps && !isNA(pi, k, dk) && ((st.state === "running" && next === dest && !st.atStop && st.at(dest) - t <= 1.1) || (st.atStop && st.i === dest))) {
     const k28 = [pi, k, dk, dest].join(":"), c = !A28.seen.has(k28) && !(scC && scC.i === dest) ? coAt(pi, dest) : null; // déjà montré dans la page en plein écran
     if (c) { A28.seen.add(k28); openA28(c, true); }
@@ -4290,7 +4476,7 @@ function pinShow(s, after) {
     el.dataset.s = "dot"; b.style.clipPath = pinClip(dot);
     PIN.t.push(setTimeout(() => { el.dataset.s = "gone"; }, reduceMotion ? 0 : 230));
     PIN.t.push(setTimeout(() => { el.hidden = true; PIN.st = "hide"; pinOn(false); if (after) after(); }, reduceMotion ? 120 : 520));
-    PIN.st = "hide"; return;
+    PIN.st = "hide"; document.body.classList.remove("pincirc"); return;
   }
   pinOn(s !== "circle");
   if (prev === "hide") {
@@ -4348,7 +4534,7 @@ function pinUpd() {
     if (d.passed && (!d.arrived || Date.now() - PIN.arr > 60000)) { pinStop("Suivi terminé"); return; }
   }
   pinFill(d);
-  const base = pinBase();
+  const base = pinBase(); document.body.classList.toggle("pincirc", base === "circle");
   if (PIN.st === "hide" || ((PIN.st === "pill" || PIN.st === "circle") && PIN.st !== base)) pinShow(base);
 }
 setInterval(pinUpd, 1000);
@@ -5373,7 +5559,7 @@ function installPop(os) {
   updPop(INSTALL[os], { kicker: os === "ios" ? "Installer · iPhone" : "Installer · Android", label: "Installer l'appli sur l'écran d'accueil", last: "J'ai compris", onClose: () => {} });
 }
 const GUIDE = [
-  ["passages", "Trouver un horaire", "passages.jpg", "<p>Dans <b>Passages</b>, choisissez un arrêt : les prochains départs de chaque ligne s'affichent, rangés par transport (tram, BHNS, bus, express). Touchez un titre pour replier un transport.</p><p>Un <b>point vert</b> veut dire temps réel, un <b>point gris</b> horaire prévu. Touchez un horaire pour suivre ce bus. L'étoile ajoute l'arrêt à votre accueil.</p>"],
+  ["passages", "Trouver un horaire", "passages.jpg", "<p>Dans <b>Passages</b>, choisissez un arrêt : les prochains départs de chaque ligne s'affichent, rangés par transport (tram, BHNS, bus, express). Faites glisser les heures vers la gauche pour voir la suite ; touchez le nom d'une direction pour sa fiche horaire.</p><p>Un <b>point vert</b> veut dire temps réel, un <b>point gris</b> horaire prévu. Touchez un horaire pour suivre ce bus. L'étoile ajoute l'arrêt à votre accueil.</p>"],
   ["itineraire", "Faire un itinéraire", "itineraire.jpg", "<p>Dans <b>Itinéraire</b>, indiquez d'où vous partez et où vous allez, puis « Partir à » ou « Arriver avant ». 6 trajets s'affichent ; « Plus tôt » et « Départs suivants » en ajoutent.</p><p>Ouvrez un trajet pour voir les étapes, puis « Me guider » : l'appli vous guide étape par étape, correspondances comprises.</p>"],
   ["monbus", "Suivre son bus", "monbus.jpg", "<p>Touchez un horaire ou un bus sur le plan : <b>Mon bus</b> montre où il est et à quelle heure il passera à chaque arrêt. Tirez le panneau vers le haut pour le plein écran.</p><p>Une fois monté, touchez <b>Je suis à bord</b> : le bus se cale sur votre position. Touchez votre arrêt de descente pour être prévenu juste avant. Si vous montez sans rien faire, l'appli vous propose elle-même de suivre votre bus.</p>"],
   ["trafic", "L'info trafic", "trafic.jpg", "<p>L'onglet <b>Info trafic</b> montre d'abord ce qui se passe en ce moment, puis les travaux et arrêts déplacés, ligne par ligne. Un « ! » s'allume sur l'onglet quand une nouvelle info tombe.</p><p>Touchez une info : le plan montre les arrêts concernés et ceux de remplacement.</p>"],
@@ -5445,11 +5631,16 @@ function renderTrafic() {
   const isNow = (x) => trStatus(x) === "now" && !isInfo(x);
   if (ri == null) {
     // grille des lignes, avec l'état du trafic
+    // 22 déc. : les états apparaissent l'un après l'autre une seule fois par ouverture de l'appli (un nouvel affichage pendant
+    // l'animation la reprend où elle en est) ; ensuite, seule une ligne dont l'état a changé depuis le dernier affichage s'anime
     let TRI = 0;
+    if (!TR.seen) TR.t0 = performance.now();
+    const el0 = Math.round(performance.now() - TR.t0), intro = el0 < 1650, was = TR.seen;
+    TR.seen = new Map(TR.lvl);
     head.innerHTML = `<div class="vhead"><h2>Info trafic</h2></div>`;
     const gen = act.filter((x) => !trRoutes(x).length);
     res.innerHTML = (gen.length ? `<div class="trsec"><h3>Tout le réseau</h3><small>${gen.length} info${gen.length > 1 ? "s" : ""}</small></div>` + gen.map(trItem).join("") : "")
-      + `<div id="tr-grid" class="${TR.anim ? "trin" : ""}" style="margin-top:${gen.length ? 8 : 4}px">${lineGroups().map(([n, ids, m]) => groupLbl(n, m) + `<div class="lgrid">${ids.map((i) => { const lv = TR.lvl.get(i) || 0; return `<button type="button" data-f="${i}" style="--i:${TRI++}" class="trlv trlv${lv}" aria-label="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}" title="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}">${badge(i, "lg", true)}${lv > 0 ? `<i class="trp">${TR_PICTO[lv]}</i>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
+      + `<div id="tr-grid" class="${intro ? "trin" : ""}" style="--t0:${-el0}ms;margin-top:${gen.length ? 8 : 4}px">${lineGroups().map(([n, ids, m]) => groupLbl(n, m) + `<div class="lgrid">${ids.map((i) => { const lv = TR.lvl.get(i) || 0; return `<button type="button" data-f="${i}" style="--i:${TRI++}" class="trlv trlv${lv}${!intro && (was.get(i) || 0) !== lv ? " trnew" : ""}" aria-label="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}" title="Ligne ${esc(net.R[i].s)} · ${TR_NIV[lv]}">${badge(i, "lg", true)}${lv > 0 ? `<i class="trp">${TR_PICTO[lv]}</i>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   } else {
     const r = net.R[ri];
     head.innerHTML = `<div class="lhead"><button type="button" class="icon-btn" id="tr-back" aria-label="Retour à l'info trafic">${backSvg}</button>${badge(ri, "lg", true)}<h2>${esc(r.l)}</h2></div>`;
@@ -5465,7 +5656,6 @@ function renderTrafic() {
       + (soon.length ? `<div class="trsec" style="margin-top:10px"><h3>À venir</h3><small>${soon.length} perturbation${soon.length > 1 ? "s" : ""} ou travaux</small></div>` + soon.map(trItem).join("") : "")
       + (infos.length ? `<div class="trsec" style="margin-top:10px"><h3>Infos</h3><small>nouveaux arrêts, marchés…</small></div>` + infos.map(trItem).join("") : "");
   }
-  if (ri == null) TR.anim = false; // l'animation des états une seule fois par arrivée sur la grille
   const at = TR.at ? new Date(TR.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
   $("#tr-src").innerHTML = `Source : <a href="${esc(TR.src || "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html")}" target="_blank" rel="noopener">grandreims-mobilites.fr</a>.${at ? ` Dernier changement : ${esc(at)}.` : ""}`;
   if (TR.open) { const el = res.querySelector(`[data-id="${CSS.escape(TR.open)}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "nearest" }), 50); }
@@ -5480,7 +5670,7 @@ function renderTrafic() {
   res.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => { const x = TR.items.find((y) => y.id === b.dataset.zoom); if (x) trZoom(x); }));
   drawMap();
 }
-function trBack() { if (history.state && history.state.sub === "tr") { history.back(); return; } liSlide(false, () => { TR.anim = true; TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
+function trBack() { if (history.state && history.state.sub === "tr") { history.back(); return; } liSlide(false, () => { TR.filter = null; TR.open = null; TR.zoom = null; renderTrafic(); $("#scroll").scrollTop = 0; }, () => { fitHome(); drawMap(); }, $("#v-trafic")); }
 // 4 déc. : pastille des onglets (téléphone). Elle glisse vers l'onglet choisi ; en gardant le doigt sur la barre, elle
 // suit le doigt (lentille) et l'onglet est ouvert au lâcher, comme la barre de l'appli RATP.
 const TABBAR = $(".tabbar"), TPILL = document.createElement("span");
@@ -5615,7 +5805,10 @@ function openPlan(id, page) {
 }
 
 // ---------- vues ----------
-function go(v) { if (location.hash !== "#" + v) location.hash = v; else route(); }
+// 22 déc. : changer le hash déclenche aussi popstate ; sans ce repère, il effaçait la ligne choisie juste avant
+// (« Fiche horaire de la ligne » ouvrait la liste des lignes au lieu de la fiche)
+let goAt = 0;
+function go(v) { if (location.hash !== "#" + v) { goAt = performance.now(); location.hash = v; } else route(); }
 function route() {
   const v = (location.hash || "#accueil").slice(1);
   S.view = ["accueil", "itineraire", "passages", "lignes", "suivi", "trafic", "plans"].includes(v) ? v : "accueil";
@@ -5624,6 +5817,7 @@ function route() {
   if (S.view !== "suivi" && S.follow && S.follow.dest == null && !S.guide) { S.follow = null; S.followFree = false; MB.key = ""; }
   if (S.view !== "passages") PA_SCR.view = null; // en revenant dans Passages, les lignes repartent du prochain passage
   $$(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + S.view));
+  document.body.dataset.v = S.view; if (S.view !== "itineraire") { S.itEdit = false; S.openJ = null; }
   const tabV = S.view === "plans" ? "lignes" : S.view;
   if (S.view === "trafic") trMarkSeen();
   if (S.view !== "trafic") TR.zoom = null;
@@ -5636,7 +5830,7 @@ function route() {
   else if (S.view === "passages") { runPa(); if (S.paStop != null) fitStop(S.paStop); }
   else if (S.view === "lignes") { runLi(); if (S.line != null) fitLine(S.line); }
   else if (S.view === "plans") renderPlans();
-  else if (S.view === "trafic") { TR.anim = true; renderTrafic(); if (TR.filter && TR.filter.length === 1) fitLine(TR.filter[0]); else fitHome(); }
+  else if (S.view === "trafic") { renderTrafic(); if (TR.filter && TR.filter.length === 1) fitLine(TR.filter[0]); else fitHome(); }
   else { renderFollow(); if (isMobile() && sheetState === "full") setSheet("half", true); followCam(true); }
   if (isMobile() && sheetState === "peek") setSheet("half", true);
   p32Apply();
@@ -7087,7 +7281,7 @@ function checkUpd() {
 function rerender() {
   if (document.activeElement && document.activeElement.matches("input")) return; // ne pas gêner la saisie
   const key = S.journeys[S.selJ]?.key;
-  if (S.view === "itineraire") { const keepSel = S.selJ; runIt(true); const k = S.journeys.findIndex((j) => j.key === key); if (k >= 0 && k !== S.selJ) { S.selJ = k; $$(".jc").forEach((c) => { const on = +c.dataset.k === k; c.classList.toggle("sel", on); $(".head", c).setAttribute("aria-expanded", on); }); drawMap(); } else if (keepSel < 0) { S.selJ = -1; $$(".jc").forEach((c) => c.classList.remove("sel")); drawMap(); } }
+  if (S.view === "itineraire") { const keepSel = S.selJ; runIt(true); const k = S.journeys.findIndex((j) => j.key === key); if (k >= 0 && k !== S.selJ) { S.selJ = k; $$(".jc").forEach((c) => { const on = +c.dataset.k === k; c.classList.toggle("sel", on); }); drawMap(); } else if (keepSel < 0) { S.selJ = -1; $$(".jc").forEach((c) => c.classList.remove("sel")); drawMap(); } }
   else if (S.view === "passages") runPa(); else if (S.view === "lignes") runLi(); else if (S.view === "accueil") renderHome(); else if (S.view === "trafic") renderTrafic(); else renderFollow();
 }
 
