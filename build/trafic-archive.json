@@ -9209,6 +9209,24 @@
     "sur": false
    },
    "attendu": null
+  },
+  "96d5ee863c|T1,T2": {
+   "vu": "2026-12-24",
+   "t": "Reprise du trafic tramway : du retard est à prévoir",
+   "p": "",
+   "lines": [
+    "T1",
+    "T2"
+   ],
+   "rt": true,
+   "b": [],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "lignes",
+    "sur": true
+   },
+   "attendu": null
   }
  }
 }

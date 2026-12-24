@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-24T12:30:31Z",
+ "at": "2026-12-24T12:40:26Z",
  "items": [
   {
    "id": "0bd9823311",
@@ -113,8 +113,8 @@
    ]
   },
   {
-   "id": "2fc6761e67",
-   "t": "Immobilisation ligne tramway",
+   "id": "96d5ee863c",
+   "t": "Reprise du trafic tramway : du retard est à prévoir",
    "lines": [
     "T1",
     "T2"
@@ -127,14 +127,16 @@
    "sec": "temps reel",
    "since": "2026-12-24",
    "c": {
-    "effets": [],
+    "effets": [
+     "fin"
+    ],
     "grav": "genant",
     "niv": 2,
     "pastille": true,
     "nat": "perturbation",
     "cond": false,
     "portee": "lignes",
-    "sur": false
+    "sur": true
    },
    "st": []
   },
