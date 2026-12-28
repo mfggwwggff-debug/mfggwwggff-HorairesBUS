@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-28T14:20:23Z",
+ "at": "2026-12-28T15:15:23Z",
  "items": [
   {
    "id": "0bd9823311",
@@ -1647,15 +1647,15 @@
    ]
   },
   {
-   "id": "f118b20ae9",
+   "id": "c142c41575",
    "t": "Report de l'arrêt D'Orves vers C.C Cormontreuil",
    "lines": [
     "O2",
     "U5"
    ],
-   "p": "A partir du lundi 28 septembre 2026 jusqu'au jeudi 31 décembre 2026",
+   "p": "A partir du lundi 28 septembre 2026 jusqu'au 5 avril 2027",
    "start": "2026-09-28",
-   "end": "2026-12-31",
+   "end": "2027-04-05",
    "b": [
     {
      "l": "O2",
@@ -1726,7 +1726,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-11-11",
+   "since": "2026-12-28",
    "c": {
     "effets": [
      "deplacement"
@@ -1747,14 +1747,14 @@
    ]
   },
   {
-   "id": "f168938f84",
+   "id": "fc0f69b906",
    "t": "Report des arrêts Alexandre 1er",
    "lines": [
     "O2"
    ],
-   "p": "A partir du lundi 28 septembre 2026 jusqu'au jeudi 31 décembre 2026",
+   "p": "A partir du lundi 28 septembre 2026 jusqu'au 5 avril 2027",
    "start": "2026-09-28",
-   "end": "2026-12-31",
+   "end": "2027-04-05",
    "b": [
     {
      "l": "O2",
@@ -1837,7 +1837,7 @@
    ],
    "rt": false,
    "sec": "par ligne",
-   "since": "2026-11-11",
+   "since": "2026-12-28",
    "c": {
     "effets": [
      "deplacement"
