@@ -9446,6 +9446,46 @@
     "sur": true
    },
    "attendu": null
+  },
+  "9dcdf19afc|": {
+   "vu": "2026-12-30",
+   "t": "Fermeture exceptionnelle d'ALLO INFO et TAD",
+   "p": "",
+   "lines": [],
+   "rt": true,
+   "b": [
+    {
+     "r": [
+      [
+       "Exceptionnellement le N° ALLO INFO et TAD ferment à 13h.",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Ils reprendront normalement demain jeudi 31 décembre.",
+       0
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension.",
+       0
+      ]
+     ]
+    }
+   ],
+   "auto": {
+    "grav": "genant",
+    "nat": "perturbation",
+    "portee": "inconnue",
+    "sur": false
+   },
+   "attendu": null
   }
  }
 }
