@@ -1,6 +1,6 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-31T16:50:24Z",
+ "at": "2026-12-31T22:55:23Z",
  "items": [
   {
    "id": "16eb3530f2",
@@ -854,78 +854,6 @@
    ]
   },
   {
-   "id": "1539d33ccb",
-   "t": "Travaux de voirie à Treslon",
-   "lines": [
-    "E6"
-   ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
-   "start": "2026-10-19",
-   "end": "2027-04-16",
-   "b": [
-    {
-     "l": "",
-     "r": [
-      [
-       "Forte perturbation sur les horaires de la ligne durant cette période",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "E6",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "TRESLON",
-       1
-      ],
-      [
-       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
-       0
-      ],
-      [
-       "Transport A la Demande",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "horaires",
-     "deviation"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": false
-   },
-   "st": [
-    [
-     "TRESLON",
-     null
-    ]
-   ]
-  },
-  {
    "id": "a5e313a57f",
    "t": "Report de l'arrêt Folle Peine",
    "lines": [
@@ -1034,6 +962,78 @@
     [
      "FOLLE PEINE",
      "Folle Peine"
+    ]
+   ]
+  },
+  {
+   "id": "1539d33ccb",
+   "t": "Travaux de voirie à Treslon",
+   "lines": [
+    "E6"
+   ],
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au vendredi 16 avril 2027",
+   "start": "2026-10-19",
+   "end": "2027-04-16",
+   "b": [
+    {
+     "l": "",
+     "r": [
+      [
+       "Forte perturbation sur les horaires de la ligne durant cette période",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "E6",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "TRESLON",
+       1
+      ],
+      [
+       " dans les deux sens est non desservi par la ligne, mais reste desservi par le",
+       0
+      ],
+      [
+       "Transport A la Demande",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "horaires",
+     "deviation"
+    ],
+    "grav": "genant",
+    "niv": 2,
+    "pastille": true,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": false
+   },
+   "st": [
+    [
+     "TRESLON",
+     null
     ]
    ]
   },
@@ -1947,76 +1947,6 @@
    ]
   },
   {
-   "id": "34f3c220d0",
-   "t": "Report de l'arrêt St Nicaise vers Parc des Expositions",
-   "lines": [
-    "U5"
-   ],
-   "p": "A partir du jeudi 24 septembre 2026 jusqu'au 31 décembre 2026",
-   "start": "2026-09-24",
-   "end": "2026-12-31",
-   "b": [
-    {
-     "l": "U5",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "ST NICAISE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "PARC DES EXPOSITIONS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "20 mètres après l'arrêt",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "ST NICAISE",
-     "St Nicaise"
-    ]
-   ]
-  },
-  {
    "id": "ed1db1ef0e",
    "t": "Travaux rue Libergier",
    "lines": [
@@ -2802,295 +2732,6 @@
     [
      "arrêt CIMETIERE EST",
      "Cimetière Est"
-    ]
-   ]
-  },
-  {
-   "id": "23d9c88ab7",
-   "t": "Spectacle Arena : Congestion de la circulation rue de la Petite Vitesse",
-   "lines": [
-    "U20",
-    "U4"
-   ],
-   "p": "Spectacle Arena : Seulement en cas de congestion de la circulation rue de la Petite Vitesse",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "l": "U20",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "REPUBLIQUE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "FACULTE DES SCIENCES",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt SCHNEITER",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U4",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "REPUBLIQUE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "ORGEVAL",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt SCHNEITER",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U20",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "REPUBLIQUE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "GARE CLAIRMARAIS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "au 8 Bld Joffre",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.259585,
-      "lon": 4.026157,
-      "a": "8 boulevard Joffre",
-      "k": "8 boulevard Joffre|REPUBLIQUE"
-     }
-    },
-    {
-     "l": "U4",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "REPUBLIQUE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "BLANCS MONTS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "au 8 Bld Joffre",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.259585,
-      "lon": 4.026157,
-      "a": "8 boulevard Joffre",
-      "k": "8 boulevard Joffre|REPUBLIQUE"
-     }
-    },
-    {
-     "l": "U20",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "JUSTICE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "FACULTE DES SCIENCES",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt LEMOINE",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U20",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "JUSTICE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "GARE CLAIRMARAIS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "face au 12 rue du Champ de Mars",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.262441,
-      "lon": 4.034651,
-      "a": "12 rue du Champ de Mars",
-      "k": "12 rue du Champ de Mars|JUSTICE"
-     }
-    },
-    {
-     "l": "U4",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "ROBESPIERRE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "ORGEVAL",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "au 84 rue Lesage",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.267554,
-      "lon": 4.03202,
-      "a": "84 rue Lesage",
-      "k": "84 rue Lesage|ROBESPIERRE"
-     }
-    },
-    {
-     "img": "https://grandreims-mobilites.fr/photos/ImportsEditeur/image_9587.png"
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "blocage",
-     "deplacement"
-    ],
-    "grav": "aucune",
-    "niv": 0,
-    "pastille": false,
-    "nat": "info",
-    "cond": true,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": [
-    [
-     "REPUBLIQUE",
-     "République"
-    ],
-    [
-     "arrêt SCHNEITER",
-     "Schneiter"
-    ],
-    [
-     "JUSTICE",
-     "Justice"
-    ],
-    [
-     "arrêt LEMOINE",
-     "Lemoine"
-    ],
-    [
-     "ROBESPIERRE",
-     "Robespierre"
     ]
    ]
   }
