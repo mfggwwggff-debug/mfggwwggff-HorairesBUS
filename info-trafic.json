@@ -1,80 +1,7 @@
 {
  "src": "https://www.grandreims-mobilites.fr/fr/1JA-Info-trafic.html",
- "at": "2026-12-31T12:15:23Z",
+ "at": "2026-12-31T16:50:24Z",
  "items": [
-  {
-   "id": "16eb3530f2",
-   "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
-   "lines": [
-    "U6"
-   ],
-   "p": "",
-   "start": null,
-   "end": null,
-   "b": [
-    {
-     "r": [
-      [
-       "Jeudi 31 décembre:",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Départs de Gare centre non assurés: 14h16-15h19-16h22-17h29",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Départs de Croix Blandin non assurés: 13h43-14h46-15h49-16h54",
-       0
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Conseil déplacement",
-       1
-      ],
-      [
-       ": nous vous invitons à anticiper votre trajet ou à privilégier les lignes à proximité ( https://grandreims-mobilites.fr/fr/3RW-Itineraire.html)",
-       0
-      ]
-     ]
-    }
-   ],
-   "rt": true,
-   "sec": "temps reel",
-   "since": "2026-12-31",
-   "c": {
-    "effets": [
-     "non_assure"
-    ],
-    "grav": "genant",
-    "niv": 2,
-    "pastille": true,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "Gare centre",
-     "Gare de Reims - Centre"
-    ],
-    [
-     "Croix Blandin",
-     "Croix Blandin"
-    ]
-   ]
-  },
   {
    "id": "16eb3530f2",
    "t": "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
@@ -161,7 +88,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Jeudi 31 décembre:",
        0
       ]
      ]
@@ -169,7 +96,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Boutréaux\" : départs de 14h11-15h35-17h02-18h28-19h51",
+       "Départs non assurés à l'arrêt \"Boutréaux\" : départs de 14h11-15h35-17h02-18h28-19h51",
        0
       ]
      ]
@@ -177,7 +104,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Hôpital Debré\" : départs de 13h28-14h52-16h16-17h43-19h09-20h31",
+       "Départs non assurés à l'arrêt \"Hôpital Debré\" : départs de 13h28-14h52-16h16-17h43-19h09-20h31",
        0
       ]
      ]
@@ -218,16 +145,7 @@
     "portee": "ligne",
     "sur": true
    },
-   "st": [
-    [
-     "\"Boutréaux\"",
-     "Boutreaux"
-    ],
-    [
-     "\"Hôpital Debré\"",
-     "Hôpital Debré"
-    ]
-   ]
+   "st": []
   },
   {
    "id": "16eb3530f2",
@@ -242,7 +160,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Jeudi 31 décembre:",
        0
       ]
      ]
@@ -250,7 +168,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Route de Witry\" : départs de 12h37-14h20-18h33-20h08",
+       "Départs non assurés à l'arrêt \"Route de Witry\" : départs de 12h37-14h20-18h33-20h08",
        0
       ]
      ]
@@ -258,7 +176,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Champfleury\" : départs de 13h28-15h08-17h42-19h20",
+       "Départs non assurés à l'arrêt \"C.C.Champfleury\" : départs de 13h28-15h08-17h42-19h20",
        0
       ]
      ]
@@ -299,16 +217,7 @@
     "portee": "ligne",
     "sur": true
    },
-   "st": [
-    [
-     "\"Route de Witry\"",
-     "Route de Witry"
-    ],
-    [
-     "\"C.C.Champfleury\"",
-     "C.C. Champfleury"
-    ]
-   ]
+   "st": []
   },
   {
    "id": "16eb3530f2",
@@ -323,7 +232,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Jeudi 31 décembre:",
        0
       ]
      ]
@@ -331,7 +240,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Cormontreuil\" : départs de 13h14-14h24-15h34-16h44-17h14-17h54-18h24-19h02-19h34-20h22-20h39",
+       "Départs non assurés à l'arrêt \"C.C.Cormontreuil\" : départs de 13h14-14h24-15h34-16h44-17h14-17h54-18h24-19h02-19h34-20h22-20h39",
        0
       ]
      ]
@@ -339,7 +248,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"Gare Centre\" : départs de 12h42-13h51-15h02-16h11-17h22-17h51-18h11-18h32-18h45-19h04-19h20-19h50-20h06",
+       "Départs non assurés à l'arrêt \"Gare Centre\" : départs de 12h42-13h51-15h02-16h11-17h22-17h51-18h11-18h32-18h45-19h04-19h20-19h50-20h06",
        0
       ]
      ]
@@ -380,16 +289,7 @@
     "portee": "ligne",
     "sur": true
    },
-   "st": [
-    [
-     "\"C.C.Cormontreuil\"",
-     "C.C. Cormontreuil"
-    ],
-    [
-     "\"Gare Centre\"",
-     "Gare de Reims - Centre"
-    ]
-   ]
+   "st": []
   },
   {
    "id": "16eb3530f2",
@@ -404,7 +304,7 @@
     {
      "r": [
       [
-       "En raison de contraintes d'exploitation, certains départs ne sont pas assurés aujourd'hui :",
+       "Jeudi 31 décembre:",
        0
       ]
      ]
@@ -412,7 +312,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"C.C.Cernay\" : départs de 13h-14h48-16h-17h47",
+       "Départs non assurés à l'arrêt \"C.C.Cernay\" : départs de 13h-14h48-16h-17h47",
        0
       ]
      ]
@@ -420,7 +320,7 @@
     {
      "r": [
       [
-       "A l'arrêt \"P+R Thillois\" : départs de 12h04-13h55-16h55-18h38",
+       "Départs non assurés à l'arrêt \"P+R Thillois\" : départs de 12h04-13h55-16h55-18h38",
        0
       ]
      ]
@@ -461,16 +361,7 @@
     "portee": "ligne",
     "sur": true
    },
-   "st": [
-    [
-     "\"C.C.Cernay\"",
-     "C.C. Cernay"
-    ],
-    [
-     "\"P+R Thillois\"",
-     "P+R Thillois"
-    ]
-   ]
+   "st": []
   },
   {
    "id": "dbf52b8f2f",
@@ -818,6 +709,151 @@
    ]
   },
   {
+   "id": "2f036d5c93",
+   "t": "Travaux rue Pierre Maître et rue de Courcelles",
+   "lines": [
+    "U7"
+   ],
+   "p": "A partir du lundi 19 octobre 2026 jusqu'au dimanche 21 février 2027",
+   "start": "2026-10-19",
+   "end": "2027-02-21",
+   "b": [
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "VERRERIES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "HOPITAL DEBRE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "PONT ST BRICE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "HOPITAL DEBRE",
+       1
+      ],
+      [
+       " est reporté à l'",
+       0
+      ],
+      [
+       "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U7",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "PONT ST BRICE",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "BOUTREAUX",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "au 14 rue Pierre Maitre",
+       1
+      ]
+     ],
+     "geo": {
+      "lat": 49.262776,
+      "lon": 4.005758,
+      "a": "14 rue Pierre Maitre",
+      "k": "14 rue Pierre Maitre|PONT ST BRICE"
+     }
+    },
+    {
+     "img": "https://prod.deviations.info/carte/grandreims/public/img/86603.jpg"
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-11-11",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "ligne",
+    "sur": true
+   },
+   "st": [
+    [
+     "VERRERIES",
+     "Verreries"
+    ],
+    [
+     "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
+     "Verreries"
+    ],
+    [
+     "PONT ST BRICE",
+     "Pont St Brice"
+    ]
+   ]
+  },
+  {
    "id": "1539d33ccb",
    "t": "Travaux de voirie à Treslon",
    "lines": [
@@ -998,151 +1034,6 @@
     [
      "FOLLE PEINE",
      "Folle Peine"
-    ]
-   ]
-  },
-  {
-   "id": "2f036d5c93",
-   "t": "Travaux rue Pierre Maître et rue de Courcelles",
-   "lines": [
-    "U7"
-   ],
-   "p": "A partir du lundi 19 octobre 2026 jusqu'au dimanche 21 février 2027",
-   "start": "2026-10-19",
-   "end": "2027-02-21",
-   "b": [
-    {
-     "l": "U7",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "VERRERIES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "HOPITAL DEBRE",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U7",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "PONT ST BRICE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "HOPITAL DEBRE",
-       1
-      ],
-      [
-       " est reporté à l'",
-       0
-      ],
-      [
-       "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U7",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "PONT ST BRICE",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "BOUTREAUX",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "au 14 rue Pierre Maitre",
-       1
-      ]
-     ],
-     "geo": {
-      "lat": 49.262776,
-      "lon": 4.005758,
-      "a": "14 rue Pierre Maitre",
-      "k": "14 rue Pierre Maitre|PONT ST BRICE"
-     }
-    },
-    {
-     "img": "https://prod.deviations.info/carte/grandreims/public/img/86603.jpg"
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-11-11",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "ligne",
-    "sur": true
-   },
-   "st": [
-    [
-     "VERRERIES",
-     "Verreries"
-    ],
-    [
-     "arrêt VERRERIES de la ligne U7 vers BOUTREAUX",
-     "Verreries"
-    ],
-    [
-     "PONT ST BRICE",
-     "Pont St Brice"
     ]
    ]
   },
@@ -1845,106 +1736,6 @@
    ]
   },
   {
-   "id": "c142c41575",
-   "t": "Report de l'arrêt D'Orves vers C.C Cormontreuil",
-   "lines": [
-    "O2",
-    "U5"
-   ],
-   "p": "A partir du lundi 28 septembre 2026 jusqu'au 5 avril 2027",
-   "start": "2026-09-28",
-   "end": "2027-04-05",
-   "b": [
-    {
-     "l": "O2",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "D'ORVES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "C.C. CORMONTREUIL",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
-       1
-      ]
-     ]
-    },
-    {
-     "l": "U5",
-     "r": [
-      [
-       "L'arrêt ",
-       0
-      ],
-      [
-       "D'ORVES",
-       1
-      ],
-      [
-       " dans le sens ",
-       0
-      ],
-      [
-       "PARC DES EXPOSITIONS",
-       1
-      ],
-      [
-       " est déplacé ",
-       0
-      ],
-      [
-       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
-       1
-      ]
-     ]
-    },
-    {
-     "r": [
-      [
-       "Merci de votre compréhension",
-       1
-      ]
-     ]
-    }
-   ],
-   "rt": false,
-   "sec": "par ligne",
-   "since": "2026-12-28",
-   "c": {
-    "effets": [
-     "deplacement"
-    ],
-    "grav": "mineur",
-    "niv": 1,
-    "pastille": false,
-    "nat": "perturbation",
-    "cond": false,
-    "portee": "lignes",
-    "sur": true
-   },
-   "st": [
-    [
-     "D'ORVES",
-     "D'Orves"
-    ]
-   ]
-  },
-  {
    "id": "fc0f69b906",
    "t": "Report des arrêts Alexandre 1er",
    "lines": [
@@ -2052,6 +1843,106 @@
     [
      "ALEXANDRE 1ER",
      "Alexandre 1er"
+    ]
+   ]
+  },
+  {
+   "id": "c142c41575",
+   "t": "Report de l'arrêt D'Orves vers C.C Cormontreuil",
+   "lines": [
+    "O2",
+    "U5"
+   ],
+   "p": "A partir du lundi 28 septembre 2026 jusqu'au 5 avril 2027",
+   "start": "2026-09-28",
+   "end": "2027-04-05",
+   "b": [
+    {
+     "l": "O2",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "D'ORVES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "C.C. CORMONTREUIL",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
+       1
+      ]
+     ]
+    },
+    {
+     "l": "U5",
+     "r": [
+      [
+       "L'arrêt ",
+       0
+      ],
+      [
+       "D'ORVES",
+       1
+      ],
+      [
+       " dans le sens ",
+       0
+      ],
+      [
+       "PARC DES EXPOSITIONS",
+       1
+      ],
+      [
+       " est déplacé ",
+       0
+      ],
+      [
+       "200 mètres avant, face au 61 Bld du Président Wilson (ancien arrêt de la ligne 2)",
+       1
+      ]
+     ]
+    },
+    {
+     "r": [
+      [
+       "Merci de votre compréhension",
+       1
+      ]
+     ]
+    }
+   ],
+   "rt": false,
+   "sec": "par ligne",
+   "since": "2026-12-28",
+   "c": {
+    "effets": [
+     "deplacement"
+    ],
+    "grav": "mineur",
+    "niv": 1,
+    "pastille": false,
+    "nat": "perturbation",
+    "cond": false,
+    "portee": "lignes",
+    "sur": true
+   },
+   "st": [
+    [
+     "D'ORVES",
+     "D'Orves"
     ]
    ]
   },
